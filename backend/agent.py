@@ -288,7 +288,88 @@ SPECIALIZATION_COMPONENT_KEYWORDS: dict[str, tuple[str, ...]] = {
         "introduction to html5",
         "introduction to css3",
     ),
+    "data analysis and presentation skills": (
+        "data visualization with advanced excel",
+        "data-driven decision making",
+        "problem solving with excel",
+        "effective business presentations with powerpoint",
+    ),
 }
+
+NON_DISTINCTIVE_TITLE_STEMS: set[str] = {
+    "with", "for", "and", "the", "from", "into", "using", "your", "about", "that", "this",
+    "what", "are", "how", "introduction", "intro", "fundamentals", "fundamental", "basics",
+    "basic", "getting", "started", "specialization", "professional", "certificate", "course",
+    "approach", "skills", "essentials", "essential", "principles", "foundations", "foundation",
+    "part", "level", "module", "capstone", "project", "projects", "applied", "practical",
+    "modern", "complete", "data", "science", "analysis", "analytics", "machine", "learning",
+    "business", "management", "system", "systems", "software", "design", "development",
+    "engineering", "programming", "python", "computer", "digital", "marketing", "financial",
+    "finance", "health", "public", "google", "cloud", "platform", "everybody", "beginners",
+    "beginner", "advanced", "intermediate", "modeling", "tools", "methods", "theory",
+    "practice", "world", "global", "understanding", "building", "creating", "making",
+    "research", "resear", "music", "english", "englis", "spanish", "russian", "russia",
+    "teacher", "teache", "security", "secur", "cyber", "cybersecurity", "network", "networ",
+}
+
+SERIES_INTRO_MARKERS: tuple[str, ...] = (
+    "introduction to",
+    "intro to",
+    "fundamentals",
+    "basics",
+    "getting started",
+)
+
+
+def _distinctive_title_stems(title: str) -> set[str]:
+    clean = re.sub(r"\s*\([^)]+\)$", "", str(title).lower())
+    stems: set[str] = set()
+    for tok in re.findall(r"[a-z0-9]+", clean):
+        if len(tok) < 3 or tok in NON_DISTINCTIVE_TITLE_STEMS:
+            continue
+        stem = tok if len(tok) <= 5 else tok[:6]
+        if stem not in NON_DISTINCTIVE_TITLE_STEMS:
+            stems.add(stem)
+    return stems
+
+
+def _series_intro_rank(title: str) -> int:
+    low = str(title).lower()
+    return 0 if any(m in low for m in SERIES_INTRO_MARKERS) else 1
+
+
+def _shares_org_and_stem(a: dict, b: dict) -> bool:
+    org_a = str(a.get("course_organization", "")).strip().lower()
+    org_b = str(b.get("course_organization", "")).strip().lower()
+    if not org_a or org_a != org_b:
+        return False
+    return bool(_distinctive_title_stems(a.get("course_title", "")) & _distinctive_title_stems(b.get("course_title", "")))
+
+
+def _apply_same_org_series_order(courses: list[dict]) -> list[dict]:
+    """Within aligned tiers, order same-org shared-stem intro titles before follow-ups."""
+    ordered = list(courses)
+    n = len(ordered)
+    changed = True
+    passes = 0
+    while changed and passes < n * n:
+        changed = False
+        passes += 1
+        for i in range(n):
+            for j in range(i + 1, n):
+                if _shares_org_and_stem(ordered[i], ordered[j]):
+                    ti = int(ordered[i].get("prerequisite_tier", compute_prerequisite_tier(ordered[i])))
+                    tj = int(ordered[j].get("prerequisite_tier", compute_prerequisite_tier(ordered[j])))
+                    ri = _series_intro_rank(ordered[i].get("course_title", ""))
+                    rj = _series_intro_rank(ordered[j].get("course_title", ""))
+                    if ti >= tj and rj < ri:
+                        item = ordered.pop(j)
+                        ordered.insert(i, item)
+                        changed = True
+                        break
+            if changed:
+                break
+    return ordered
 
 
 def is_specialization_component_pair(c1: dict, c2: dict) -> bool:
@@ -303,23 +384,34 @@ def is_specialization_component_pair(c1: dict, c2: dict) -> bool:
 
     is_spec1 = type1 in ("SPECIALIZATION", "PROFESSIONAL CERTIFICATE")
     is_spec2 = type2 in ("SPECIALIZATION", "PROFESSIONAL CERTIFICATE")
-    if not (is_spec1 or is_spec2):
+    if is_spec1 == is_spec2:
         return False
 
-    spec_title, comp_title = (t1, t2) if is_spec1 and not is_spec2 else (t2, t1) if is_spec2 and not is_spec1 else (t1, t2)
+    spec_title, comp_title = (t1, t2) if is_spec1 else (t2, t1)
 
     spec_clean = re.sub(r"\s*\([^)]+\)$", "", spec_title).strip()
     comp_clean = re.sub(r"\s*\([^)]+\)$", "", comp_title).strip()
     if len(spec_clean) >= 6 and (comp_clean.startswith(spec_clean) or spec_clean.startswith(comp_clean)):
         return True
 
+    # Shared series prefix before ':' or ' - ' (at least 2 content tokens / 10 chars)
+    spec_prefix = re.split(r"[:\-–]", spec_clean)[0].strip()
+    comp_prefix = re.split(r"[:\-–]", comp_clean)[0].strip()
+    if len(spec_prefix) >= 10 and (spec_prefix == comp_prefix or comp_clean.startswith(spec_prefix)):
+        return True
+
+    # Known Coursera specialization -> component mappings
     for spec_key, comp_kws in SPECIALIZATION_COMPONENT_KEYWORDS.items():
         if spec_key == spec_clean or spec_key in spec_clean or spec_key in spec_title:
             if any(kw in comp_clean or kw in comp_title for kw in comp_kws):
                 return True
-        if is_spec1 and is_spec2:
-            if (spec_key in t1 and any(kw in t2 for kw in comp_kws)) or (spec_key in t2 and any(kw in t1 for kw in comp_kws)):
-                return True
+
+    # Generalized distinctive-stem rule for same-org SPECIALIZATION/COURSE pairs
+    spec_stems = _distinctive_title_stems(spec_clean)
+    comp_stems = _distinctive_title_stems(comp_clean)
+    shared_stems = spec_stems & comp_stems
+    if len(shared_stems) >= 2 or (len(spec_stems) <= 2 and len(shared_stems) >= 1):
+        return True
 
     return False
 
@@ -595,14 +687,16 @@ def _sequence_into_three_stages(selected: list[dict], weekly_hours: int) -> list
             for i in range(3)
         ]
 
-    sorted_courses = sorted(
-        selected,
-        key=lambda c: (
-            int(c.get("prerequisite_tier", compute_prerequisite_tier(c))),
-            float(c["difficulty_score"]),
-            -float(c["match_score"]),
-            CERT_RANK.get(c["course_Certificate_type"], 0),
-        ),
+    sorted_courses = _apply_same_org_series_order(
+        sorted(
+            selected,
+            key=lambda c: (
+                int(c.get("prerequisite_tier", compute_prerequisite_tier(c))),
+                float(c["difficulty_score"]),
+                -float(c["match_score"]),
+                CERT_RANK.get(c["course_Certificate_type"], 0),
+            ),
+        )
     )
 
     n = len(sorted_courses)
@@ -633,13 +727,15 @@ def _sequence_into_three_stages(selected: list[dict], weekly_hours: int) -> list
 
     stages: list[RoadmapStage] = []
     for idx in range(3):
-        stage_sorted = sorted(
-            buckets[idx],
-            key=lambda c: (
-                int(c.get("prerequisite_tier", compute_prerequisite_tier(c))),
-                float(c["difficulty_score"]),
-                -float(c["match_score"]),
-            ),
+        stage_sorted = _apply_same_org_series_order(
+            sorted(
+                buckets[idx],
+                key=lambda c: (
+                    int(c.get("prerequisite_tier", compute_prerequisite_tier(c))),
+                    float(c["difficulty_score"]),
+                    -float(c["match_score"]),
+                ),
+            )
         )
         stage_courses: list[CourseRecommendation] = []
         stage_hours = 0

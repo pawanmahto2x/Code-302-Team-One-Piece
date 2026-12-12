@@ -61,26 +61,26 @@ Evaluated across **24 role/skill queries** split deterministically (`random_stat
 
 | Variant | TK P@5 | TK R@5 | NDCG@5 (95% CI) | BayesR | DiffFit% | Cov39% | Div (SVD)* | SK Check** |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| Popularity-Only Baseline | 0.0500 | 0.0171 | 0.0546 `[0.00, 0.15]` | 4.895 | 20.0% | 0.61% | 0.8790 | 0.0526 |
-| TF-IDF-Only Baseline | **0.8667** | **0.3288** | **0.8908** `[0.78, 0.98]` | 4.666 | 60.0% | 17.17% | 0.2612 | 1.0000 |
-| SVD Content-Only | 0.7667 | 0.2834 | 0.8094 `[0.68, 0.91]` | 4.686 | 61.7% | 17.42% | 0.1815 | 1.0000 |
-| Content + SkillOverlap | 0.8333 | 0.3082 | 0.8781 `[0.77, 0.97]` | 4.678 | 63.3% | 17.05% | 0.1846 | 1.0000 |
-| Content + Skills + Quality | 0.8167 | 0.2989 | 0.8672 `[0.76, 0.95]` | 4.682 | 65.0% | 16.81% | 0.1809 | 1.0000 |
-| Full Hybrid (PRD `0.55/0.20/0.15/0.10`) | 0.8333 | 0.3109 | 0.8749 `[0.78, 0.95]` | **4.688** | 71.7% | 16.44% | 0.1671 | 1.0000 |
-| **Full Hybrid + MMR (`λ=0.7`)** | 0.8333 | 0.3137 | 0.8749 `[0.77, 0.96]` | 4.685 | **75.0%** | **17.66%** | **0.1921** | 1.0000 |
-| Full Hybrid (Tuned Exp `0.65/0.20/0.10/0.05`) | 0.8167 | 0.2989 | 0.8659 `[0.76, 0.95]` | 4.686 | 68.3% | 16.93% | 0.1688 | 1.0000 |
+| Popularity-Only Baseline | 0.0500 | 0.0171 | 0.0546 `[0.00, 0.15]` | 4.895 | 20.0% | 0.61% | 0.8789 | 0.0526 |
+| TF-IDF-Only Baseline | **0.8667** | **0.3288** | **0.8908** `[0.78, 0.98]` | 4.667 | 58.3% | 17.17% | 0.2548 | 1.0000 |
+| SVD Content-Only | 0.7833 | 0.2868 | 0.8203 `[0.69, 0.92]` | 4.684 | 61.7% | 17.30% | 0.1825 | 1.0000 |
+| Content + SkillOverlap | 0.8333 | 0.3082 | 0.8781 `[0.77, 0.97]` | 4.678 | 63.3% | 17.17% | 0.1842 | 1.0000 |
+| Content + Skills + Quality | 0.8167 | 0.2989 | 0.8672 `[0.76, 0.95]` | 4.682 | 65.0% | 16.81% | 0.1804 | 1.0000 |
+| Full Hybrid (PRD `0.55/0.20/0.15/0.10`) | 0.8333 | 0.3109 | 0.8749 `[0.78, 0.95]` | **4.688** | 71.7% | 16.44% | 0.1666 | 1.0000 |
+| **Full Hybrid + MMR (`λ=0.7`)** | 0.8333 | 0.3137 | 0.8749 `[0.77, 0.96]` | 4.685 | **75.0%** | **17.54%** | **0.1881** | 1.0000 |
+| Full Hybrid (Tuned Exp `0.65/0.20/0.10/0.05`) | 0.8167 | 0.2989 | 0.8659 `[0.76, 0.95]` | 4.686 | 68.3% | 16.93% | 0.1683 | 1.0000 |
 
 - *\* Div (SVD)* is computed in one fixed space across all variants (`L2-normalized TruncatedSVD(100) cosine space`).
 - *\*\* SK Check* = `role_skill_coverage_sanity_check` (`>=2` required role skills), retained as a saturated sanity check (`1.0000` post-Phase 1B).
-- **Hard Paraphrased Subset (`n=6`, zero title-word overlap):** TF-IDF-Only `0.5556` (`[0.35, 0.78]`), Full Hybrid `0.5471` (`[0.26, 0.83]`), Full Hybrid + MMR `0.5693` (`[0.30, 0.83]`).
-- **K-Means (`k=12`) & Latency:** Cosine silhouette score = `0.3046` (cluster sizes `25`–`132`); warm inference latency (50 runs, MMR on) `p50 = 4.9–5.2 ms`, `p95 = 6.3–6.7 ms` (`< 150 ms`).
-- **End-to-End 15-Role Audit (No-Skills Beginner):** Mean non-circular title-keyword relevance = **82.2%**; circular tag completeness = **97.8%** (core) / **77.7%** available all-skills (`72.4%` total all-skills).
+- **Hard Paraphrased Subset (`n=6`, zero title-word overlap):** TF-IDF-Only `0.5556` (`[0.35, 0.78]`), Full Hybrid `0.5471` (`[0.26, 0.83]`), Full Hybrid + MMR `0.5654` (`[0.30, 0.83]`).
+- **K-Means (`k=12`) & Latency:** Cosine silhouette score = `0.2974` (cluster sizes `23`–`156`); warm inference latency (50 runs, MMR on) `p50 = 5.14 ms`, `p95 = 6.60 ms` (`< 150 ms`).
+- **End-to-End 15-Role Audit (No-Skills Beginner):** Mean non-circular title-keyword relevance = **86.7%**; circular tag completeness = **97.8%** (core) / **77.6%** available all-skills (`72.2%` total all-skills).
 
 ### Honest Interpretation
 - On pure title-keyword relevance, **Hybrid and TF-IDF-Only have overlapping 95% confidence intervals and comparable accuracy** on both the unseen test set and the hard paraphrased subset.
 - At 891 courses, **TruncatedSVD adds no measurable accuracy gain over raw TF-IDF**; its practical benefits are **compact 100-D representations**, **K-Means clustering**, and **~5 ms speed**.
 - Because ratings are compressed, **Bayesian quality acts primarily as a tie-breaker** (~0.02 spread across top-5 results).
-- The Hybrid + MMR model delivers **substantially better difficulty-level alignment** (`75.0%` vs `60.0%` for TF-IDF-Only) and **higher SVD diversity** (`0.1921` vs `0.1671` without MMR).
+- The Hybrid + MMR model delivers **substantially better difficulty-level alignment** (`75.0%` vs `58.3%` for TF-IDF-Only) and **higher SVD diversity** (`0.1881` vs `0.1666` without MMR).
 
 ---
 
@@ -95,11 +95,12 @@ Evaluated across **24 role/skill queries** split deterministically (`random_stat
 ---
 
 ## 7. Honest Limitations & Catalog Gaps
-1. **Rule-Based Tags + Reviewed Overrides:** The raw Coursera CSV lacks descriptions and skill tags; both `enriched_description` and `skill_tags` were constructed offline via our 154-skill title taxonomy and 668 reviewed overrides.
+1. **Rule-Based Tags + Reviewed Overrides:** The raw Coursera CSV lacks descriptions and skill tags; both `enriched_description` and `skill_tags` were constructed offline via our 154-skill title taxonomy (with negative-keyword guards against non-IT security terms) and 668 reviewed overrides.
 2. **Older Catalog Snapshot & Zero-Course Gaps:** `Docker`, `Cryptography`, `Privacy`, `PyTorch`, `Power BI`, `Terraform`, and `CI/CD` have **0 English courses** in this dataset; `Linux`, `Kubernetes`, `React`, `NLP`, `Computer Vision`, and `JavaScript` have thin coverage (`1–3` courses). The agent reports `catalog_gaps` honestly rather than returning unrelated courses.
-3. **Estimated Course Durations:** Raw data includes no hours/duration field; timelines use fixed estimates (`COURSE = 15h`, `SPECIALIZATION = 60h`, `PROFESSIONAL CERTIFICATE = 100h`) and are labeled as estimates everywhere.
-4. **Language Default:** Recommendations default to `language == "English"` (`821` courses) unless `include_non_english` is toggled on.
-5. **SQLite Ephemeral Storage on Free-Tier Hosts:** Saved roadmaps and chat sessions persist in SQLite (`data/app.db`, auto-created on startup). On free-tier PaaS containers with ephemeral filesystems (e.g., Render free tier), saved SQLite user data resets when the service redeploys; the UI also uses `localStorage` as an offline fallback.
+3. **Heuristic Stage Assignment (Not a Prerequisite Graph):** Stage ordering (`Foundations → Core Skills → Career Capstone`) uses a heuristic prerequisite tier (derived from skill tags, intro/canonical course markers, and Coursera difficulty labels) plus same-organization series intro ordering—not a curated directed prerequisite DAG.
+4. **Estimated Course Durations:** Raw data includes no hours/duration field; timelines use fixed estimates (`COURSE = 15h`, `SPECIALIZATION = 60h`, `PROFESSIONAL CERTIFICATE = 100h`) and are labeled as estimates everywhere.
+5. **Language Default:** Recommendations default to `language == "English"` (`821` courses) unless `include_non_english` is toggled on.
+6. **SQLite Ephemeral Storage on Free-Tier Hosts:** Saved roadmaps and chat sessions persist in SQLite (`data/app.db`, auto-created on startup). On free-tier PaaS containers with ephemeral filesystems (e.g., Render free tier), saved SQLite user data resets when the service redeploys; the UI also uses `localStorage` as an offline fallback.
 
 ---
 

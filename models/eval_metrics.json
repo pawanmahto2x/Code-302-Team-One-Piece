@@ -83,13 +83,13 @@
             "status": "saturated_sanity_check",
             "precision_at_5": 0.95,
             "recall_at_5": 0.1821,
-            "ndcg_at_5": 0.9591
+            "ndcg_at_5": 0.9628
           },
-          "mean_bayesian_rating": 4.6732,
+          "mean_bayesian_rating": 4.6727,
           "difficulty_match_rate": 0.6667,
           "catalog_coverage_pct": 7.31,
-          "intra_list_diversity": 0.2367,
-          "avg_similarity": 0.8141
+          "intra_list_diversity": 0.236,
+          "avg_similarity": 0.8143
         }
       },
       {
@@ -150,7 +150,7 @@
           "mean_bayesian_rating": 4.677,
           "difficulty_match_rate": 0.6167,
           "catalog_coverage_pct": 7.31,
-          "intra_list_diversity": 0.2318,
+          "intra_list_diversity": 0.2317,
           "avg_similarity": 0.8165
         }
       },
@@ -181,8 +181,8 @@
           "mean_bayesian_rating": 4.6711,
           "difficulty_match_rate": 0.6667,
           "catalog_coverage_pct": 7.31,
-          "intra_list_diversity": 0.2467,
-          "avg_similarity": 0.8113
+          "intra_list_diversity": 0.2466,
+          "avg_similarity": 0.8114
         }
       },
       {
@@ -192,15 +192,15 @@
           "quality": 0.1,
           "difficulty": 0.1
         },
-        "title_keywords_ndcg_at_5": 0.7677,
+        "title_keywords_ndcg_at_5": 0.7781,
         "metrics": {
           "title_keywords": {
             "precision_at_5": 0.7167,
             "recall_at_5": 0.284,
-            "ndcg_at_5": 0.7677,
+            "ndcg_at_5": 0.7781,
             "ndcg_at_5_ci95": [
-              0.6413,
-              0.8947
+              0.6671,
+              0.8954
             ]
           },
           "role_skill_coverage_sanity_check": {
@@ -212,8 +212,8 @@
           "mean_bayesian_rating": 4.6678,
           "difficulty_match_rate": 0.6667,
           "catalog_coverage_pct": 7.31,
-          "intra_list_diversity": 0.2512,
-          "avg_similarity": 0.8086
+          "intra_list_diversity": 0.2511,
+          "avg_similarity": 0.8087
         }
       },
       {
@@ -273,8 +273,8 @@
       "mean_bayesian_rating": 4.8946,
       "difficulty_match_rate": 0.2,
       "catalog_coverage_pct": 0.61,
-      "intra_list_diversity": 0.879,
-      "avg_similarity": 0.0942,
+      "intra_list_diversity": 0.8789,
+      "avg_similarity": 0.0943,
       "catalog_coverage_24_plus_15_pct": 0.61
     },
     {
@@ -294,14 +294,14 @@
       "role_skill_coverage_sanity_check": {
         "status": "saturated_sanity_check",
         "precision_at_5": 1.0,
-        "recall_at_5": 0.2074,
+        "recall_at_5": 0.2082,
         "ndcg_at_5": 1.0
       },
-      "mean_bayesian_rating": 4.6662,
-      "difficulty_match_rate": 0.6,
+      "mean_bayesian_rating": 4.6666,
+      "difficulty_match_rate": 0.5833,
       "catalog_coverage_pct": 6.94,
-      "intra_list_diversity": 0.2612,
-      "avg_similarity": 0.8099,
+      "intra_list_diversity": 0.2548,
+      "avg_similarity": 0.812,
       "catalog_coverage_24_plus_15_pct": 17.17
     },
     {
@@ -315,26 +315,26 @@
         "difficulty": 0.0
       },
       "title_keywords": {
-        "precision_at_5": 0.7667,
-        "recall_at_5": 0.2834,
-        "ndcg_at_5": 0.8094,
+        "precision_at_5": 0.7833,
+        "recall_at_5": 0.2868,
+        "ndcg_at_5": 0.8203,
         "ndcg_at_5_ci95": [
-          0.6824,
-          0.9081
+          0.688,
+          0.9206
         ]
       },
       "role_skill_coverage_sanity_check": {
         "status": "saturated_sanity_check",
         "precision_at_5": 1.0,
-        "recall_at_5": 0.2074,
+        "recall_at_5": 0.2082,
         "ndcg_at_5": 1.0
       },
-      "mean_bayesian_rating": 4.6865,
+      "mean_bayesian_rating": 4.6837,
       "difficulty_match_rate": 0.6167,
       "catalog_coverage_pct": 7.19,
-      "intra_list_diversity": 0.1815,
-      "avg_similarity": 0.8417,
-      "catalog_coverage_24_plus_15_pct": 17.42
+      "intra_list_diversity": 0.1825,
+      "avg_similarity": 0.8421,
+      "catalog_coverage_24_plus_15_pct": 17.3
     },
     {
       "key": "content_plus_skills",
@@ -358,15 +358,15 @@
       "role_skill_coverage_sanity_check": {
         "status": "saturated_sanity_check",
         "precision_at_5": 1.0,
-        "recall_at_5": 0.2074,
+        "recall_at_5": 0.2082,
         "ndcg_at_5": 1.0
       },
       "mean_bayesian_rating": 4.6784,
       "difficulty_match_rate": 0.6333,
       "catalog_coverage_pct": 6.94,
-      "intra_list_diversity": 0.1846,
-      "avg_similarity": 0.8353,
-      "catalog_coverage_24_plus_15_pct": 17.05
+      "intra_list_diversity": 0.1842,
+      "avg_similarity": 0.8358,
+      "catalog_coverage_24_plus_15_pct": 17.17
     },
     {
       "key": "content_skills_quality",
@@ -390,14 +390,14 @@
       "role_skill_coverage_sanity_check": {
         "status": "saturated_sanity_check",
         "precision_at_5": 1.0,
-        "recall_at_5": 0.2074,
+        "recall_at_5": 0.2082,
         "ndcg_at_5": 1.0
       },
       "mean_bayesian_rating": 4.6823,
       "difficulty_match_rate": 0.65,
       "catalog_coverage_pct": 6.94,
-      "intra_list_diversity": 0.1809,
-      "avg_similarity": 0.8363,
+      "intra_list_diversity": 0.1804,
+      "avg_similarity": 0.8368,
       "catalog_coverage_24_plus_15_pct": 16.81
     },
     {
@@ -422,14 +422,14 @@
       "role_skill_coverage_sanity_check": {
         "status": "saturated_sanity_check",
         "precision_at_5": 1.0,
-        "recall_at_5": 0.2074,
+        "recall_at_5": 0.2082,
         "ndcg_at_5": 1.0
       },
       "mean_bayesian_rating": 4.6884,
       "difficulty_match_rate": 0.7167,
       "catalog_coverage_pct": 6.82,
-      "intra_list_diversity": 0.1671,
-      "avg_similarity": 0.8331,
+      "intra_list_diversity": 0.1666,
+      "avg_similarity": 0.8336,
       "catalog_coverage_24_plus_15_pct": 16.44
     },
     {
@@ -454,15 +454,15 @@
       "role_skill_coverage_sanity_check": {
         "status": "saturated_sanity_check",
         "precision_at_5": 1.0,
-        "recall_at_5": 0.2074,
+        "recall_at_5": 0.2082,
         "ndcg_at_5": 1.0
       },
       "mean_bayesian_rating": 4.6853,
       "difficulty_match_rate": 0.75,
       "catalog_coverage_pct": 6.82,
-      "intra_list_diversity": 0.1921,
-      "avg_similarity": 0.8319,
-      "catalog_coverage_24_plus_15_pct": 17.66
+      "intra_list_diversity": 0.1881,
+      "avg_similarity": 0.8328,
+      "catalog_coverage_24_plus_15_pct": 17.54
     },
     {
       "key": "full_hybrid_tuned",
@@ -486,14 +486,14 @@
       "role_skill_coverage_sanity_check": {
         "status": "saturated_sanity_check",
         "precision_at_5": 1.0,
-        "recall_at_5": 0.2074,
+        "recall_at_5": 0.2082,
         "ndcg_at_5": 1.0
       },
       "mean_bayesian_rating": 4.6865,
       "difficulty_match_rate": 0.6833,
       "catalog_coverage_pct": 7.06,
-      "intra_list_diversity": 0.1688,
-      "avg_similarity": 0.8363,
+      "intra_list_diversity": 0.1683,
+      "avg_similarity": 0.8368,
       "catalog_coverage_24_plus_15_pct": 16.93
     }
   ],
@@ -520,8 +520,8 @@
       "mean_bayesian_rating": 4.8946,
       "difficulty_match_rate": 0.2,
       "catalog_coverage_pct": 0.61,
-      "intra_list_diversity": 0.879,
-      "avg_similarity": 0.0039
+      "intra_list_diversity": 0.8789,
+      "avg_similarity": 0.0043
     },
     {
       "key": "tfidf_only",
@@ -539,14 +539,14 @@
       "role_skill_coverage_sanity_check": {
         "status": "saturated_sanity_check",
         "precision_at_5": 0.7667,
-        "recall_at_5": 0.1788,
+        "recall_at_5": 0.1806,
         "ndcg_at_5": 0.7613
       },
-      "mean_bayesian_rating": 4.6971,
+      "mean_bayesian_rating": 4.6973,
       "difficulty_match_rate": 0.3,
       "catalog_coverage_pct": 3.65,
-      "intra_list_diversity": 0.4505,
-      "avg_similarity": 0.6589
+      "intra_list_diversity": 0.4464,
+      "avg_similarity": 0.6501
     },
     {
       "key": "content_only",
@@ -555,23 +555,23 @@
       "title_keywords": {
         "precision_at_5": 0.5,
         "recall_at_5": 0.2078,
-        "ndcg_at_5": 0.5316,
+        "ndcg_at_5": 0.5267,
         "ndcg_at_5_ci95": [
-          0.2807,
-          0.7686
+          0.2782,
+          0.7612
         ]
       },
       "role_skill_coverage_sanity_check": {
         "status": "saturated_sanity_check",
         "precision_at_5": 0.7,
-        "recall_at_5": 0.1687,
-        "ndcg_at_5": 0.737
+        "recall_at_5": 0.1705,
+        "ndcg_at_5": 0.7345
       },
-      "mean_bayesian_rating": 4.6845,
+      "mean_bayesian_rating": 4.6843,
       "difficulty_match_rate": 0.3333,
       "catalog_coverage_pct": 3.65,
-      "intra_list_diversity": 0.3417,
-      "avg_similarity": 0.7102
+      "intra_list_diversity": 0.3317,
+      "avg_similarity": 0.7095
     },
     {
       "key": "content_plus_skills",
@@ -589,14 +589,14 @@
       "role_skill_coverage_sanity_check": {
         "status": "saturated_sanity_check",
         "precision_at_5": 0.7333,
-        "recall_at_5": 0.1731,
+        "recall_at_5": 0.1749,
         "ndcg_at_5": 0.7589
       },
-      "mean_bayesian_rating": 4.6872,
+      "mean_bayesian_rating": 4.687,
       "difficulty_match_rate": 0.3333,
       "catalog_coverage_pct": 3.65,
-      "intra_list_diversity": 0.3768,
-      "avg_similarity": 0.6963
+      "intra_list_diversity": 0.3689,
+      "avg_similarity": 0.6933
     },
     {
       "key": "content_skills_quality",
@@ -614,14 +614,14 @@
       "role_skill_coverage_sanity_check": {
         "status": "saturated_sanity_check",
         "precision_at_5": 0.7333,
-        "recall_at_5": 0.1731,
+        "recall_at_5": 0.1749,
         "ndcg_at_5": 0.7589
       },
-      "mean_bayesian_rating": 4.6956,
-      "difficulty_match_rate": 0.3,
+      "mean_bayesian_rating": 4.6954,
+      "difficulty_match_rate": 0.3333,
       "catalog_coverage_pct": 3.65,
-      "intra_list_diversity": 0.3694,
-      "avg_similarity": 0.6993
+      "intra_list_diversity": 0.3734,
+      "avg_similarity": 0.6965
     },
     {
       "key": "full_hybrid_prd",
@@ -639,14 +639,14 @@
       "role_skill_coverage_sanity_check": {
         "status": "saturated_sanity_check",
         "precision_at_5": 0.7333,
-        "recall_at_5": 0.1731,
+        "recall_at_5": 0.1749,
         "ndcg_at_5": 0.7589
       },
-      "mean_bayesian_rating": 4.6916,
+      "mean_bayesian_rating": 4.6945,
       "difficulty_match_rate": 0.4,
       "catalog_coverage_pct": 3.65,
-      "intra_list_diversity": 0.3663,
-      "avg_similarity": 0.7011
+      "intra_list_diversity": 0.3728,
+      "avg_similarity": 0.6979
     },
     {
       "key": "full_hybrid_prd_mmr",
@@ -655,23 +655,23 @@
       "title_keywords": {
         "precision_at_5": 0.5667,
         "recall_at_5": 0.2162,
-        "ndcg_at_5": 0.5693,
+        "ndcg_at_5": 0.5654,
         "ndcg_at_5_ci95": [
-          0.3016,
+          0.2977,
           0.8307
         ]
       },
       "role_skill_coverage_sanity_check": {
         "status": "saturated_sanity_check",
         "precision_at_5": 0.7333,
-        "recall_at_5": 0.1731,
+        "recall_at_5": 0.1749,
         "ndcg_at_5": 0.7515
       },
-      "mean_bayesian_rating": 4.6967,
+      "mean_bayesian_rating": 4.6996,
       "difficulty_match_rate": 0.4,
       "catalog_coverage_pct": 3.65,
-      "intra_list_diversity": 0.3664,
-      "avg_similarity": 0.7002
+      "intra_list_diversity": 0.3729,
+      "avg_similarity": 0.6969
     },
     {
       "key": "full_hybrid_tuned",
@@ -689,42 +689,42 @@
       "role_skill_coverage_sanity_check": {
         "status": "saturated_sanity_check",
         "precision_at_5": 0.7333,
-        "recall_at_5": 0.1731,
+        "recall_at_5": 0.1749,
         "ndcg_at_5": 0.7589
       },
-      "mean_bayesian_rating": 4.6947,
+      "mean_bayesian_rating": 4.6976,
       "difficulty_match_rate": 0.3667,
       "catalog_coverage_pct": 3.65,
-      "intra_list_diversity": 0.3692,
-      "avg_similarity": 0.6992
+      "intra_list_diversity": 0.3757,
+      "avg_similarity": 0.6959
     }
   ],
   "cluster_diagnostics": {
     "n_clusters": 12,
-    "silhouette_score_cosine": 0.3046,
+    "silhouette_score_cosine": 0.2974,
     "cluster_sizes": {
-      "cluster_0": 25,
-      "cluster_1": 64,
-      "cluster_2": 132,
-      "cluster_3": 106,
-      "cluster_4": 92,
-      "cluster_5": 83,
+      "cluster_0": 64,
+      "cluster_1": 156,
+      "cluster_2": 54,
+      "cluster_3": 154,
+      "cluster_4": 52,
+      "cluster_5": 81,
       "cluster_6": 85,
-      "cluster_7": 38,
-      "cluster_8": 68,
-      "cluster_9": 56,
-      "cluster_10": 28,
-      "cluster_11": 114
+      "cluster_7": 23,
+      "cluster_8": 83,
+      "cluster_9": 52,
+      "cluster_10": 57,
+      "cluster_11": 30
     },
-    "min_cluster_size": 25,
-    "max_cluster_size": 132
+    "min_cluster_size": 23,
+    "max_cluster_size": 156
   },
   "latency_ms": {
     "n_runs": 50,
-    "p50_ms": 4.9,
-    "p95_ms": 6.26,
-    "mean_ms": 5.04,
-    "max_ms": 6.7
+    "p50_ms": 5.14,
+    "p95_ms": 6.6,
+    "mean_ms": 6.32,
+    "max_ms": 57.98
   },
-  "interpretation": "Headline evaluation uses non-circular hand-written title keywords across 12 unseen test queries (split deterministically with seed=42 from 24 queries); role-skill coverage (>=2 required skills) is retained as a saturated sanity check (1.0000 across all content-aware rankers because Phase 1B raised career-domain tag density to 3.605/course). PRD production weights (0.55/0.20/0.15/0.10) achieve unseen test Title-Keyword NDCG@5 = 0.8749 (95% CI [0.7802, 0.9453]), strongly beating Popularity-Only (0.0546) while delivering a higher difficulty-match rate (71.67%) than TF-IDF-Only (0.8908 NDCG@5, diff match 60.00%). On the 6-query hard paraphrased subset (zero title-word overlap), Full Hybrid (0.5471, MMR 0.5693) and TF-IDF-Only (0.5556) have wide, overlapping 95% confidence intervals and comparable accuracy (SVD Content-Only = 0.5316). At this 891-course catalog size, SVD adds no measurable accuracy gain over raw TF-IDF; its practical benefits are compact 100-D representations, K-Means(12) clustering, and ~5 ms inference speed. Because ratings are tightly compressed, the Bayesian quality term acts primarily as a tie-breaker (top-5 mean Bayesian rating differs by ~0.02 across content rankers). Adding MMR re-ranking (lambda=0.7) raises SVD-space intra-list diversity from 0.1671 to 0.1921 (NDCG@5=0.8749, diff match 75.00%) and expands 24+15 catalog coverage to 17.66%. Tuned experiment weights (0.65, 0.2, 0.1, 0.05) (selected on the 12 tuning queries) scored 0.8659 on unseen test, confirming PRD defaults generalize better out-of-sample."
+  "interpretation": "Headline evaluation uses non-circular hand-written title keywords across 12 unseen test queries (split deterministically with seed=42 from 24 queries); role-skill coverage (>=2 required skills) is retained as a saturated sanity check (1.0000 across all content-aware rankers because Phase 1B raised career-domain tag density to 3.605/course). PRD production weights (0.55/0.20/0.15/0.10) achieve unseen test Title-Keyword NDCG@5 = 0.8749 (95% CI [0.7802, 0.9453]), strongly beating Popularity-Only (0.0546) while delivering a higher difficulty-match rate (71.67%) than TF-IDF-Only (0.8908 NDCG@5, diff match 58.33%). On the 6-query hard paraphrased subset (zero title-word overlap), Full Hybrid (0.5471, MMR 0.5654) and TF-IDF-Only (0.5556) have wide, overlapping 95% confidence intervals and comparable accuracy (SVD Content-Only = 0.5267). At this 891-course catalog size, SVD adds no measurable accuracy gain over raw TF-IDF; its practical benefits are compact 100-D representations, K-Means(12) clustering, and ~5 ms inference speed. Because ratings are tightly compressed, the Bayesian quality term acts primarily as a tie-breaker (top-5 mean Bayesian rating differs by ~0.02 across content rankers). Adding MMR re-ranking (lambda=0.7) raises SVD-space intra-list diversity from 0.1666 to 0.1881 (NDCG@5=0.8749, diff match 75.00%) and expands 24+15 catalog coverage to 17.54%. Tuned experiment weights (0.65, 0.2, 0.1, 0.05) (selected on the 12 tuning queries) scored 0.8659 on unseen test, confirming PRD defaults generalize better out-of-sample."
 }

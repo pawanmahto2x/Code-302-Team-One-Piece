@@ -123,6 +123,7 @@ SKILL_TAXONOMY: dict[str, list[str]] = {
     "IT Support": [r"\bit support\b", r"\bpower user\b", r"\bit infrastructure\b"],
     "System Administration": [r"\bsystem administration\b", r"\badministration\b"],
     "Automation & RPA": [r"\bautomation\b", r"\brpa\b"],
+    # Cybersecurity taxonomy excludes non-IT security terms via CYBERSECURITY_NEGATIVE_KEYWORDS below.
     "Cybersecurity": [r"\bcyber\s?security\b", r"\bcyber attacks?\b", r"\bcyber conflicts?\b", r"\binformation security\b", r"\bit security\b", r"\bcomputer security\b", r"\bhomeland security\b", r"\baccess controls?\b"],
     "Cloud Security": [r"\bsecurity in google cloud\b", r"\baddressing security risk\b", r"\bsecurity architecture\b"],
     "Incident Response": [r"\bincident response\b"],
@@ -229,6 +230,24 @@ DOMAIN_FALLBACKS: dict[str, list[str]] = {
 }
 
 
+CYBERSECURITY_NEGATIVE_KEYWORDS: tuple[str, ...] = (
+    "globalized",
+    "international security",
+    "national security",
+    "food security",
+    "social security",
+    "safety challenges",
+)
+IT_SECURITY_TAGS: set[str] = {
+    "Cybersecurity",
+    "Cloud Security",
+    "Incident Response",
+    "Secure Coding",
+    "Cryptography",
+    "Privacy",
+}
+
+
 def parse_enrolled(val) -> int:
     s = str(val).strip().lower()
     if s.endswith("m"):
@@ -244,6 +263,10 @@ def extract_title_tags(title: str, domain: str) -> list[str]:
     for skill, patterns in SKILL_TAXONOMY.items():
         if any(re.search(pat, low) for pat in patterns):
             matched.append(skill)
+
+    # Disambiguate non-IT security courses (geopolitics, safety, public policy)
+    if any(neg in low for neg in CYBERSECURITY_NEGATIVE_KEYWORDS) and "cyber" not in low:
+        matched = [t for t in matched if t not in IT_SECURITY_TAGS]
 
     # Disambiguate "Architecture" when it is software/cloud vs building art
     if "Art & Architecture" in matched and domain in ("Cloud & DevOps", "Software Engineering"):
@@ -261,16 +284,18 @@ def extract_title_tags(title: str, domain: str) -> list[str]:
     return matched
 
 
-def load_overrides(path: Path = OVERRIDES_CSV) -> dict[int, tuple[list[str], list[str]]]:
+def load_overrides(path: Path = OVERRIDES_CSV) -> dict[int, tuple[list[str], list[str], str | None]]:
     if not path.exists():
         return {}
     ov = pd.read_csv(path)
-    result: dict[int, tuple[list[str], list[str]]] = {}
+    result: dict[int, tuple[list[str], list[str], str | None]] = {}
     for _, row in ov.iterrows():
         cid = int(row["course_id"])
         adds = [t.strip() for t in str(row.get("add_tags", "") or "").split("|") if t.strip() and t.strip() != "nan"]
         rems = [t.strip() for t in str(row.get("remove_tags", "") or "").split("|") if t.strip() and t.strip() != "nan"]
-        result[cid] = (adds, rems)
+        dom_raw = str(row.get("domain_category", "") or "").strip()
+        dom_override = dom_raw if dom_raw and dom_raw.lower() != "nan" else None
+        result[cid] = (adds, rems, dom_override)
     return result
 
 
@@ -337,6 +362,7 @@ def clean_and_enrich(
 
     overrides = load_overrides(overrides_path)
 
+    domain_col: list[str] = []
     skill_tags_col: list[str] = []
     n_skills_col: list[int] = []
     desc_col: list[str] = []
@@ -345,10 +371,16 @@ def clean_and_enrich(
     for _, row in df.iterrows():
         cid = int(row["course_id"])
         domain = str(row["domain_category"])
+        adds: list[str] = []
+        rems: list[str] = []
+        if cid in overrides:
+            adds, rems, dom_override = overrides[cid]
+            if dom_override:
+                domain = dom_override
+
         tags = extract_title_tags(str(row["course_title"]), domain)
 
         if cid in overrides:
-            adds, rems = overrides[cid]
             rem_set = set(rems)
             tags = [t for t in tags if t not in rem_set]
             for a in adds:
@@ -376,17 +408,21 @@ def clean_and_enrich(
                 seen.add(t)
                 dedup_tags.append(t)
 
-        desc = build_description(row, dedup_tags)
+        row_for_desc = row.copy()
+        row_for_desc["domain_category"] = domain
+        desc = build_description(row_for_desc, dedup_tags)
         soup = (
             f"{row['course_title']} {' '.join(dedup_tags)} {domain} "
             f"{row['course_organization']} {row['course_Certificate_type'].lower()} "
             f"{row['course_difficulty'].lower()} {desc}"
         )
+        domain_col.append(domain)
         skill_tags_col.append("|".join(dedup_tags))
         n_skills_col.append(len(dedup_tags))
         desc_col.append(desc)
         soup_col.append(soup)
 
+    df["domain_category"] = domain_col
     df["skill_tags"] = skill_tags_col
     df["n_skills"] = n_skills_col
     df["enriched_description"] = desc_col

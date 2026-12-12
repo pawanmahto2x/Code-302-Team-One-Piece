@@ -186,6 +186,18 @@ def test_prerequisite_ordering_ml_engineer():
 def test_specialization_component_dedupe():
     from backend.agent import generate_roadmap, is_specialization_component_pair, load_roles
 
+    pwc_course = {
+        "course_organization": "PwC",
+        "course_title": "Data Visualization with Advanced Excel",
+        "course_Certificate_type": "COURSE",
+    }
+    pwc_spec = {
+        "course_organization": "PwC",
+        "course_title": "Data Analysis and Presentation Skills: the PwC Approach",
+        "course_Certificate_type": "SPECIALIZATION",
+    }
+    assert is_specialization_component_pair(pwc_course, pwc_spec)
+
     for role_name in load_roles():
         rm = generate_roadmap(target_role=role_name, user_skills=[], experience_level="Beginner", weekly_hours=10)
         courses = [c.model_dump() for st in rm.stages for c in st.courses]
@@ -194,4 +206,55 @@ def test_specialization_component_dedupe():
                 assert not is_specialization_component_pair(courses[i], courses[j]), (
                     f"{role_name} kept specialization/component pair: {courses[i]['course_title']} & {courses[j]['course_title']}"
                 )
+
+
+def test_tensorflow_series_ordering_ml_engineer():
+    from backend.agent import _apply_same_org_series_order, generate_roadmap
+
+    # 1. End-to-end ML Engineer (SYIT Student persona): Introduction to TensorFlow must precede CNN in TensorFlow
+    rm = generate_roadmap(
+        target_role="ML Engineer",
+        user_skills=["Python", "Statistics"],
+        experience_level="Beginner",
+        weekly_hours=10,
+    )
+    titles = [c.course_title for st in rm.stages for c in st.courses]
+    intro_idx = next((i for i, t in enumerate(titles) if "introduction to tensorflow" in t.lower()), None)
+    cnn_idx = next((i for i, t in enumerate(titles) if "convolutional neural networks in tensorflow" in t.lower()), None)
+    assert intro_idx is not None, f"Missing Introduction to TensorFlow in {titles}"
+    assert cnn_idx is not None, f"Missing Convolutional Neural Networks in TensorFlow in {titles}"
+    assert intro_idx < cnn_idx, f"Expected Introduction to TensorFlow ({intro_idx}) before CNN ({cnn_idx}) in {titles}"
+
+    # 2. Direct within-stage check when CNN has a higher match score than Intro to TensorFlow
+    within_stage = _apply_same_org_series_order([
+        {
+            "course_title": "Convolutional Neural Networks in TensorFlow",
+            "course_organization": "deeplearning.ai",
+            "prerequisite_tier": 2,
+        },
+        {
+            "course_title": "Introduction to TensorFlow for Artificial Intelligence, Machine Learning, and Deep Learning",
+            "course_organization": "deeplearning.ai",
+            "prerequisite_tier": 2,
+        },
+    ])
+    assert within_stage[0]["course_title"].lower().startswith("introduction to tensorflow")
+
+
+def test_non_it_security_courses_excluded_from_cybersecurity():
+    import pandas as pd
+    from backend.agent import generate_roadmap
+
+    df = pd.read_csv("data/processed/courses_enriched.csv")
+    for cid in (460, 721):
+        row = df[df["course_id"] == cid].iloc[0]
+        assert row["domain_category"] == "Humanities & Social Sciences"
+        tags = set(str(row["skill_tags"]).split("|"))
+        assert not (tags & {"Cybersecurity", "Cloud Security", "Incident Response"})
+
+    rm = generate_roadmap(target_role="Cybersecurity Analyst", user_skills=[], experience_level="Beginner", weekly_hours=10)
+    titles = {c.course_title.lower() for st in rm.stages for c in st.courses}
+    assert "security & safety challenges in a globalized world" not in titles
+    assert "international security management" not in titles
+
 

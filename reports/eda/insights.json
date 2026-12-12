@@ -6,7 +6,7 @@
     "unique_domains": 11,
     "unique_languages": 5,
     "english_courses": 821,
-    "career_domain_english_courses": 697
+    "career_domain_english_courses": 695
   },
   "data_quality_audit": {
     "raw_rows": 891,
@@ -117,13 +117,13 @@
     "Business & Finance": 153,
     "Healthcare & Life Sciences": 107,
     "Leadership & Management": 88,
-    "Humanities & Social Sciences": 82,
+    "Humanities & Social Sciences": 84,
     "Software Engineering": 75,
     "General": 64,
     "Cloud & DevOps": 62,
     "Design & Creative": 48,
     "Science & Engineering": 29,
-    "Cybersecurity": 25
+    "Cybersecurity": 23
   },
   "language_counts": {
     "English": 821,
@@ -146,7 +146,7 @@
       "Advanced": 3
     },
     "Cybersecurity": {
-      "Beginner": 17,
+      "Beginner": 15,
       "Mixed": 7,
       "Intermediate": 1,
       "Advanced": 0
@@ -176,7 +176,7 @@
       "Advanced": 2
     },
     "Humanities & Social Sciences": {
-      "Beginner": 46,
+      "Beginner": 48,
       "Mixed": 22,
       "Intermediate": 13,
       "Advanced": 1
@@ -203,12 +203,12 @@
   "skills_summary": {
     "taxonomy_size": 154,
     "distinct_tags_used": 142,
-    "overall_avg_skills": 3.263,
-    "career_en_avg_skills": 3.605,
+    "overall_avg_skills": 3.264,
+    "career_en_avg_skills": 3.607,
     "skills_per_course_distribution": {
       "2": 189,
-      "3": 412,
-      "4": 181,
+      "3": 411,
+      "4": 182,
       "5": 89,
       "6": 17,
       "7": 2,
@@ -237,7 +237,7 @@
       },
       {
         "skill": "Social Sciences",
-        "count": 87
+        "count": 88
       },
       {
         "skill": "Clinical Research",
@@ -364,7 +364,7 @@
     {
       "filename": "07_skill_tags_analysis.png",
       "title": "Top 20 Skill Tags & Skills-per-Course Distribution",
-      "caption": "142 distinct skills are active (154 in taxonomy), averaging 3.605 tags per career-domain English course."
+      "caption": "142 distinct skills are active (154 in taxonomy), averaging 3.607 tags per career-domain English course."
     },
     {
       "filename": "08_rating_vs_enrollment.png",
@@ -403,7 +403,7 @@
       "id": "insight_4",
       "title": "Absence of Native Descriptions and Skill Tags",
       "finding": "The raw dataset contains only 7 metadata columns with zero text descriptions or skill tags, making raw keyword search brittle.",
-      "evidence": "Phase 1B raised taxonomy from 91 to 154 skills (142 active) and career-domain EN avg tags from 2.277 to 3.605.",
+      "evidence": "Phase 1B raised taxonomy from 91 to 154 skills (142 active) and career-domain EN avg tags from 2.277 to 3.607.",
       "modeling_decision": "Synthesize deterministic enriched_description + feature_soup (title, curated skill_tags, domain, org, cert, difficulty) for TF-IDF + TruncatedSVD semantic matching."
     },
     {
@@ -416,8 +416,8 @@
     {
       "id": "insight_6",
       "title": "Significant Non-Career Content in Catalog",
-      "finding": "146 courses (16.4%) belong to General or Humanities & Social Sciences (music, history, parenting, language learning).",
-      "evidence": "General=64, Humanities=82",
+      "finding": "148 courses (16.4%) belong to General or Humanities & Social Sciences (music, history, parenting, language learning).",
+      "evidence": "General=64, Humanities=84",
       "modeling_decision": "Exclude General/Humanities courses from career-role roadmaps unless explicitly searched, and exclude 10 generic filler tags from SkillOverlap and skill-gap matching."
     },
     {
@@ -438,7 +438,7 @@
       "id": "insight_9",
       "title": "Domain Concentration & Difficulty Skew",
       "finding": "Data & AI (158) and Business & Finance (153) account for 34.9% of all courses and carry the majority of Intermediate/Advanced content, whereas Cybersecurity has only 25 courses.",
-      "evidence": "Data & AI=158, Business & Finance=153, Cybersecurity=25",
+      "evidence": "Data & AI=158, Business & Finance=153, Cybersecurity=23",
       "modeling_decision": "Use K-Means clustering (k=12) on L2-normalized SVD vectors to enforce topic diversity in roadmaps so multi-course plans avoid redundant near-duplicates."
     }
   ]

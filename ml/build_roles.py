@@ -329,7 +329,7 @@ ALLOWED_DOMAINS: dict[str, list[str]] = {
     "Product Manager": ["Leadership & Management", "Business & Finance", "Design & Creative", "Software Engineering"],
     "UX/UI Designer": ["Design & Creative", "Software Engineering"],
     "Business & Financial Analyst": ["Business & Finance", "Data & AI"],
-    "Digital Marketing Specialist": ["Business & Finance", "Design & Creative"],
+    "Digital Marketing Specialist": ["Business & Finance", "Data & AI", "Design & Creative"],
     "Healthcare Data & Informatics Specialist": ["Healthcare & Life Sciences", "Data & AI"],
 }
 

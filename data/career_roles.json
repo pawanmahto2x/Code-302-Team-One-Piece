@@ -431,11 +431,11 @@
       "Google Cloud"
     ],
     "skill_course_counts": {
-      "Cybersecurity": 26,
+      "Cybersecurity": 25,
       "Risk & Compliance": 18,
       "Networking": 29,
       "Cloud Security": 8,
-      "Incident Response": 8,
+      "Incident Response": 7,
       "Secure Coding": 2,
       "Cryptography": 0,
       "Privacy": 0,
@@ -580,6 +580,7 @@
     "domain": "Business & Finance",
     "allowed_domains": [
       "Business & Finance",
+      "Data & AI",
       "Design & Creative"
     ],
     "description": "Drives customer acquisition and brand growth through SEO, content, social media, and analytics.",
