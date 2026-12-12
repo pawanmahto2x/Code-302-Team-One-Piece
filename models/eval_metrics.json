@@ -1,0 +1,361 @@
+{
+  "random_state": 42,
+  "split": {
+    "total_queries": 24,
+    "tuning_count": 12,
+    "test_count": 12,
+    "tuning_query_ids": [
+      "q02_data_scientist",
+      "q03_data_analyst",
+      "q05_nlp_dl",
+      "q07_python_stats",
+      "q10_software_eng",
+      "q12_frontend_react",
+      "q14_mobile_dev",
+      "q15_aws_cloud",
+      "q17_devops_sre",
+      "q19_corporate_finance",
+      "q21_digital_marketing",
+      "q24_public_health"
+    ],
+    "test_query_ids": [
+      "q01_ml_engineer",
+      "q04_data_engineer",
+      "q06_computer_vision",
+      "q08_r_biostats",
+      "q09_ai_medicine",
+      "q11_algorithms",
+      "q13_java_oop",
+      "q16_gcp_cloud",
+      "q18_cybersecurity",
+      "q20_fintech_blockchain",
+      "q22_product_mgmt",
+      "q23_ux_ui"
+    ]
+  },
+  "relevance_definitions": {
+    "title_keywords": "Non-circular relevance: course_title matches any hand-written keyword for the query (skill_tags not used).",
+    "role_skill_coverage": "Skill coverage relevance: course non-generic skill_tags cover >= 2 required role skills."
+  },
+  "tuning": {
+    "selected_weights": {
+      "content": 0.65,
+      "skills": 0.2,
+      "quality": 0.1,
+      "difficulty": 0.05
+    },
+    "tuned_differs_from_prd": true,
+    "candidates": [
+      {
+        "weights": {
+          "content": 0.55,
+          "skills": 0.2,
+          "quality": 0.15,
+          "difficulty": 0.1
+        },
+        "metrics": {
+          "title_keywords": {
+            "precision_at_5": 0.7333,
+            "recall_at_5": 0.2959,
+            "ndcg_at_5": 0.7786
+          },
+          "role_skill_coverage": {
+            "precision_at_5": 0.95,
+            "recall_at_5": 0.1821,
+            "ndcg_at_5": 0.9591
+          },
+          "catalog_coverage_pct": 7.31,
+          "intra_list_diversity": 0.2367,
+          "avg_similarity": 0.8141
+        },
+        "composite_ndcg": 0.8688
+      },
+      {
+        "weights": {
+          "content": 0.65,
+          "skills": 0.2,
+          "quality": 0.1,
+          "difficulty": 0.05
+        },
+        "metrics": {
+          "title_keywords": {
+            "precision_at_5": 0.7667,
+            "recall_at_5": 0.3019,
+            "ndcg_at_5": 0.7961
+          },
+          "role_skill_coverage": {
+            "precision_at_5": 0.95,
+            "recall_at_5": 0.1821,
+            "ndcg_at_5": 0.9591
+          },
+          "catalog_coverage_pct": 7.31,
+          "intra_list_diversity": 0.2331,
+          "avg_similarity": 0.8168
+        },
+        "composite_ndcg": 0.8776
+      },
+      {
+        "weights": {
+          "content": 0.6,
+          "skills": 0.25,
+          "quality": 0.1,
+          "difficulty": 0.05
+        },
+        "metrics": {
+          "title_keywords": {
+            "precision_at_5": 0.75,
+            "recall_at_5": 0.2992,
+            "ndcg_at_5": 0.7852
+          },
+          "role_skill_coverage": {
+            "precision_at_5": 0.95,
+            "recall_at_5": 0.1821,
+            "ndcg_at_5": 0.9628
+          },
+          "catalog_coverage_pct": 7.31,
+          "intra_list_diversity": 0.2318,
+          "avg_similarity": 0.8165
+        },
+        "composite_ndcg": 0.874
+      },
+      {
+        "weights": {
+          "content": 0.5,
+          "skills": 0.3,
+          "quality": 0.1,
+          "difficulty": 0.1
+        },
+        "metrics": {
+          "title_keywords": {
+            "precision_at_5": 0.7333,
+            "recall_at_5": 0.2959,
+            "ndcg_at_5": 0.7767
+          },
+          "role_skill_coverage": {
+            "precision_at_5": 0.95,
+            "recall_at_5": 0.1821,
+            "ndcg_at_5": 0.966
+          },
+          "catalog_coverage_pct": 7.31,
+          "intra_list_diversity": 0.2467,
+          "avg_similarity": 0.8113
+        },
+        "composite_ndcg": 0.8713
+      },
+      {
+        "weights": {
+          "content": 0.45,
+          "skills": 0.35,
+          "quality": 0.1,
+          "difficulty": 0.1
+        },
+        "metrics": {
+          "title_keywords": {
+            "precision_at_5": 0.7167,
+            "recall_at_5": 0.284,
+            "ndcg_at_5": 0.7677
+          },
+          "role_skill_coverage": {
+            "precision_at_5": 0.95,
+            "recall_at_5": 0.1821,
+            "ndcg_at_5": 0.966
+          },
+          "catalog_coverage_pct": 7.31,
+          "intra_list_diversity": 0.2512,
+          "avg_similarity": 0.8086
+        },
+        "composite_ndcg": 0.8669
+      },
+      {
+        "weights": {
+          "content": 0.7,
+          "skills": 0.15,
+          "quality": 0.1,
+          "difficulty": 0.05
+        },
+        "metrics": {
+          "title_keywords": {
+            "precision_at_5": 0.75,
+            "recall_at_5": 0.2964,
+            "ndcg_at_5": 0.782
+          },
+          "role_skill_coverage": {
+            "precision_at_5": 0.95,
+            "recall_at_5": 0.1821,
+            "ndcg_at_5": 0.9591
+          },
+          "catalog_coverage_pct": 7.31,
+          "intra_list_diversity": 0.2272,
+          "avg_similarity": 0.8175
+        },
+        "composite_ndcg": 0.8705
+      }
+    ]
+  },
+  "ablation_test": [
+    {
+      "key": "popularity_only",
+      "label": "Popularity-Only Baseline (BayesianNorm)",
+      "weights": null,
+      "title_keywords": {
+        "precision_at_5": 0.05,
+        "recall_at_5": 0.0171,
+        "ndcg_at_5": 0.0546
+      },
+      "role_skill_coverage": {
+        "precision_at_5": 0.0667,
+        "recall_at_5": 0.0107,
+        "ndcg_at_5": 0.0526
+      },
+      "catalog_coverage_pct": 0.61,
+      "intra_list_diversity": 0.879,
+      "avg_similarity": 0.0942
+    },
+    {
+      "key": "tfidf_only",
+      "label": "TF-IDF-Only Baseline (Raw Cosine)",
+      "weights": null,
+      "title_keywords": {
+        "precision_at_5": 0.8667,
+        "recall_at_5": 0.3288,
+        "ndcg_at_5": 0.8908
+      },
+      "role_skill_coverage": {
+        "precision_at_5": 1.0,
+        "recall_at_5": 0.2074,
+        "ndcg_at_5": 1.0
+      },
+      "catalog_coverage_pct": 6.94,
+      "intra_list_diversity": 0.2612,
+      "avg_similarity": 0.8099
+    },
+    {
+      "key": "content_only",
+      "label": "SVD Content-Only",
+      "weights": {
+        "content": 1.0,
+        "skills": 0.0,
+        "quality": 0.0,
+        "difficulty": 0.0
+      },
+      "title_keywords": {
+        "precision_at_5": 0.7667,
+        "recall_at_5": 0.2834,
+        "ndcg_at_5": 0.8094
+      },
+      "role_skill_coverage": {
+        "precision_at_5": 1.0,
+        "recall_at_5": 0.2074,
+        "ndcg_at_5": 1.0
+      },
+      "catalog_coverage_pct": 7.19,
+      "intra_list_diversity": 0.1815,
+      "avg_similarity": 0.8417
+    },
+    {
+      "key": "content_plus_skills",
+      "label": "Content + SkillOverlap",
+      "weights": {
+        "content": 0.7333,
+        "skills": 0.2667,
+        "quality": 0.0,
+        "difficulty": 0.0
+      },
+      "title_keywords": {
+        "precision_at_5": 0.8333,
+        "recall_at_5": 0.3082,
+        "ndcg_at_5": 0.8781
+      },
+      "role_skill_coverage": {
+        "precision_at_5": 1.0,
+        "recall_at_5": 0.2074,
+        "ndcg_at_5": 1.0
+      },
+      "catalog_coverage_pct": 6.94,
+      "intra_list_diversity": 0.1846,
+      "avg_similarity": 0.8353
+    },
+    {
+      "key": "content_skills_quality",
+      "label": "Content + Skills + Quality",
+      "weights": {
+        "content": 0.6111,
+        "skills": 0.2222,
+        "quality": 0.1667,
+        "difficulty": 0.0
+      },
+      "title_keywords": {
+        "precision_at_5": 0.8167,
+        "recall_at_5": 0.2989,
+        "ndcg_at_5": 0.8672
+      },
+      "role_skill_coverage": {
+        "precision_at_5": 1.0,
+        "recall_at_5": 0.2074,
+        "ndcg_at_5": 1.0
+      },
+      "catalog_coverage_pct": 6.94,
+      "intra_list_diversity": 0.1809,
+      "avg_similarity": 0.8363
+    },
+    {
+      "key": "full_hybrid_prd",
+      "label": "Full Hybrid (PRD Weights 0.55/0.20/0.15/0.10)",
+      "weights": {
+        "content": 0.55,
+        "skills": 0.2,
+        "quality": 0.15,
+        "difficulty": 0.1
+      },
+      "title_keywords": {
+        "precision_at_5": 0.8333,
+        "recall_at_5": 0.3109,
+        "ndcg_at_5": 0.8749
+      },
+      "role_skill_coverage": {
+        "precision_at_5": 1.0,
+        "recall_at_5": 0.2074,
+        "ndcg_at_5": 1.0
+      },
+      "catalog_coverage_pct": 6.82,
+      "intra_list_diversity": 0.1671,
+      "avg_similarity": 0.8331
+    },
+    {
+      "key": "full_hybrid_tuned",
+      "label": "Full Hybrid (Tuned on Tuning Set (0.65, 0.2, 0.1, 0.05))",
+      "weights": {
+        "content": 0.65,
+        "skills": 0.2,
+        "quality": 0.1,
+        "difficulty": 0.05
+      },
+      "title_keywords": {
+        "precision_at_5": 0.8167,
+        "recall_at_5": 0.2989,
+        "ndcg_at_5": 0.8659
+      },
+      "role_skill_coverage": {
+        "precision_at_5": 1.0,
+        "recall_at_5": 0.2074,
+        "ndcg_at_5": 1.0
+      },
+      "catalog_coverage_pct": 7.06,
+      "intra_list_diversity": 0.1688,
+      "avg_similarity": 0.8363
+    }
+  ],
+  "baseline_comparison": {
+    "prd_beats_popularity_both": true,
+    "prd_beats_tfidf_title_keywords": false,
+    "prd_beats_tfidf_role_skills": true
+  },
+  "latency_ms": {
+    "n_runs": 50,
+    "p50_ms": 4.28,
+    "p95_ms": 5.04,
+    "mean_ms": 4.37,
+    "max_ms": 5.56
+  },
+  "interpretation": "Evaluated across 24 role/skill benchmark queries split deterministically (seed=42) into 12 tuning and 12 unseen test queries under two relevance lenses: non-circular hand-written title keywords and >=2 required role skills. On the unseen test set, Full Hybrid (PRD 0.55/0.20/0.15/0.10) achieves Title-Keyword NDCG@5 = 0.8749 (vs. Popularity-Only 0.0546 and TF-IDF-Only 0.8908) and Role-Skill NDCG@5 = 1.0000 (vs. Popularity-Only 0.0526 and TF-IDF-Only 1.0000). Tuning on the 12 tuning queries selected weights (0.65, 0.2, 0.1, 0.05), reaching unseen test NDCG@5 of 0.8659 (Title Keywords) and 1.0000 (Role Skills). Honest gap analysis: Raw TF-IDF-only occasionally ties or edges out SVD-hybrid on pure lexical keyword matching because TruncatedSVD(100) smooths exact rare terms and the hybrid intentionally allocates 0.25 combined weight to Bayesian popularity-adjusted quality (0.15) and difficulty fit (0.10) to avoid recommending low-enrollment or wrong-level courses."
+}
