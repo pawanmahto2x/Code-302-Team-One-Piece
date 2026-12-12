@@ -211,7 +211,30 @@ def test_specialization_component_dedupe():
 def test_tensorflow_series_ordering_ml_engineer():
     from backend.agent import _apply_same_org_series_order, generate_roadmap
 
-    # 1. End-to-end ML Engineer (SYIT Student persona): Introduction to TensorFlow must precede CNN in TensorFlow
+    # 1. Beginner -> ML Engineer (no-skills persona):
+    #    - Dedicated Python/programming-basics course seeded in Stage 1 (not dropped if Tier-0 weak match)
+    #    - Introduction to TensorFlow appears globally before Convolutional Neural Networks
+    rm_beg = generate_roadmap(
+        target_role="ML Engineer",
+        user_skills=[],
+        experience_level="Beginner",
+        weekly_hours=10,
+    )
+    s1_titles = [c.course_title.lower() for c in rm_beg.stages[0].courses]
+    assert any(
+        k in t
+        for t in s1_titles
+        for k in ("python basics", "crash course on python", "programming for everybody", "programming fundamentals")
+    ), f"Expected dedicated Python/programming-basics course in Stage 1, got {s1_titles}"
+
+    beg_titles = [c.course_title for st in rm_beg.stages for c in st.courses]
+    beg_intro = next((i for i, t in enumerate(beg_titles) if "introduction to tensorflow" in t.lower()), None)
+    beg_cnn = next((i for i, t in enumerate(beg_titles) if "convolutional neural networks" in t.lower()), None)
+    assert beg_intro is not None, f"Missing Introduction to TensorFlow in {beg_titles}"
+    assert beg_cnn is not None, f"Missing Convolutional Neural Networks in {beg_titles}"
+    assert beg_intro < beg_cnn, f"Expected Introduction to TensorFlow ({beg_intro}) before CNN ({beg_cnn}) in {beg_titles}"
+
+    # 2. End-to-end ML Engineer (SYIT Student persona): Introduction to TensorFlow must precede CNN in TensorFlow
     rm = generate_roadmap(
         target_role="ML Engineer",
         user_skills=["Python", "Statistics"],

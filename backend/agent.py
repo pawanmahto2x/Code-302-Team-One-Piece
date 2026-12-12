@@ -347,7 +347,7 @@ def _shares_org_and_stem(a: dict, b: dict) -> bool:
 
 
 def _apply_same_org_series_order(courses: list[dict]) -> list[dict]:
-    """Within aligned tiers, order same-org shared-stem intro titles before follow-ups."""
+    """Order same-org intro titles (Introduction to, Fundamentals, Basics, Getting Started) before follow-ups."""
     ordered = list(courses)
     n = len(ordered)
     changed = True
@@ -357,12 +357,17 @@ def _apply_same_org_series_order(courses: list[dict]) -> list[dict]:
         passes += 1
         for i in range(n):
             for j in range(i + 1, n):
-                if _shares_org_and_stem(ordered[i], ordered[j]):
+                org_i = str(ordered[i].get("course_organization", "")).strip().lower()
+                org_j = str(ordered[j].get("course_organization", "")).strip().lower()
+                if org_i and org_i == org_j:
                     ti = int(ordered[i].get("prerequisite_tier", compute_prerequisite_tier(ordered[i])))
                     tj = int(ordered[j].get("prerequisite_tier", compute_prerequisite_tier(ordered[j])))
+                    di = float(ordered[i].get("difficulty_score", 1.5))
+                    dj = float(ordered[j].get("difficulty_score", 1.5))
                     ri = _series_intro_rank(ordered[i].get("course_title", ""))
                     rj = _series_intro_rank(ordered[j].get("course_title", ""))
-                    if ti >= tj and rj < ri:
+                    shared_stem = _shares_org_and_stem(ordered[i], ordered[j])
+                    if rj < ri and ((shared_stem and ti >= tj) or (ti == tj and di == dj)):
                         item = ordered.pop(j)
                         ordered.insert(i, item)
                         changed = True
@@ -473,7 +478,7 @@ def _select_non_redundant_courses(
         organization=organization,
         exclude_skills=exclude_skills,
         exclude_domains=["General", "Humanities & Social Sciences"],
-        top_k=100,
+        top_k=150,
         include_non_english=include_non_english,
         use_mmr=False,
     )
@@ -513,20 +518,39 @@ def _select_non_redundant_courses(
     target_set = set(missing_core) if missing_core else set(query_skills)
     all_target_set = set(query_skills)
 
-    # 1. Seed Tier-0 foundation if learner lacks a Tier-0 skill needed by the role
+    # 1. Seed Tier-0 foundation (dedicated Python/programming basics for Beginners lacking Python/programming)
+    dedicated_py_markers = (
+        "python basics",
+        "crash course on python",
+        "programming for everybody",
+        "code yourself! an introduction to programming",
+        "programming fundamentals",
+        "introduction to computer programming",
+    )
+    needs_py_seed = (
+        experience_level == "Beginner"
+        and ("Python" in missing_skills or "Programming Fundamentals" in missing_skills)
+        and "python" not in ex_lower
+        and "programming fundamentals" not in ex_lower
+    )
     missing_tier0 = [s for s in missing_skills if s in TIER_0_SKILLS and s.lower() not in ex_lower]
-    if missing_tier0:
+    if missing_tier0 or needs_py_seed:
         tier0_cands = [
             c
             for c in candidates
             if c["prerequisite_tier"] == 0
             and c["domain_category"] in allowed_domains
-            and (set(c["skill_tags"]) & set(missing_tier0))
+            and (
+                (set(c["skill_tags"]) & set(missing_tier0))
+                or (needs_py_seed and ("Python" in c["skill_tags"] or "Programming Fundamentals" in c["skill_tags"]))
+            )
         ]
         if tier0_cands:
             best_t0 = max(
                 tier0_cands,
                 key=lambda c: (
+                    1 if (needs_py_seed and any(m in c["course_title"].lower() for m in dedicated_py_markers)) else 0,
+                    1 if (needs_py_seed and "python for data science and ai" in c["course_title"].lower()) else 0,
                     1 if ("Python" in c["skill_tags"] and "Python" in missing_tier0) else 0,
                     1 if c["domain_category"] == role_domain else 0,
                     len(set(c["skill_tags"]) & set(missing_tier0)),
@@ -661,6 +685,27 @@ def _select_non_redundant_courses(
                 used_titles.add(_base_title_key(cand["course_title"]))
                 if len(selected) >= min(min_courses, len(candidates)):
                     break
+
+    # Never drop a Tier-0 foundational weak match; drop weakest non-Tier-0 weak matches above min_courses instead
+    while len(selected) > min_courses:
+        non_t0_weak = [
+            (i, c)
+            for i, c in enumerate(selected)
+            if int(c.get("prerequisite_tier", 1)) > 0 and float(c["match_score"]) < min_match_threshold
+        ]
+        if not non_t0_weak:
+            break
+        cur_clusters = len({c["cluster_id"] for c in selected})
+        droppable = [
+            (i, c)
+            for i, c in sorted(non_t0_weak, key=lambda pair: float(pair[1]["match_score"]))
+            if len({c2["cluster_id"] for j, c2 in enumerate(selected) if j != i}) >= min(2, cur_clusters)
+        ]
+        if not droppable:
+            break
+        drop_idx, _ = droppable[0]
+        selected.pop(drop_idx)
+        selected_vecs.pop(drop_idx)
 
     max_pair_sim = 0.0
     if len(selected_vecs) > 1:
