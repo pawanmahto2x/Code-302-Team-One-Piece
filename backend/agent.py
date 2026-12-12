@@ -189,19 +189,153 @@ TIER_2_SKILLS: set[str] = {
     "Genomics",
 }
 
-INTRO_DS_MARKERS = ("what is data science", "crash course in data science", "introduction to data science", "data scientist's toolbox", "data science methodology")
+INTRO_DS_MARKERS = (
+    "what is data science",
+    "crash course in data science",
+    "introduction to data science",
+    "data scientist’s toolbox",
+    "data scientist's toolbox",
+    "data science methodology",
+    "python basics",
+    "crash course on python",
+    "programming for everybody",
+    "python for data science and ai",
+    "data analysis with python",
+    "basic statistics",
+    "sql for data science",
+    "learn sql basics",
+    "it fundamentals for cybersecurity",
+    "bits and bytes of computer networking",
+)
+
+CANONICAL_INTRO_ML_MARKERS = (
+    "machine learning (stanford",
+    "machine learning (university of washington",
+    "machine learning foundations",
+    "machine learning for all",
+    "machine learning with python",
+    "applied machine learning in python",
+)
+
+# Known Coursera specialization -> component course relationships (same organization)
+SPECIALIZATION_COMPONENT_KEYWORDS: dict[str, tuple[str, ...]] = {
+    "deep learning": (
+        "neural networks and deep learning",
+        "improving deep neural networks",
+        "structuring machine learning projects",
+        "convolutional neural networks",
+        "sequence models",
+    ),
+    "tensorflow in practice": (
+        "introduction to tensorflow",
+        "convolutional neural networks in tensorflow",
+        "natural language processing in tensorflow",
+    ),
+    "ibm data science": (
+        "what is data science",
+        "tools for data science",
+        "data science methodology",
+        "python for data science and ai",
+        "databases and sql for data science",
+        "data analysis with python",
+        "data visualization with python",
+        "machine learning with python",
+        "applied data science",
+    ),
+    "applied data science": (
+        "python for data science and ai",
+        "data analysis with python",
+        "data visualization with python",
+        "applied data science capstone",
+    ),
+    "applied data science with python": (
+        "introduction to data science in python",
+        "applied plotting",
+        "applied machine learning in python",
+        "data collection and processing with python",
+    ),
+    "python for everybody": (
+        "programming for everybody",
+        "python data structures",
+        "using python to access web data",
+        "using databases with python",
+        "capstone: retrieving, processing, and visualizing data with python",
+    ),
+    "data science": (
+        "the data scientist’s toolbox",
+        "the data scientist's toolbox",
+        "r programming",
+        "data science: foundations using r",
+        "data science: statistics and machine learning",
+    ),
+    "google it support": (
+        "the bits and bytes of computer networking",
+        "operating systems and you",
+        "system administration and it infrastructure services",
+        "it security: defense against the digital dark arts",
+    ),
+    "ui / ux design": (
+        "ux design fundamentals",
+        "visual elements of user interface design",
+        "introduction to typography",
+        "fundamentals of graphic design",
+    ),
+    "(isc)² systems security certified practitioner": (
+        "access controls",
+        "identifying, monitoring, and analyzing risk and incident response and recovery",
+    ),
+    "web design for everybody": (
+        "introduction to html5",
+        "introduction to css3",
+    ),
+}
+
+
+def is_specialization_component_pair(c1: dict, c2: dict) -> bool:
+    """Return True if c1 and c2 are a specialization and one of its component courses from the same org."""
+    if str(c1.get("course_organization", "")).strip().lower() != str(c2.get("course_organization", "")).strip().lower():
+        return False
+
+    t1 = str(c1.get("course_title", "")).strip().lower()
+    t2 = str(c2.get("course_title", "")).strip().lower()
+    type1 = str(c1.get("course_Certificate_type", "")).upper()
+    type2 = str(c2.get("course_Certificate_type", "")).upper()
+
+    is_spec1 = type1 in ("SPECIALIZATION", "PROFESSIONAL CERTIFICATE")
+    is_spec2 = type2 in ("SPECIALIZATION", "PROFESSIONAL CERTIFICATE")
+    if not (is_spec1 or is_spec2):
+        return False
+
+    spec_title, comp_title = (t1, t2) if is_spec1 and not is_spec2 else (t2, t1) if is_spec2 and not is_spec1 else (t1, t2)
+
+    spec_clean = re.sub(r"\s*\([^)]+\)$", "", spec_title).strip()
+    comp_clean = re.sub(r"\s*\([^)]+\)$", "", comp_title).strip()
+    if len(spec_clean) >= 6 and (comp_clean.startswith(spec_clean) or spec_clean.startswith(comp_clean)):
+        return True
+
+    for spec_key, comp_kws in SPECIALIZATION_COMPONENT_KEYWORDS.items():
+        if spec_key == spec_clean or spec_key in spec_clean or spec_key in spec_title:
+            if any(kw in comp_clean or kw in comp_title for kw in comp_kws):
+                return True
+        if is_spec1 and is_spec2:
+            if (spec_key in t1 and any(kw in t2 for kw in comp_kws)) or (spec_key in t2 and any(kw in t1 for kw in comp_kws)):
+                return True
+
+    return False
 
 
 def compute_prerequisite_tier(course: dict) -> int:
-    """Assign prerequisite tier: 0=foundations/intro, 1=core domain/ML, 2=deep learning & specializations."""
+    """Assign prerequisite tier: 0=foundations/intro, 1=core ML/domain, 2=deep learning & specializations."""
     tags = {t for t in course.get("skill_tags", []) if t not in GENERIC_TAGS}
     title_low = str(course.get("course_title", "")).lower()
     cert = str(course.get("course_Certificate_type", "COURSE"))
 
+    if any(m in title_low for m in INTRO_DS_MARKERS) and cert == "COURSE":
+        return 0
+    if any(m in title_low for m in CANONICAL_INTRO_ML_MARKERS):
+        return 1
     if tags & TIER_2_SKILLS:
         return 2
-    if any(m in title_low for m in INTRO_DS_MARKERS):
-        return 0
     if cert == "PROFESSIONAL CERTIFICATE":
         return 2
     if cert == "SPECIALIZATION" and not (tags <= TIER_0_SKILLS):
@@ -223,8 +357,8 @@ def _select_non_redundant_courses(
     min_courses: int = 4,
     max_courses: int = 6,
     min_match_threshold: float = 0.64,
-) -> tuple[list[dict], float]:
-    """Select 4-6 diverse, role-aligned courses using full-role scoring, domain guard, tier-0 check, and SVD dedupe."""
+) -> tuple[list[dict], float, list[dict]]:
+    """Select 4-6 diverse, role-aligned courses with tier-0/1 grounding, domain guard, and spec/component dedupe."""
     pipe = get_pipeline()
     svd_norm: np.ndarray = pipe["svd_norm"]
     id_to_idx = {int(cid): idx for idx, cid in enumerate(pipe["courses"]["course_id"])}
@@ -239,7 +373,6 @@ def _select_non_redundant_courses(
 
     query_text = f"{role_name} {role_info['description']} {' '.join(query_skills)}"
 
-    # Score eligible catalog uniformly against the full role query
     candidates = recommend_courses(
         query=query_text,
         user_skills=query_skills,
@@ -266,9 +399,8 @@ def _select_non_redundant_courses(
         )
 
     if not candidates:
-        return [], 0.0
+        return [], 0.0, []
 
-    # Domain guard: strictly prefer allowed_domains from career_roles.json (never ROLE_TITLE_KEYWORDS)
     allowed_domains = set(role_info.get("allowed_domains", [role_info.get("domain", "")]))
     role_domain = role_info.get("domain", "")
     in_domain_cands = [c for c in candidates if c["domain_category"] in allowed_domains]
@@ -284,11 +416,12 @@ def _select_non_redundant_courses(
     used_clusters: set[int] = set()
     used_titles: set[str] = set()
     covered_targets: set[str] = set()
+    removed_spec_pairs: list[dict] = []
     missing_core = [s for s in core_skills if s in missing_skills and s.lower() not in ex_lower]
     target_set = set(missing_core) if missing_core else set(query_skills)
     all_target_set = set(query_skills)
 
-    # If learner lacks any Tier-0 skill needed by the role, seed slot 1 with a strong Tier-0 foundation course
+    # 1. Seed Tier-0 foundation if learner lacks a Tier-0 skill needed by the role
     missing_tier0 = [s for s in missing_skills if s in TIER_0_SKILLS and s.lower() not in ex_lower]
     if missing_tier0:
         tier0_cands = [
@@ -302,6 +435,7 @@ def _select_non_redundant_courses(
             best_t0 = max(
                 tier0_cands,
                 key=lambda c: (
+                    1 if ("Python" in c["skill_tags"] and "Python" in missing_tier0) else 0,
                     1 if c["domain_category"] == role_domain else 0,
                     len(set(c["skill_tags"]) & set(missing_tier0)),
                     float(c["match_score"]),
@@ -312,6 +446,32 @@ def _select_non_redundant_courses(
             used_clusters.add(best_t0["cluster_id"])
             used_titles.add(_base_title_key(best_t0["course_title"]))
             covered_targets.update(t for t in best_t0["skill_tags"] if t not in GENERIC_TAGS)
+
+    # 2. If role requires Machine Learning and learner lacks it, ensure a canonical Tier-1 ML course precedes Tier-2 DL
+    if "Machine Learning" in missing_skills and "Machine Learning" not in ex_lower:
+        has_t1_ml = any(c["prerequisite_tier"] == 1 and "Machine Learning" in c["skill_tags"] for c in selected)
+        if not has_t1_ml:
+            t1_ml_cands = [
+                c
+                for c in candidates
+                if c["prerequisite_tier"] == 1
+                and "Machine Learning" in c["skill_tags"]
+                and c["domain_category"] in allowed_domains
+                and not any(is_specialization_component_pair(c, s) for s in selected)
+            ]
+            if t1_ml_cands:
+                best_t1 = max(
+                    t1_ml_cands,
+                    key=lambda c: (
+                        1 if any(m in c["course_title"].lower() for m in CANONICAL_INTRO_ML_MARKERS) else 0,
+                        float(c["match_score"]),
+                    ),
+                )
+                selected.append(best_t1)
+                selected_vecs.append(svd_norm[id_to_idx[best_t1["course_id"]]])
+                used_clusters.add(best_t1["cluster_id"])
+                used_titles.add(_base_title_key(best_t1["course_title"]))
+                covered_targets.update(t for t in best_t1["skill_tags"] if t not in GENERIC_TAGS)
 
     selected_ids = {c["course_id"] for c in selected}
     remaining = [c for c in candidates if c["course_id"] not in selected_ids]
@@ -326,6 +486,18 @@ def _select_non_redundant_courses(
             if btitle in used_titles:
                 continue
 
+            # Specialization / component dedupe guard
+            spec_conflict = next((s for s in selected if is_specialization_component_pair(cand, s)), None)
+            if spec_conflict is not None:
+                pair_rec = {
+                    "kept": f"{spec_conflict['course_title']} ({spec_conflict['course_Certificate_type']})",
+                    "removed": f"{cand['course_title']} ({cand['course_Certificate_type']})",
+                    "organization": cand["course_organization"],
+                }
+                if pair_rec not in removed_spec_pairs:
+                    removed_spec_pairs.append(pair_rec)
+                continue
+
             if len(selected) >= min_courses and float(cand["match_score"]) < min_match_threshold:
                 continue
 
@@ -337,13 +509,13 @@ def _select_non_redundant_courses(
             else:
                 max_sim = 0.0
 
-            # If slots 1-3 all fell in 1 cluster, strongly prefer a second cluster (>=0.45 match in allowed_domains)
             if len(selected) >= 3 and len(used_clusters) == 1 and cand["cluster_id"] in used_clusters:
                 has_alt_cluster = any(
                     r["cluster_id"] not in used_clusters
                     and r["domain_category"] in allowed_domains
                     and float(r["match_score"]) >= 0.45
                     and _base_title_key(r["course_title"]) not in used_titles
+                    and not any(is_specialization_component_pair(r, s) for s in selected)
                     for r in remaining
                 )
                 if has_alt_cluster:
@@ -387,7 +559,11 @@ def _select_non_redundant_courses(
     if len(selected) < min(min_courses, len(candidates)):
         selected_ids = {c["course_id"] for c in selected}
         for cand in candidates:
-            if cand["course_id"] not in selected_ids and _base_title_key(cand["course_title"]) not in used_titles:
+            if (
+                cand["course_id"] not in selected_ids
+                and _base_title_key(cand["course_title"]) not in used_titles
+                and not any(is_specialization_component_pair(cand, s) for s in selected)
+            ):
                 selected.append(cand)
                 selected_vecs.append(svd_norm[id_to_idx[cand["course_id"]]])
                 used_titles.add(_base_title_key(cand["course_title"]))
@@ -401,11 +577,11 @@ def _select_non_redundant_courses(
         triu = sim_mat[np.triu_indices(len(selected_vecs), k=1)]
         max_pair_sim = float(np.max(triu))
 
-    return selected, round(max_pair_sim, 4)
+    return selected, round(max_pair_sim, 4), removed_spec_pairs
 
 
 def _sequence_into_three_stages(selected: list[dict], weekly_hours: int) -> list[RoadmapStage]:
-    """Relative 3-stage sequencing sorted by (difficulty_score, prerequisite_tier, cert_rank, -match_score)."""
+    """Tier-first 3-stage sequencing: (prerequisite_tier, difficulty_score, -match_score)."""
     if not selected:
         return [
             RoadmapStage(
@@ -422,10 +598,10 @@ def _sequence_into_three_stages(selected: list[dict], weekly_hours: int) -> list
     sorted_courses = sorted(
         selected,
         key=lambda c: (
-            float(c["difficulty_score"]),
             int(c.get("prerequisite_tier", compute_prerequisite_tier(c))),
-            CERT_RANK.get(c["course_Certificate_type"], 0),
+            float(c["difficulty_score"]),
             -float(c["match_score"]),
+            CERT_RANK.get(c["course_Certificate_type"], 0),
         ),
     )
 
@@ -442,46 +618,26 @@ def _sequence_into_three_stages(selected: list[dict], weekly_hours: int) -> list
         buckets[1] = [sorted_courses[1]]
         notes[2] = "Only 2 courses matched active filters; Stage 3 has no additional courses."
     else:
-        ideal_buckets: list[list[dict]] = [[], [], []]
-        for c in sorted_courses:
-            diff_score = float(c["difficulty_score"])
-            tier = int(c.get("prerequisite_tier", 1))
-            cert = c["course_Certificate_type"]
-            if diff_score >= 3.0 or cert == "PROFESSIONAL CERTIFICATE":
-                ideal_buckets[2].append(c)
-            elif cert == "SPECIALIZATION" or tier == 2:
-                ideal_buckets[1].append(c)
-            elif diff_score <= 1.5 and tier == 0:
-                ideal_buckets[0].append(c)
-            elif diff_score <= 1.5:
-                ideal_buckets[0].append(c)
-            else:
-                ideal_buckets[1].append(c)
+        # Tier-first progression across 3 stages:
+        # Stage 1 = foundations (Tier 0 + earliest Tier 1), Stage 2 = core tier, Stage 3 = highest-tier / highest-difficulty
+        s1_end = max(1, min(n - 2, sum(1 for c in sorted_courses if int(c.get("prerequisite_tier", 1)) == 0)))
+        if s1_end == 1 and n >= 5 and int(sorted_courses[1].get("prerequisite_tier", 1)) <= 1:
+            s1_end = 2
+        s2_end = max(s1_end + 1, min(n - 1, round(2 * n / 3)))
+        buckets[0] = sorted_courses[:s1_end]
+        buckets[1] = sorted_courses[s1_end:s2_end]
+        buckets[2] = sorted_courses[s2_end:]
 
-        if all(len(b) >= 1 for b in ideal_buckets):
-            buckets = ideal_buckets
-        else:
-            s1_end = max(1, round(n / 3))
-            s2_end = max(s1_end + 1, min(n - 1, round(2 * n / 3)))
-            buckets[0] = sorted_courses[:s1_end]
-            buckets[1] = sorted_courses[s1_end:s2_end]
-            buckets[2] = sorted_courses[s2_end:]
-
-            if not ideal_buckets[0]:
-                notes[0] = "Few Beginner/Mixed courses remained for this query; lowest-difficulty available courses are placed here as Foundations."
-            if not ideal_buckets[1]:
-                notes[1] = "Filled from the middle tier of the relative difficulty/prerequisite progression."
-            if not ideal_buckets[2]:
-                notes[2] = "Catalog has limited Advanced/Professional Certificate courses for this role; highest-complexity selected courses are promoted here as Career Capstone."
+        if not any(float(c["difficulty_score"]) >= 3.0 or c["course_Certificate_type"] == "PROFESSIONAL CERTIFICATE" for c in buckets[2]):
+            notes[2] = "Catalog has limited Advanced/Professional Certificate courses for this role; highest-tier and highest-difficulty selected courses are placed here as Career Capstone."
 
     stages: list[RoadmapStage] = []
     for idx in range(3):
-        # Within each stage, sort strictly by (difficulty_score, prerequisite_tier, -match_score)
         stage_sorted = sorted(
             buckets[idx],
             key=lambda c: (
-                float(c["difficulty_score"]),
                 int(c.get("prerequisite_tier", compute_prerequisite_tier(c))),
+                float(c["difficulty_score"]),
                 -float(c["match_score"]),
             ),
         )
@@ -521,7 +677,7 @@ def generate_roadmap(
     ex_skills = list(exclude_skills or [])
 
     gap, role_info = analyze_skill_gap(target_role, u_skills)
-    selected, _ = _select_non_redundant_courses(
+    selected, _, _ = _select_non_redundant_courses(
         role_name=gap.target_role,
         role_info=role_info,
         missing_skills=gap.missing_skills,

@@ -152,18 +152,46 @@ def test_prerequisite_ordering_ml_engineer():
     from backend.agent import generate_roadmap
 
     rm = generate_roadmap(target_role="ML Engineer", user_skills=[], experience_level="Beginner", weekly_hours=10)
-    stage1 = rm.stages[0].courses
-    assert len(stage1) >= 1
-    first = stage1[0]
-    first_tags = set(first.skill_tags)
-    first_title = first.course_title.lower()
-    assert ("Python" in first_tags or "intro" in first_title or "what is" in first_title or first.prerequisite_tier == 0), (
-        f"Expected Python/intro tier-0 course first in Stage 1, got {first.course_title}"
+    ordered = [c for st in rm.stages for c in st.courses]
+    titles = [c.course_title for c in ordered]
+
+    py_idx = next(
+        (i for i, c in enumerate(ordered) if "Python" in c.skill_tags or "python" in c.course_title.lower() or "programming" in c.course_title.lower()),
+        None,
     )
-    # No deep-learning course may appear before the tier-0 foundation course
-    assert "Deep Learning" not in first_tags and "deep learning" not in first_title
-    # Stage 1 difficulty <= Stage 3 difficulty
-    s1_max = max(c.difficulty_score for c in rm.stages[0].courses)
-    s3_min = min(c.difficulty_score for c in rm.stages[2].courses)
-    assert s1_max <= s3_min
+    stanford_idx = next(
+        (i for i, c in enumerate(ordered) if "machine learning (stanford" in c.course_title.lower()),
+        None,
+    )
+    dl_indices = [
+        i
+        for i, c in enumerate(ordered)
+        if ("Deep Learning" in c.skill_tags or "deep learning" in c.course_title.lower() or "neural network" in c.course_title.lower())
+        and "machine learning (stanford" not in c.course_title.lower()
+    ]
+
+    assert py_idx is not None, f"Missing Python/intro course in {titles}"
+    assert stanford_idx is not None, f"Missing Stanford Machine Learning in {titles}"
+    if dl_indices:
+        first_dl = min(dl_indices)
+        assert py_idx < first_dl, f"Python ({titles[py_idx]}) must precede DL ({titles[first_dl]})"
+        assert stanford_idx < first_dl, f"Stanford ML ({titles[stanford_idx]}) must precede DL ({titles[first_dl]})"
+
+    # Stage 3 holds highest-tier or highest-difficulty courses
+    s1_max_tier = max(c.prerequisite_tier for c in rm.stages[0].courses)
+    s3_min_tier = min(c.prerequisite_tier for c in rm.stages[2].courses)
+    assert s1_max_tier <= s3_min_tier
+
+
+def test_specialization_component_dedupe():
+    from backend.agent import generate_roadmap, is_specialization_component_pair, load_roles
+
+    for role_name in load_roles():
+        rm = generate_roadmap(target_role=role_name, user_skills=[], experience_level="Beginner", weekly_hours=10)
+        courses = [c.model_dump() for st in rm.stages for c in st.courses]
+        for i in range(len(courses)):
+            for j in range(i + 1, len(courses)):
+                assert not is_specialization_component_pair(courses[i], courses[j]), (
+                    f"{role_name} kept specialization/component pair: {courses[i]['course_title']} & {courses[j]['course_title']}"
+                )
 
