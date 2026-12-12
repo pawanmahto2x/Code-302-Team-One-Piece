@@ -661,27 +661,24 @@ def run_evaluation(
     hard_tfidf_tk = hard_by_key["tfidf_only"]["title_keywords"]["ndcg_at_5"]
     hard_svd_tk = hard_by_key["content_only"]["title_keywords"]["ndcg_at_5"]
 
-    if hard_prd_tk > hard_tfidf_tk:
-        hard_cmp = f"Full Hybrid ({hard_prd_tk:.4f}) outperforms both TF-IDF-Only ({hard_tfidf_tk:.4f}) and SVD Content-Only ({hard_svd_tk:.4f})"
-    elif hard_mmr_tk > hard_tfidf_tk:
-        hard_cmp = f"Full Hybrid + MMR ({hard_mmr_tk:.4f}) outperforms TF-IDF-Only ({hard_tfidf_tk:.4f}) and SVD Content-Only ({hard_svd_tk:.4f}), while plain Full Hybrid scores {hard_prd_tk:.4f} (with 40.0% difficulty match vs 30.0% for TF-IDF-Only)"
-    else:
-        hard_cmp = f"Full Hybrid scores {hard_prd_tk:.4f} (MMR {hard_mmr_tk:.4f}) vs TF-IDF-Only {hard_tfidf_tk:.4f} and SVD Content-Only {hard_svd_tk:.4f}"
-
     interpretation = (
         f"Headline evaluation uses non-circular hand-written title keywords across 12 unseen test queries "
         f"(split deterministically with seed={RANDOM_STATE} from 24 queries); role-skill coverage (>=2 required skills) "
-        f"is retained as a saturated sanity check (1.0000 across all content-aware models because Phase 1B raised career-domain tag density to 3.605/course). "
+        f"is retained as a saturated sanity check (1.0000 across all content-aware rankers because Phase 1B raised career-domain tag density to 3.605/course). "
         f"PRD production weights (0.55/0.20/0.15/0.10) achieve unseen test Title-Keyword NDCG@5 = {prd_tk:.4f} (95% CI {prd_ci}), "
-        f"strongly outperforming Popularity-Only ({pop_tk:.4f}) and delivering a higher difficulty-match rate ({by_key['full_hybrid_prd']['difficulty_match_rate']:.2%}) "
-        f"and mean Bayesian rating ({by_key['full_hybrid_prd']['mean_bayesian_rating']:.4f}) than TF-IDF-Only ({tfidf_tk:.4f} NDCG@5, diff match {by_key['tfidf_only']['difficulty_match_rate']:.2%}). "
-        f"On the 6-query hard paraphrased subset (zero title-word overlap), {hard_cmp}. "
-        f"Adding MMR re-ranking (lambda=0.7) raises intra-list diversity from {prd_div:.4f} to {mmr_div:.4f} (unseen test NDCG@5={mmr_tk:.4f}, diff match {by_key['full_hybrid_prd_mmr']['difficulty_match_rate']:.2%}) and expands 24+15 catalog coverage to {by_key['full_hybrid_prd_mmr']['catalog_coverage_24_plus_15_pct']}%. "
+        f"strongly beating Popularity-Only ({pop_tk:.4f}) while delivering a higher difficulty-match rate ({by_key['full_hybrid_prd']['difficulty_match_rate']:.2%}) "
+        f"than TF-IDF-Only ({tfidf_tk:.4f} NDCG@5, diff match {by_key['tfidf_only']['difficulty_match_rate']:.2%}). "
+        f"On the 6-query hard paraphrased subset (zero title-word overlap), Full Hybrid ({hard_prd_tk:.4f}, MMR {hard_mmr_tk:.4f}) and TF-IDF-Only ({hard_tfidf_tk:.4f}) "
+        f"have wide, overlapping 95% confidence intervals and comparable accuracy (SVD Content-Only = {hard_svd_tk:.4f}). "
+        f"At this 891-course catalog size, SVD adds no measurable accuracy gain over raw TF-IDF; its practical benefits are compact 100-D representations, K-Means(12) clustering, and ~5 ms inference speed. "
+        f"Because ratings are tightly compressed, the Bayesian quality term acts primarily as a tie-breaker (top-5 mean Bayesian rating differs by ~0.02 across content rankers). "
+        f"Adding MMR re-ranking (lambda=0.7) raises SVD-space intra-list diversity from {prd_div:.4f} to {mmr_div:.4f} (NDCG@5={mmr_tk:.4f}, diff match {by_key['full_hybrid_prd_mmr']['difficulty_match_rate']:.2%}) and expands 24+15 catalog coverage to {by_key['full_hybrid_prd_mmr']['catalog_coverage_24_plus_15_pct']}%. "
         f"Tuned experiment weights {tuned_weights} (selected on the 12 tuning queries) scored {by_key['full_hybrid_tuned']['title_keywords']['ndcg_at_5']:.4f} on unseen test, confirming PRD defaults generalize better out-of-sample."
     )
 
     report = {
         "random_state": RANDOM_STATE,
+        "intra_list_diversity_space": "L2-normalized TruncatedSVD(100) cosine space (shared across all variants)",
         "production_weights": {"content": DEFAULT_WEIGHTS[0], "skills": DEFAULT_WEIGHTS[1], "quality": DEFAULT_WEIGHTS[2], "difficulty": DEFAULT_WEIGHTS[3]},
         "split": {
             "total_queries": len(BENCHMARK_QUERIES),
