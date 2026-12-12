@@ -1,9 +1,143 @@
 # Code302 — MOOC Course Recommender & Career Path Agent
 
-**Team One Piece (`TEAM15`)** | **Sector:** Education, Knowledge & Intelligence
+**Team:** One Piece (`TEAM15`) · **Sector:** Education, Knowledge & Intelligence  
+**Repository:** https://github.com/pawanmahto2x/Code-302-Team-One-Piece
 
-Code302 pairs a custom-trained hybrid recommender (**TF-IDF + TruncatedSVD + SkillOverlap + Bayesian Quality + DifficultyFit + MMR**) with an interactive **Career Counselor Agent**, **SQLite** persistence (`data/app.db`), and a **React + Vite + Tailwind** dashboard.
+---
 
-> **Deployment Persistence Note:** Saved roadmaps and chat sessions are stored locally in SQLite (`data/app.db`, initialized automatically on startup). On free-tier hosting platforms with ephemeral filesystems (such as Render free tier or HF Spaces without persistent volumes), SQLite data resets whenever the container redeploys or restarts.
+## 1. The Real-World Problem
+Learners trying to upskill face severe **choice overload** across **891 online courses** with compressed ratings (`92.59% >= 4.5★`), zero raw syllabus descriptions, mixed difficulty distributions (`only 19 Advanced courses`), and non-career content (`16.4%` General/Humanities). Without structured skill-gap mapping, learners either repeat introductory courses or pick mismatched advanced tracks without covering prerequisites.
 
-*(Full setup, architecture, evaluation tables, honest limitations, and 2-minute demo script will be finalized in Phase 5.)*
+**Code302** solves this by pairing an **in-house trained hybrid ML recommender** with a **deterministic Career Counselor Agent** that maps a learner's existing skills against **15 career roles**, surfaces **0-course catalog gaps honestly**, sequences **4–6 non-redundant courses** across **3 stages** (*Foundations*, *Core Skills*, *Career Capstone*), and lets learners refine their roadmap via live chat and persist plans in SQLite.
+
+---
+
+## 2. Deployment & Live URL
+- **Render Blueprint:** [`render.yaml`](render.yaml) (single-URL deployment where FastAPI serves both `/api/*` + `/reports/eda/*` and `frontend/dist`)
+  - **Build command:** `pip install -r requirements.txt && cd frontend && npm ci && npm run build`
+  - **Start command:** `uvicorn backend.main:app --host 0.0.0.0 --port $PORT`
+  - **Python version:** `3.12.10` (pinned in [`.python-version`](.python-version) and [`runtime.txt`](runtime.txt))
+- **Status:** Verified locally end-to-end on single-URL Uvicorn (`http://127.0.0.1:8000`) with headless Chromium Playwright QA (`0` console errors, `0` horizontal overflow at `1280px` and `375px`). Connect this GitHub repo to Render using [`render.yaml`](render.yaml) to activate the public URL (e.g., `https://code302-career-agent.onrender.com`).
+
+---
+
+## 3. System Architecture
+
+```mermaid
+flowchart LR
+    A[data/raw/coursea_data.csv<br/>891 rows] --> B[ml/clean_and_enrich.py<br/>154 skills + 668 overrides]
+    B --> C[data/processed/courses_enriched.csv<br/>891 x 17]
+    C --> D[ml/build_roles.py<br/>15 roles + catalog_gaps]
+    C --> E[ml/eda.py<br/>9 charts + insights.json]
+    C --> F[ml/train.py<br/>TF-IDF + SVD 100 + KMeans 12]
+    F --> G[models/recommender_pipeline.joblib]
+    G --> H[ml/inference.py<br/>Hybrid + MMR lambda=0.7]
+    H --> I[backend/agent.py<br/>Skill-Gap + 3-Stage Sequencer + Rule Chat]
+    I --> J[backend/main.py FastAPI]
+    K[(data/app.db SQLite)] <--> J
+    J --> L[frontend/ React + Vite + Tailwind]
+```
+
+---
+
+## 4. Hybrid Scoring Formula & Inference
+For every candidate course (filtered to `language == "English"` by default, with optional `include_non_english`):
+
+$$\text{FinalScore} = 0.55 \cdot \text{ContentSim} + 0.20 \cdot \text{SkillOverlap} + 0.15 \cdot \text{BayesianNorm} + 0.10 \cdot \text{DifficultyFit}$$
+
+- **ContentSim:** Cosine similarity of query vector vs. course vector in L2-normalized `TruncatedSVD(100)` space, min-max normalized per request.
+- **SkillOverlap:** $|\text{query\_skills} \cap \text{course\_skills}| / |\text{query\_skills}|$, excluding 10 generic filler tags (*Critical Thinking, Professional Development, Analytical Thinking, Problem Solving, Decision Making, Creativity, Life Sciences, IT Operations, Scientific Reasoning, Visual Design*). When no non-generic skills are supplied, weights shift to `0.75 / 0.00 / 0.15 / 0.10`.
+- **BayesianNorm:** Min-max normalized Bayesian rating $\frac{v}{v+m}R + \frac{m}{v+m}C$ ($C = 4.6773$, $m = 17{,}500$).
+- **DifficultyFit:** $\text{clip}(1 - |d_{\text{target}} - d_{\text{course}}| / 2,\ 0,\ 1)$, or `1.0` if no target level is given.
+- **Diversity & Sequencing:** Optional MMR re-ranking ($\lambda = 0.7$); roadmap builder enforces `allowed_domains` guard, Tier-0 prerequisite ordering, SVD pairwise similarity dedupe ($\le 0.85$), K-Means cluster spread ($\ge 2$ clusters), and a `0.64` match threshold for slots 5–6 (`weak match` badge shown in UI when any slot 1–4 course falls below `0.64`).
+
+---
+
+## 5. Offline Evaluation & Ablation Results
+
+Evaluated across **24 role/skill queries** split deterministically (`random_state=42`) into **12 tuning** and **12 unseen test** queries, plus a **6-query hard paraphrased subset** (zero word overlap with target title keywords). Headline relevance uses **hand-written title keywords** (never `skill_tags`) to avoid circular evaluation.
+
+### Unseen Test Set (`n=12` queries, `k=5`, 1,000-bootstrap 95% CIs)
+
+| Variant | TK P@5 | TK R@5 | NDCG@5 (95% CI) | BayesR | DiffFit% | Cov39% | Div (SVD)* | SK Check** |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Popularity-Only Baseline | 0.0500 | 0.0171 | 0.0546 `[0.00, 0.15]` | 4.895 | 20.0% | 0.61% | 0.8790 | 0.0526 |
+| TF-IDF-Only Baseline | **0.8667** | **0.3288** | **0.8908** `[0.78, 0.98]` | 4.666 | 60.0% | 17.17% | 0.2612 | 1.0000 |
+| SVD Content-Only | 0.7667 | 0.2834 | 0.8094 `[0.68, 0.91]` | 4.686 | 61.7% | 17.42% | 0.1815 | 1.0000 |
+| Content + SkillOverlap | 0.8333 | 0.3082 | 0.8781 `[0.77, 0.97]` | 4.678 | 63.3% | 17.05% | 0.1846 | 1.0000 |
+| Content + Skills + Quality | 0.8167 | 0.2989 | 0.8672 `[0.76, 0.95]` | 4.682 | 65.0% | 16.81% | 0.1809 | 1.0000 |
+| Full Hybrid (PRD `0.55/0.20/0.15/0.10`) | 0.8333 | 0.3109 | 0.8749 `[0.78, 0.95]` | **4.688** | 71.7% | 16.44% | 0.1671 | 1.0000 |
+| **Full Hybrid + MMR (`λ=0.7`)** | 0.8333 | 0.3137 | 0.8749 `[0.77, 0.96]` | 4.685 | **75.0%** | **17.66%** | **0.1921** | 1.0000 |
+| Full Hybrid (Tuned Exp `0.65/0.20/0.10/0.05`) | 0.8167 | 0.2989 | 0.8659 `[0.76, 0.95]` | 4.686 | 68.3% | 16.93% | 0.1688 | 1.0000 |
+
+- *\* Div (SVD)* is computed in one fixed space across all variants (`L2-normalized TruncatedSVD(100) cosine space`).
+- *\*\* SK Check* = `role_skill_coverage_sanity_check` (`>=2` required role skills), retained as a saturated sanity check (`1.0000` post-Phase 1B).
+- **Hard Paraphrased Subset (`n=6`, zero title-word overlap):** TF-IDF-Only `0.5556` (`[0.35, 0.78]`), Full Hybrid `0.5471` (`[0.26, 0.83]`), Full Hybrid + MMR `0.5693` (`[0.30, 0.83]`).
+- **K-Means (`k=12`) & Latency:** Cosine silhouette score = `0.3046` (cluster sizes `25`–`132`); warm inference latency (50 runs, MMR on) `p50 = 4.9–5.2 ms`, `p95 = 6.3–6.7 ms` (`< 150 ms`).
+- **End-to-End 15-Role Audit (No-Skills Beginner):** Mean non-circular title-keyword relevance = **82.2%**; circular tag completeness = **97.8%** (core) / **77.7%** available all-skills (`72.4%` total all-skills).
+
+### Honest Interpretation
+- On pure title-keyword relevance, **Hybrid and TF-IDF-Only have overlapping 95% confidence intervals and comparable accuracy** on both the unseen test set and the hard paraphrased subset.
+- At 891 courses, **TruncatedSVD adds no measurable accuracy gain over raw TF-IDF**; its practical benefits are **compact 100-D representations**, **K-Means clustering**, and **~5 ms speed**.
+- Because ratings are compressed, **Bayesian quality acts primarily as a tie-breaker** (~0.02 spread across top-5 results).
+- The Hybrid + MMR model delivers **substantially better difficulty-level alignment** (`75.0%` vs `60.0%` for TF-IDF-Only) and **higher SVD diversity** (`0.1921` vs `0.1671` without MMR).
+
+---
+
+## 6. EDA Highlights (`reports/eda/`)
+- **Data Quality Audit:** `0` raw nulls across 891 rows; stripped invisible zero-width characters; parsed `"5.3k"`/`"1.2m"` enrollments; kept and disambiguated **3** repeated-title courses (`Developing Your Musicianship`, `Machine Learning`, `Marketing Digital`); flagged **70** non-English courses (`Spanish 46, Russian 16, Japanese/Chinese 4, Portuguese 4`).
+- **Phase 1B Tag Quality Pass:** Extended taxonomy from `91` → **`154` skills** (`142` active) with **668 reviewed overrides** in `data/tag_overrides.csv`, lifting career-domain English average tags from **`2.277` → `3.605`** and eliminating generic-only career courses (`1` → `0`).
+- **Statistical Drivers:**
+  - Raw enrollment skewness `9.689` compresses to `-0.044` under `log1p`.
+  - Rating vs. log-enrollment correlation is weak (`Pearson r = 0.0402`, `Spearman ρ = 0.0268`).
+  - Only `19` Advanced courses and `12` Professional Certificates exist → motivates relative 3-stage sequencing.
+
+---
+
+## 7. Honest Limitations & Catalog Gaps
+1. **Rule-Based Tags + Reviewed Overrides:** The raw Coursera CSV lacks descriptions and skill tags; both `enriched_description` and `skill_tags` were constructed offline via our 154-skill title taxonomy and 668 reviewed overrides.
+2. **Older Catalog Snapshot & Zero-Course Gaps:** `Docker`, `Cryptography`, `Privacy`, `PyTorch`, `Power BI`, `Terraform`, and `CI/CD` have **0 English courses** in this dataset; `Linux`, `Kubernetes`, `React`, `NLP`, `Computer Vision`, and `JavaScript` have thin coverage (`1–3` courses). The agent reports `catalog_gaps` honestly rather than returning unrelated courses.
+3. **Estimated Course Durations:** Raw data includes no hours/duration field; timelines use fixed estimates (`COURSE = 15h`, `SPECIALIZATION = 60h`, `PROFESSIONAL CERTIFICATE = 100h`) and are labeled as estimates everywhere.
+4. **Language Default:** Recommendations default to `language == "English"` (`821` courses) unless `include_non_english` is toggled on.
+5. **SQLite Ephemeral Storage on Free-Tier Hosts:** Saved roadmaps and chat sessions persist in SQLite (`data/app.db`, auto-created on startup). On free-tier PaaS containers with ephemeral filesystems (e.g., Render free tier), saved SQLite user data resets when the service redeploys; the UI also uses `localStorage` as an offline fallback.
+
+---
+
+## 8. Screenshots
+
+| Career Roadmap (Desktop 1280px) | Mobile View (375px) |
+| :---: | :---: |
+| ![Roadmap Desktop](docs/screenshots/roadmap_1280.png) | ![Roadmap Mobile](docs/screenshots/roadmap_375.png) |
+
+| EDA Tab | ML Transparency Tab |
+| :---: | :---: |
+| ![EDA Tab](docs/screenshots/eda_1280.png) | ![Transparency Tab](docs/screenshots/transparency_1280.png) |
+
+---
+
+## 9. Local Setup & Verification
+
+```bash
+# 1. Create virtual environment & install pinned Python dependencies
+python -m venv venv
+# Windows: .\venv\Scripts\activate  |  Linux/macOS: source venv/bin/activate
+pip install -r requirements.txt
+
+# 2. Run reproducible ML pipeline (clean -> roles -> EDA -> train -> evaluate)
+python ml/run_pipeline.py
+
+# 3. Run automated ML & Backend tests
+pytest -v
+
+# 4. Build frontend & serve single-URL app (FastAPI + React dist)
+cd frontend && npm ci && npm run build && cd ..
+uvicorn backend.main:app --host 0.0.0.0 --port 8000
+
+# Optional: Frontend hot-reload dev mode (proxies /api and /reports to :8000)
+# Terminal 1: uvicorn backend.main:app --reload
+# Terminal 2: cd frontend && npm run dev
+```
+
+Additional judge documentation:
+- [`docs/JUDGE_QA.md`](docs/JUDGE_QA.md) — 15 likely judge questions & honest answers
+- [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) — 2-minute live walkthrough script
