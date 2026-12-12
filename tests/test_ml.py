@@ -1,4 +1,4 @@
-"""Unit and contract tests for Phase 2 ML training, inference, and evaluation."""
+"""Unit and contract tests for Phase 2 & 2B ML training, inference, MMR, and evaluation."""
 
 import json
 from pathlib import Path
@@ -33,6 +33,14 @@ def test_generic_tags_excluded_from_skill_overlap():
         assert all(s not in GENERIC_TAGS for s in r["matched_skills"])
 
 
+def test_mmr_reranking_returns_valid_distinct_courses():
+    plain = recommend_courses(query="data science python", user_skills=["Python", "Data Science"], top_k=5, use_mmr=False)
+    mmr = recommend_courses(query="data science python", user_skills=["Python", "Data Science"], top_k=5, use_mmr=True, mmr_lambda=0.7)
+    assert len(mmr) == 5
+    assert len({r["course_id"] for r in mmr}) == 5
+    assert mmr[0]["course_id"] == plain[0]["course_id"]
+
+
 def test_eval_metrics_structure_and_latency():
     eval_path = ROOT / "models" / "eval_metrics.json"
     assert eval_path.exists()
@@ -40,9 +48,17 @@ def test_eval_metrics_structure_and_latency():
     assert data["split"]["total_queries"] >= 20
     assert data["split"]["tuning_count"] > 0
     assert data["split"]["test_count"] > 0
-    assert len(data["ablation_test"]) >= 6
+    assert data["split"]["hard_paraphrased_count"] == 6
+    assert len(data["ablation_test"]) >= 7
+    assert len(data["hard_paraphrased_subset"]) >= 7
     for row in data["ablation_test"]:
         assert "title_keywords" in row
-        assert "role_skill_coverage" in row
+        assert "ndcg_at_5_ci95" in row["title_keywords"]
+        assert row["role_skill_coverage_sanity_check"]["status"] == "saturated_sanity_check"
+        assert "mean_bayesian_rating" in row
+        assert "difficulty_match_rate" in row
+        assert "catalog_coverage_24_plus_15_pct" in row
+    assert data["cluster_diagnostics"]["n_clusters"] == 12
+    assert -1.0 <= data["cluster_diagnostics"]["silhouette_score_cosine"] <= 1.0
     assert data["latency_ms"]["p95_ms"] < 150.0
-    assert len(data["interpretation"]) > 40
+    assert "saturated sanity check" in data["interpretation"].lower()

@@ -83,6 +83,43 @@ def _filter_mask(
     return mask
 
 
+def _mmr_select(
+    candidate_positions: np.ndarray,
+    scores: np.ndarray,
+    svd_norm_cand: np.ndarray,
+    top_k: int,
+    mmr_lambda: float = 0.7,
+) -> list[int]:
+    """Maximal Marginal Relevance (MMR) selection balancing relevance and SVD diversity."""
+    if len(candidate_positions) <= 1 or top_k <= 1:
+        return candidate_positions[:top_k].tolist()
+
+    pool_size = min(len(candidate_positions), max(top_k * 5, 30))
+    pool = candidate_positions[:pool_size]
+    rel = scores[pool]
+    rel_norm = _min_max_norm(rel)
+
+    selected: list[int] = [int(pool[0])]
+    remaining = list(range(1, len(pool)))
+
+    while len(selected) < top_k and remaining:
+        sel_vecs = svd_norm_cand[selected]
+        best_pos = -1
+        best_mmr = -1e9
+        for r_idx in remaining:
+            cand_idx = int(pool[r_idx])
+            sims = sel_vecs @ svd_norm_cand[cand_idx]
+            max_sim = float(np.max(sims))
+            mmr_score = mmr_lambda * float(rel_norm[r_idx]) - (1.0 - mmr_lambda) * max_sim
+            if mmr_score > best_mmr:
+                best_mmr = mmr_score
+                best_pos = r_idx
+        selected.append(int(pool[best_pos]))
+        remaining.remove(best_pos)
+
+    return selected
+
+
 def recommend_courses(
     query: str = "",
     user_skills: Iterable[str] | None = None,
@@ -96,6 +133,8 @@ def recommend_courses(
     include_non_english: bool = False,
     weights: tuple[float, float, float, float] | None = None,
     scoring_mode: str = "hybrid",
+    use_mmr: bool = False,
+    mmr_lambda: float = 0.7,
     model_path: Path = MODEL_PATH,
 ) -> list[dict]:
     """Recommend courses using the trained TF-IDF/SVD + Hybrid scoring engine.
@@ -196,7 +235,11 @@ def recommend_courses(
         -bayesian_norm,
         -final_scores,
     ))
-    top_order = order[: max(1, min(top_k, len(order)))]
+    k_limit = max(1, min(top_k, len(order)))
+    if use_mmr and scoring_mode == "hybrid":
+        top_order = _mmr_select(order, final_scores, svd_cand, top_k=k_limit, mmr_lambda=mmr_lambda)
+    else:
+        top_order = order[:k_limit]
 
     results: list[dict] = []
     for pos in top_order:
