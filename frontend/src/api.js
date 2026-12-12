@@ -1,24 +1,39 @@
 export const API_BASE = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
 const LS_SAVED_KEY = "code302_saved_roadmaps_v1";
 
+function formatFriendlyError(status, rawDetail) {
+  if (status === 404) return "We couldn't find that resource. Please refresh and try again.";
+  if (status === 422) return "Some selected options were invalid. Please review your inputs and retry.";
+  if (status >= 500) return "The server ran into a temporary issue. Please try again in a moment.";
+  if (typeof rawDetail === "string" && rawDetail.trim() && !rawDetail.trim().startsWith("{") && !rawDetail.trim().startsWith("[")) {
+    return rawDetail.trim();
+  }
+  return "Something went wrong while contacting the server. Please retry.";
+}
+
 async function apiRequest(path, options = {}) {
   const url = `${API_BASE}${path}`;
-  const res = await fetch(url, {
-    headers: {
-      "Content-Type": "application/json",
-      ...(options.headers || {}),
-    },
-    ...options,
-  });
+  let res;
+  try {
+    res = await fetch(url, {
+      headers: {
+        "Content-Type": "application/json",
+        ...(options.headers || {}),
+      },
+      ...options,
+    });
+  } catch {
+    throw new Error("Could not connect to the server. If free hosting is waking up, wait a few seconds and retry.");
+  }
   if (!res.ok) {
-    let detail = `Request failed (${res.status})`;
+    let rawDetail = "";
     try {
       const errJson = await res.json();
-      detail = errJson.detail || JSON.stringify(errJson);
+      rawDetail = typeof errJson?.detail === "string" ? errJson.detail : "";
     } catch {
       // ignore parse failure
     }
-    throw new Error(detail);
+    throw new Error(formatFriendlyError(res.status, rawDetail));
   }
   return res.json();
 }

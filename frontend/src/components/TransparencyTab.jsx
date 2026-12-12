@@ -1,42 +1,50 @@
-import { useEffect, useState } from "react";
-import { Activity, AlertCircle, Cpu, Gauge, Loader2 } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { Activity, AlertCircle, Cpu, Gauge } from "lucide-react";
 import { fetchMetrics } from "../api";
+import {
+  ErrorBanner,
+  InfoTooltip,
+  SkeletonStack,
+  useSlowRequestNotice,
+} from "./UiPrimitives";
 
 export default function TransparencyTab() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const isSlow = useSlowRequestNotice(loading, 5000);
 
-  useEffect(() => {
-    let active = true;
+  const loadMetrics = useCallback(() => {
     setLoading(true);
-    fetchMetrics()
+    setError("");
+    return fetchMetrics()
       .then((res) => {
-        if (active) setData(res);
+        setData(res);
       })
       .catch((err) => {
-        if (active) setError(err.message || "Failed to load evaluation metrics.");
+        setError(err.message || "Could not load evaluation metrics.");
       })
       .finally(() => {
-        if (active) setLoading(false);
+        setLoading(false);
       });
-    return () => {
-      active = false;
-    };
   }, []);
+
+  useEffect(() => {
+    loadMetrics();
+  }, [loadMetrics]);
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white p-12 text-sm text-slate-600">
-        <Loader2 className="h-5 w-5 animate-spin text-indigo-600" /> Loading ML evaluation metrics...
+      <div className="mx-auto max-w-5xl">
+        <SkeletonStack count={4} showSlowBanner={isSlow} />
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-        {error}
+      <div className="mx-auto max-w-5xl">
+        <ErrorBanner message={error} onRetry={loadMetrics} />
       </div>
     );
   }
@@ -49,97 +57,168 @@ export default function TransparencyTab() {
   const arc = data.agent_role_coverage || {};
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-5xl space-y-6">
       {/* KPI & Architecture Summary */}
-      <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-          <div className="flex items-center gap-1.5 text-xs text-slate-500">
-            <Gauge className="h-3.5 w-3.5 text-emerald-600" /> Latency (p50 / p95)
-          </div>
-          <div className="mt-1 text-xl font-bold text-slate-900">
-            {lat.p50_ms} / {lat.p95_ms} ms
-          </div>
-          <div className="mt-0.5 text-[11px] text-slate-500">Target &lt; 150 ms ({lat.n_runs} runs)</div>
-        </div>
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+        <h2 className="text-lg font-bold text-slate-900">
+          Model Evaluation &amp; Honest Benchmarks
+        </h2>
+        <p className="mt-1 text-sm text-slate-600">
+          How well the recommender retrieves relevant courses on unseen test queries, how fast it
+          runs, and where baselines compare.
+        </p>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-          <div className="flex items-center gap-1.5 text-xs text-slate-500">
-            <Cpu className="h-3.5 w-3.5 text-indigo-600" /> SVD + K-Means
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+            <div className="flex items-center gap-1.5 text-xs text-slate-500">
+              <Gauge className="h-3.5 w-3.5 text-emerald-700" />
+              <span>Response Speed</span>
+              <InfoTooltip
+                label="Latency p50 / p95"
+                text="Median (p50) and 95th-percentile (p95) warm ranking latency over 50 runs; target is under 150 ms."
+              />
+            </div>
+            <div className="mt-1 text-xl font-bold text-slate-900">
+              {lat.p50_ms} / {lat.p95_ms} ms
+            </div>
+            <div className="mt-1 text-xs text-slate-500">p50 / p95 (target &lt; 150 ms)</div>
           </div>
-          <div className="mt-1 text-xl font-bold text-slate-900">
-            {data.model_metadata?.svd_components}D · k={cd.n_clusters}
-          </div>
-          <div className="mt-0.5 text-[11px] text-slate-500">
-            Cosine Silhouette: {cd.silhouette_score_cosine}
-          </div>
-        </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-          <div className="flex items-center gap-1.5 text-xs text-slate-500">
-            <Activity className="h-3.5 w-3.5 text-indigo-600" /> Benchmark Split
+          <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+            <div className="flex items-center gap-1.5 text-xs text-slate-500">
+              <Cpu className="h-3.5 w-3.5 text-indigo-600" />
+              <span>Topic Grouping</span>
+              <InfoTooltip
+                label="What is Cosine Silhouette?"
+                text="TruncatedSVD compresses 5,000 text features to 100 dimensions; K-Means forms 12 topic clusters. Silhouette (0.30) measures how distinct those topic clusters are (-1 to 1)."
+              />
+            </div>
+            <div className="mt-1 text-xl font-bold text-slate-900">
+              {data.model_metadata?.svd_components}D · k={cd.n_clusters}
+            </div>
+            <div className="mt-1 text-xs text-slate-500">
+              Silhouette: {cd.silhouette_score_cosine}
+            </div>
           </div>
-          <div className="mt-1 text-xl font-bold text-slate-900">
-            {ev.split?.tuning_count} Tune / {ev.split?.test_count} Test
-          </div>
-          <div className="mt-0.5 text-[11px] text-slate-500">
-            + {ev.split?.hard_paraphrased_count} hard paraphrased queries
-          </div>
-        </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-          <div className="text-xs text-slate-500">15-Role Title Relevance</div>
-          <div className="mt-1 text-xl font-bold text-indigo-600">
-            {arc.mean_non_circular_title_relevance_pct}%
+          <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+            <div className="flex items-center gap-1.5 text-xs text-slate-500">
+              <Activity className="h-3.5 w-3.5 text-indigo-600" />
+              <span>Test Split</span>
+              <InfoTooltip
+                label="Train / Test Query Split"
+                text="24 benchmark role queries split 50/50 (seed=42) into tuning vs unseen test sets, plus 6 paraphrased queries with zero title-word overlap."
+              />
+            </div>
+            <div className="mt-1 text-xl font-bold text-slate-900">
+              {ev.split?.tuning_count} / {ev.split?.test_count}
+            </div>
+            <div className="mt-1 text-xs text-slate-500">
+              + {ev.split?.hard_paraphrased_count} paraphrased queries
+            </div>
           </div>
-          <div className="mt-0.5 text-[11px] text-slate-500">
-            Non-circular title keywords
+
+          <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+            <div className="flex items-center gap-1.5 text-xs text-slate-500">
+              <span>Role Title Relevance</span>
+              <InfoTooltip
+                label="Non-circular title relevance"
+                text="Percent of recommended courses across all 15 roles whose raw title matches hand-written role keywords (never using generated skill tags)."
+              />
+            </div>
+            <div className="mt-1 text-xl font-bold text-indigo-700">
+              {arc.mean_non_circular_title_relevance_pct}%
+            </div>
+            <div className="mt-1 text-xs text-slate-500">Across all 15 career roles</div>
           </div>
         </div>
       </section>
 
       {/* Hybrid Formula + Honest Interpretation */}
-      <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
-        <h2 className="text-base font-semibold text-slate-900">
-          Hybrid Scoring Formula & Honest Evaluation Interpretation
-        </h2>
-        <div className="mt-2 rounded-lg bg-slate-900 px-3 py-2 font-mono text-xs text-slate-100 overflow-x-auto">
-          FinalScore = 0.55 · ContentSim(SVD) + 0.20 · SkillOverlap(non-generic) + 0.15 · BayesianNorm + 0.10 · DifficultyFit
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+        <h3 className="text-base font-bold text-slate-900">
+          How Courses Are Scored &amp; Honest Takeaways
+        </h3>
+        <div className="mt-3 overflow-x-auto rounded-xl bg-slate-900 px-4 py-3 font-mono text-xs text-slate-100">
+          Score = 0.55 × TopicSimilarity + 0.20 × SkillOverlap + 0.15 × QualityScore + 0.10 × LevelFit
         </div>
-        <p className="mt-3 text-xs leading-relaxed text-slate-700">{ev.interpretation}</p>
-        <div className="mt-3 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+        <p className="mt-3 text-sm leading-relaxed text-slate-700">{ev.interpretation}</p>
+        <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs leading-relaxed text-amber-950">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
           <div>
-            <strong>Catalog-Gap & Snapshot Disclosure:</strong> This 891-course snapshot has 0 courses for{" "}
-            <code>Docker</code>, <code>Cryptography</code>, <code>Privacy</code>, <code>PyTorch</code>,{" "}
-            <code>Power BI</code>, <code>Terraform</code>, and <code>CI/CD</code>, and thin coverage (1–2 courses) for several niche tools.
-            The Career Agent reports these gaps honestly rather than recommending unrelated courses.
+            <strong>Catalog Limitations:</strong> This 891-course snapshot has 0 courses for{" "}
+            <code>Docker</code>, <code>Cryptography</code>, <code>Privacy</code>,{" "}
+            <code>PyTorch</code>, <code>Power BI</code>, <code>Terraform</code>, and{" "}
+            <code>CI/CD</code>. Missing skills are disclosed openly rather than padded with
+            unrelated classes.
           </div>
         </div>
       </section>
 
       {/* Unseen Test Set Ablation Table */}
-      <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-base font-semibold text-slate-900">
-            Unseen Test Set Ablation Table (n={ev.split?.test_count} queries, k=5)
-          </h2>
-          <span className="text-[11px] text-slate-500">
-            Diversity space: {ev.intra_list_diversity_space}
+          <h3 className="text-base font-bold text-slate-900">
+            Unseen Test Queries Comparison (n={ev.split?.test_count}, top 5 results)
+          </h3>
+          <span className="text-xs text-slate-500">
+            Variety space: {ev.intra_list_diversity_space}
           </span>
         </div>
-        <div className="mt-3 overflow-x-auto">
+
+        <div className="mt-4 overflow-x-auto">
           <table className="min-w-full divide-y divide-slate-200 text-xs">
             <thead className="bg-slate-50 text-left font-semibold text-slate-700">
               <tr>
-                <th className="px-3 py-2">Variant</th>
-                <th className="px-2 py-2">P@5</th>
-                <th className="px-2 py-2">R@5</th>
-                <th className="px-2 py-2">NDCG@5 (95% CI)</th>
-                <th className="px-2 py-2">BayesR</th>
-                <th className="px-2 py-2">DiffFit%</th>
-                <th className="px-2 py-2">Cov39%</th>
-                <th className="px-2 py-2">Div (SVD)</th>
-                <th className="px-2 py-2">SK Check*</th>
+                <th className="px-3 py-2.5">Model Variant</th>
+                <th className="px-2 py-2.5">
+                  <span className="inline-flex items-center gap-1">
+                    Precision@5
+                    <InfoTooltip
+                      label="Precision@5"
+                      text="Share of the top 5 recommended courses whose title matches hand-written relevant keywords."
+                    />
+                  </span>
+                </th>
+                <th className="px-2 py-2.5">
+                  <span className="inline-flex items-center gap-1">
+                    Recall@5
+                    <InfoTooltip
+                      label="Recall@5"
+                      text="Share of all relevant catalog courses found inside the top 5 results."
+                    />
+                  </span>
+                </th>
+                <th className="px-2 py-2.5">
+                  <span className="inline-flex items-center gap-1">
+                    NDCG@5 (95% CI)
+                    <InfoTooltip
+                      label="NDCG@5"
+                      text="Ranking quality score from 0 to 1 that rewards putting relevant courses near position #1, with 1,000-sample bootstrap 95% confidence interval."
+                    />
+                  </span>
+                </th>
+                <th className="px-2 py-2.5">
+                  <span className="inline-flex items-center gap-1">
+                    Avg Rating
+                    <InfoTooltip
+                      label="Bayesian Rating"
+                      text="Enrollment-weighted Bayesian rating (shrunk toward catalog mean 4.68 when enrollment is low)."
+                    />
+                  </span>
+                </th>
+                <th className="px-2 py-2.5">Level Fit</th>
+                <th className="px-2 py-2.5">Catalog Used</th>
+                <th className="px-2 py-2.5">
+                  <span className="inline-flex items-center gap-1">
+                    Variety
+                    <InfoTooltip
+                      label="Intra-list diversity"
+                      text="Average pairwise cosine distance (0–1) among the top 5 results in SVD space; higher means less repetitive lists."
+                    />
+                  </span>
+                </th>
+                <th className="px-2 py-2.5">Tag Sanity*</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -150,46 +229,49 @@ export default function TransparencyTab() {
                 const highlight = row.key === "full_hybrid_prd_mmr" || row.key === "full_hybrid_prd";
                 return (
                   <tr key={row.key} className={highlight ? "bg-indigo-50/50 font-medium" : ""}>
-                    <td className="px-3 py-2 text-slate-900">{row.label}</td>
-                    <td className="px-2 py-2">{tk.precision_at_5?.toFixed(4)}</td>
-                    <td className="px-2 py-2">{tk.recall_at_5?.toFixed(4)}</td>
-                    <td className="px-2 py-2">
+                    <td className="px-3 py-2.5 text-slate-900">{row.label}</td>
+                    <td className="px-2 py-2.5">{tk.precision_at_5?.toFixed(4)}</td>
+                    <td className="px-2 py-2.5">{tk.recall_at_5?.toFixed(4)}</td>
+                    <td className="px-2 py-2.5">
                       <strong>{tk.ndcg_at_5?.toFixed(4)}</strong>{" "}
-                      <span className="text-[11px] text-slate-500">
+                      <span className="text-slate-500">
                         [{ci[0]?.toFixed(2)}, {ci[1]?.toFixed(2)}]
                       </span>
                     </td>
-                    <td className="px-2 py-2">{row.mean_bayesian_rating?.toFixed(3)}</td>
-                    <td className="px-2 py-2">{(row.difficulty_match_rate * 100).toFixed(1)}%</td>
-                    <td className="px-2 py-2">{row.catalog_coverage_24_plus_15_pct?.toFixed(2)}%</td>
-                    <td className="px-2 py-2">{row.intra_list_diversity?.toFixed(4)}</td>
-                    <td className="px-2 py-2 text-slate-500">{sk.ndcg_at_5?.toFixed(2)}</td>
+                    <td className="px-2 py-2.5">{row.mean_bayesian_rating?.toFixed(3)}</td>
+                    <td className="px-2 py-2.5">{(row.difficulty_match_rate * 100).toFixed(1)}%</td>
+                    <td className="px-2 py-2.5">{row.catalog_coverage_24_plus_15_pct?.toFixed(2)}%</td>
+                    <td className="px-2 py-2.5">{row.intra_list_diversity?.toFixed(4)}</td>
+                    <td className="px-2 py-2.5 text-slate-500">{sk.ndcg_at_5?.toFixed(2)}</td>
                   </tr>
                 );
               })}
             </tbody>
           </table>
         </div>
-        <p className="mt-2 text-[11px] text-slate-500">
-          * <strong>SK Check</strong> = <code>role_skill_coverage_sanity_check</code> (≥2 required role skills), retained as a saturated sanity check (1.00 across content rankers post-Phase 1B). Headline metrics use non-circular hand-written title keywords.
+
+        <p className="mt-3 text-xs text-slate-500">
+          * <strong>Tag Sanity</strong> checks whether top-5 results cover at least 2 role skill
+          tags (saturated at 1.00 across content rankers); headline evaluation uses non-circular
+          title keywords instead.
         </p>
       </section>
 
       {/* Hard Paraphrased Subset */}
-      <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
-        <h2 className="text-base font-semibold text-slate-900">
-          Hard Paraphrased Subset (n={ev.split?.hard_paraphrased_count} queries, zero title-word overlap)
-        </h2>
-        <div className="mt-3 overflow-x-auto">
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+        <h3 className="text-base font-bold text-slate-900">
+          Paraphrased Queries Test (n={ev.split?.hard_paraphrased_count}, zero title-word overlap)
+        </h3>
+        <div className="mt-4 overflow-x-auto">
           <table className="min-w-full divide-y divide-slate-200 text-xs">
             <thead className="bg-slate-50 text-left font-semibold text-slate-700">
               <tr>
-                <th className="px-3 py-2">Variant</th>
-                <th className="px-2 py-2">P@5</th>
-                <th className="px-2 py-2">R@5</th>
-                <th className="px-2 py-2">NDCG@5 (95% CI)</th>
-                <th className="px-2 py-2">DiffFit%</th>
-                <th className="px-2 py-2">Div (SVD)</th>
+                <th className="px-3 py-2.5">Model Variant</th>
+                <th className="px-2 py-2.5">Precision@5</th>
+                <th className="px-2 py-2.5">Recall@5</th>
+                <th className="px-2 py-2.5">NDCG@5 (95% CI)</th>
+                <th className="px-2 py-2.5">Level Fit</th>
+                <th className="px-2 py-2.5">Variety</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -198,17 +280,17 @@ export default function TransparencyTab() {
                 const ci = tk.ndcg_at_5_ci95 || [0, 0];
                 return (
                   <tr key={row.key}>
-                    <td className="px-3 py-2 text-slate-900">{row.label}</td>
-                    <td className="px-2 py-2">{tk.precision_at_5?.toFixed(4)}</td>
-                    <td className="px-2 py-2">{tk.recall_at_5?.toFixed(4)}</td>
-                    <td className="px-2 py-2">
+                    <td className="px-3 py-2.5 text-slate-900">{row.label}</td>
+                    <td className="px-2 py-2.5">{tk.precision_at_5?.toFixed(4)}</td>
+                    <td className="px-2 py-2.5">{tk.recall_at_5?.toFixed(4)}</td>
+                    <td className="px-2 py-2.5">
                       <strong>{tk.ndcg_at_5?.toFixed(4)}</strong>{" "}
-                      <span className="text-[11px] text-slate-500">
+                      <span className="text-slate-500">
                         [{ci[0]?.toFixed(2)}, {ci[1]?.toFixed(2)}]
                       </span>
                     </td>
-                    <td className="px-2 py-2">{(row.difficulty_match_rate * 100).toFixed(1)}%</td>
-                    <td className="px-2 py-2">{row.intra_list_diversity?.toFixed(4)}</td>
+                    <td className="px-2 py-2.5">{(row.difficulty_match_rate * 100).toFixed(1)}%</td>
+                    <td className="px-2 py-2.5">{row.intra_list_diversity?.toFixed(4)}</td>
                   </tr>
                 );
               })}
@@ -218,45 +300,45 @@ export default function TransparencyTab() {
       </section>
 
       {/* 15-Role End-to-End Agent Coverage */}
-      <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-base font-semibold text-slate-900">
-            End-to-End 15-Role Roadmap Evaluation ({arc.persona})
-          </h2>
+          <h3 className="text-base font-bold text-slate-900">
+            All 15 Career Roles Audit ({arc.persona})
+          </h3>
           <span className="text-xs text-slate-600">
-            Mean Title Relevance: <strong>{arc.mean_non_circular_title_relevance_pct}%</strong> ·
-            All-Skill Completeness: <strong>{arc.mean_available_all_coverage_pct}%</strong> avail /{" "}
-            <strong>{arc.mean_total_all_coverage_pct}%</strong> total
+            Title Relevance: <strong>{arc.mean_non_circular_title_relevance_pct}%</strong> ·
+            Available Skill Coverage: <strong>{arc.mean_available_all_coverage_pct}%</strong>
           </span>
         </div>
-        <p className="mt-1 text-xs text-slate-600">{arc.gap_explanation}</p>
-        <div className="mt-3 overflow-x-auto">
+        <p className="mt-1.5 text-xs text-slate-600">{arc.gap_explanation}</p>
+
+        <div className="mt-4 overflow-x-auto">
           <table className="min-w-full divide-y divide-slate-200 text-xs">
             <thead className="bg-slate-50 text-left font-semibold text-slate-700">
               <tr>
-                <th className="px-3 py-2">Role</th>
-                <th className="px-2 py-2">Courses</th>
-                <th className="px-2 py-2">Clusters</th>
-                <th className="px-2 py-2">Title Relevance % (Non-Circular)</th>
-                <th className="px-2 py-2">Core Completeness* (Circular)</th>
-                <th className="px-2 py-2">All-Skills Avail / Total*</th>
-                <th className="px-2 py-2">Catalog Gaps</th>
+                <th className="px-3 py-2.5">Role</th>
+                <th className="px-2 py-2.5">Courses</th>
+                <th className="px-2 py-2.5">Topic Groups</th>
+                <th className="px-2 py-2.5">Title Relevance (Non-Circular)</th>
+                <th className="px-2 py-2.5">Core Completeness* (Circular)</th>
+                <th className="px-2 py-2.5">All Skills Avail / Total*</th>
+                <th className="px-2 py-2.5">Missing from Catalog</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {(arc.roles || []).map((r) => (
                 <tr key={r.role}>
-                  <td className="px-3 py-2 font-medium text-slate-900">{r.role}</td>
-                  <td className="px-2 py-2">{r.n_courses}</td>
-                  <td className="px-2 py-2">{r.unique_clusters}</td>
-                  <td className="px-2 py-2 font-semibold text-indigo-700">
+                  <td className="px-3 py-2.5 font-medium text-slate-900">{r.role}</td>
+                  <td className="px-2 py-2.5">{r.n_courses}</td>
+                  <td className="px-2 py-2.5">{r.unique_clusters}</td>
+                  <td className="px-2 py-2.5 font-semibold text-indigo-700">
                     {r.non_circular_title_relevance_pct}%
                   </td>
-                  <td className="px-2 py-2">{r.available_core_coverage_pct}%</td>
-                  <td className="px-2 py-2">
+                  <td className="px-2 py-2.5">{r.available_core_coverage_pct}%</td>
+                  <td className="px-2 py-2.5">
                     {r.available_all_coverage_pct}% / {r.total_all_coverage_pct}%
                   </td>
-                  <td className="px-2 py-2 text-slate-500">
+                  <td className="px-2 py-2.5 text-slate-500">
                     {(r.catalog_gaps || []).length ? r.catalog_gaps.join(", ") : "—"}
                   </td>
                 </tr>
@@ -264,8 +346,10 @@ export default function TransparencyTab() {
             </tbody>
           </table>
         </div>
-        <p className="mt-2 text-[11px] text-slate-500">
-          * Tag-based skill coverage is explicitly labeled as a <strong>{arc.skill_coverage_label}</strong>; role quality is measured non-circularly via hand-written title keywords.
+
+        <p className="mt-3 text-xs text-slate-500">
+          * Tag-based skill coverage is labeled as a <strong>{arc.skill_coverage_label}</strong>;
+          role quality is measured independently via hand-written title keywords.
         </p>
       </section>
     </div>

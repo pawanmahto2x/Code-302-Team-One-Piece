@@ -106,13 +106,13 @@ Evaluated across **24 role/skill queries** split deterministically (`random_stat
 
 ## 8. Screenshots
 
-| Career Roadmap (Desktop 1280px) | Mobile View (375px) |
+| Landing View (Desktop 1280px) | Guided Career Roadmap (Desktop 1280px) |
 | :---: | :---: |
-| ![Roadmap Desktop](docs/screenshots/roadmap_1280.png) | ![Roadmap Mobile](docs/screenshots/roadmap_375.png) |
+| ![Landing Desktop](docs/screenshots/landing_1280.png) | ![Roadmap Desktop](docs/screenshots/roadmap_1280.png) |
 
-| EDA Tab | ML Transparency Tab |
+| Mobile Roadmap (375px) | For Judges — Model Evaluation |
 | :---: | :---: |
-| ![EDA Tab](docs/screenshots/eda_1280.png) | ![Transparency Tab](docs/screenshots/transparency_1280.png) |
+| ![Roadmap Mobile](docs/screenshots/roadmap_375.png) | ![Transparency Tab](docs/screenshots/transparency_1280.png) |
 
 ---
 
