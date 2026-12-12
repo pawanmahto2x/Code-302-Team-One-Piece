@@ -392,27 +392,27 @@ export default function RoadmapResults({
           (roadmap.skill_gap.thin_coverage || []).length > 0) && (
           <div className="mt-4 space-y-1.5 border-t border-[var(--border)] pt-3 text-xs text-[var(--text-secondary)]">
             {(roadmap.skill_gap.catalog_gaps || []).length > 0 && (
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="prose-measure">
-                  Not covered by this course list: {roadmap.skill_gap.catalog_gaps.join(", ")}.
-                  You&apos;ll need another source for these.
+              <p className="prose-measure leading-relaxed">
+                Not covered by this course list: {roadmap.skill_gap.catalog_gaps.join(", ")}.
+                You&apos;ll need another source for these.{" "}
+                <span className="inline-flex align-middle">
+                  <InfoTooltip
+                    label="Why are these missing?"
+                    text="This offline 891-course Coursera snapshot has 0 English courses for those skills, so the recommender omits them instead of returning unrelated topics."
+                  />
                 </span>
-                <InfoTooltip
-                  label="Why are these missing?"
-                  text="This offline 891-course Coursera snapshot has 0 English courses for those skills, so the recommender omits them instead of returning unrelated topics."
-                />
-              </div>
+              </p>
             )}
             {(roadmap.skill_gap.thin_coverage || []).length > 0 && (
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="prose-measure">
-                  Thin coverage (1–2 courses): {roadmap.skill_gap.thin_coverage.join(", ")}.
+              <p className="prose-measure leading-relaxed">
+                Thin coverage (1–2 courses): {roadmap.skill_gap.thin_coverage.join(", ")}.{" "}
+                <span className="inline-flex align-middle">
+                  <InfoTooltip
+                    label="What is thin coverage?"
+                    text="Only 1–2 English courses in this catalog snapshot cover these skills, limiting provider variety."
+                  />
                 </span>
-                <InfoTooltip
-                  label="What is thin coverage?"
-                  text="Only 1–2 English courses in this catalog snapshot cover these skills, limiting provider variety."
-                />
-              </div>
+              </p>
             )}
           </div>
         )}

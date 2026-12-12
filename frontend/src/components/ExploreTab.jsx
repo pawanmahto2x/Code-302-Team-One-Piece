@@ -68,6 +68,9 @@ export default function ExploreTab({ commandDialogTrigger = 0 }) {
 
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [paletteInput, setPaletteInput] = useState("");
+  const [diffOpen, setDiffOpen] = useState(false);
+  const [certOpen, setCertOpen] = useState(false);
+  const [orgOpen, setOrgOpen] = useState(false);
   const [expandedCourses, setExpandedCourses] = useState({});
   const [submittedPayload, setSubmittedPayload] = useState(null);
 
@@ -231,7 +234,7 @@ export default function ExploreTab({ commandDialogTrigger = 0 }) {
         {/* Filter Popover Triggers */}
         <div className="flex flex-wrap items-center gap-2">
           {/* Difficulty Popover */}
-          <Popover>
+          <Popover open={diffOpen} onOpenChange={setDiffOpen}>
             <PopoverTrigger asChild>
               <Button variant="outline" size="sm" className="h-8 text-xs">
                 <Filter className="h-3.5 w-3.5" strokeWidth={1.75} />
@@ -247,6 +250,7 @@ export default function ExploreTab({ commandDialogTrigger = 0 }) {
                     type="button"
                     onClick={() => {
                       setDifficulty(lvl);
+                      setDiffOpen(false);
                       triggerSearch({ difficulty: lvl });
                     }}
                     className={`flex w-full items-center rounded-[var(--radius-sm)] px-2.5 py-1.5 text-left text-xs ${
@@ -263,7 +267,7 @@ export default function ExploreTab({ commandDialogTrigger = 0 }) {
           </Popover>
 
           {/* Certificate Popover */}
-          <Popover>
+          <Popover open={certOpen} onOpenChange={setCertOpen}>
             <PopoverTrigger asChild>
               <Button variant="outline" size="sm" className="h-8 text-xs">
                 <Layers className="h-3.5 w-3.5" strokeWidth={1.75} />
@@ -286,6 +290,7 @@ export default function ExploreTab({ commandDialogTrigger = 0 }) {
                     type="button"
                     onClick={() => {
                       setCertificateType(opt.val);
+                      setCertOpen(false);
                       triggerSearch({ certificateType: opt.val });
                     }}
                     className={`flex w-full items-center rounded-[var(--radius-sm)] px-2.5 py-1.5 text-left text-xs ${
@@ -302,7 +307,7 @@ export default function ExploreTab({ commandDialogTrigger = 0 }) {
           </Popover>
 
           {/* Organization Popover */}
-          <Popover>
+          <Popover open={orgOpen} onOpenChange={setOrgOpen}>
             <PopoverTrigger asChild>
               <Button variant="outline" size="sm" className="h-8 text-xs">
                 <Building2 className="h-3.5 w-3.5" strokeWidth={1.75} />
@@ -325,7 +330,10 @@ export default function ExploreTab({ commandDialogTrigger = 0 }) {
                   type="button"
                   size="sm"
                   className="h-8"
-                  onClick={() => triggerSearch({ organization })}
+                  onClick={() => {
+                    setOrgOpen(false);
+                    triggerSearch({ organization });
+                  }}
                 >
                   Apply
                 </Button>
@@ -337,6 +345,7 @@ export default function ExploreTab({ commandDialogTrigger = 0 }) {
                     type="button"
                     onClick={() => {
                       setOrganization(org);
+                      setOrgOpen(false);
                       triggerSearch({ organization: org });
                     }}
                     className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--background)] px-2 py-0.5 text-[11px] hover:bg-[var(--surface-muted)]"
