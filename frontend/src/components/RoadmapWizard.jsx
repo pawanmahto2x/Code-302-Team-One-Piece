@@ -1,12 +1,65 @@
 import { useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, Plus, Search, X } from "lucide-react";
-import { ErrorBanner, SkeletonStack, useSlowRequestNotice } from "./UiPrimitives";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Brain,
+  Briefcase,
+  Check,
+  Cloud,
+  Code2,
+  Compass,
+  HeartPulse,
+  Palette,
+  Plus,
+  Shield,
+  Users,
+  X,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
+import { Input } from "@/components/ui/input";
+import { BorderBeam } from "@/components/magic/BorderBeam";
+import { ShimmerButton } from "@/components/magic/ShimmerButton";
+import { LottieMoment } from "@/components/LottieMoment";
+import {
+  ErrorBanner,
+  SkeletonStack,
+  SlowWakeBanner,
+  useSlowRequestNotice,
+} from "@/components/UiPrimitives";
+import { useAppStore } from "@/store/useAppStore";
 
-const EXPERIENCE_OPTIONS = [
-  { value: "Beginner", desc: "Starting fresh or building foundational skills" },
-  { value: "Mixed", desc: "Comfortable mixing intro and applied topics" },
-  { value: "Intermediate", desc: "Know the basics and ready for applied projects" },
-  { value: "Advanced", desc: "Targeting specialized or capstone-level courses" },
+const DOMAIN_ICONS = {
+  "Data & AI": Brain,
+  "Software Engineering": Code2,
+  "Cloud & DevOps": Cloud,
+  Cybersecurity: Shield,
+  "Business & Finance": Briefcase,
+  "Design & Creative": Palette,
+  "Healthcare & Life Sciences": HeartPulse,
+  "Leadership & Management": Users,
+};
+
+const LEVEL_OPTIONS = [
+  { value: "Beginner", desc: "Starting fresh or building core foundations" },
+  { value: "Mixed", desc: "Comfortable mixing intro and applied material" },
+  { value: "Intermediate", desc: "Ready for applied projects and specializations" },
+  { value: "Advanced", desc: "Targeting capstone and deep technical tracks" },
+];
+
+const STEPS = [
+  { num: 1, label: "Career goal", color: "var(--stage-1)" },
+  { num: 2, label: "Current skills", color: "var(--stage-2)" },
+  { num: 3, label: "Level & pace", color: "var(--stage-3)" },
 ];
 
 export default function RoadmapWizard({
@@ -26,22 +79,14 @@ export default function RoadmapWizard({
   onCancel,
   onSubmit,
 }) {
-  const [step, setStep] = useState(1);
-  const [roleSearch, setRoleSearch] = useState("");
+  const step = useAppStore((s) => s.wizardStep);
+  const setStep = useAppStore((s) => s.setWizardStep);
+  const [direction, setDirection] = useState(1);
   const [skillInput, setSkillInput] = useState("");
   const isSlowRoles = useSlowRequestNotice(rolesLoading, 5000);
+  const isSlowBuild = useSlowRequestNotice(loading, 5000);
 
   const roleNames = useMemo(() => Object.keys(roles || {}), [roles]);
-
-  const filteredRoles = useMemo(() => {
-    const q = roleSearch.trim().toLowerCase();
-    if (!q) return roleNames;
-    return roleNames.filter((name) => {
-      const desc = (roles?.[name]?.description || "").toLowerCase();
-      return name.toLowerCase().includes(q) || desc.includes(q);
-    });
-  }, [roleNames, roles, roleSearch]);
-
   const currentRoleInfo = roles?.[targetRole] || {};
   const coreSkillsList = currentRoleInfo.core_skills || [];
   const advancedSkillsList = currentRoleInfo.advanced_skills || [];
@@ -50,6 +95,14 @@ export default function RoadmapWizard({
     const roleSet = new Set([...coreSkillsList, ...advancedSkillsList].map((s) => s.toLowerCase()));
     return userSkills.filter((s) => !roleSet.has(s.toLowerCase()));
   }, [userSkills, coreSkillsList, advancedSkillsList]);
+
+  // Typical 5–6 course mix averages ~135 estimated hours
+  const approxWeeks = Math.max(1, Math.round(135 / Math.max(1, Number(weeklyHours) || 10)));
+
+  function goToStep(next) {
+    setDirection(next > step ? 1 : -1);
+    setStep(next);
+  }
 
   function toggleSkill(skill) {
     setUserSkills((prev) =>
@@ -68,372 +121,430 @@ export default function RoadmapWizard({
   }
 
   return (
-    <section className="mx-auto max-w-2xl space-y-6 animate-fade-in" aria-label="Build your roadmap">
-      {/* Step Progress Header */}
-      <div className="space-y-3 border-b border-[var(--border)] pb-4">
+    <div className="mx-auto max-w-2xl space-y-6" aria-label="3-step career path builder">
+      {/* Animated Stepper */}
+      <div className="space-y-3">
         <div className="flex items-center justify-between text-xs font-medium text-[var(--text-secondary)]">
-          <span className="tabular-nums">Step {step} of 3</span>
-          <button
-            type="button"
-            onClick={onCancel}
-            className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
-          >
-            Cancel
-          </button>
-        </div>
-        <div className="grid grid-cols-3 gap-2" role="progressbar" aria-valuenow={step} aria-valuemin={1} aria-valuemax={3}>
-          {[1, 2, 3].map((n) => (
-            <div
-              key={n}
-              className={`h-1 rounded-full transition-colors ${
-                n <= step ? "bg-[var(--accent)]" : "bg-[var(--border)]"
-              }`}
-            />
-          ))}
-        </div>
-      </div>
-
-      {/* Step 1: Target Role */}
-      {step === 1 && (
-        <div className="space-y-5">
-          <div className="prose-measure space-y-1">
-            <h2 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
-              Choose your target role
-            </h2>
-            <p className="text-sm text-[var(--text-secondary)]">
-              Pick one of 15 roles so we can measure skill gaps and sequence the right courses.
-            </p>
-          </div>
-
-          {rolesError && <ErrorBanner message={rolesError} onRetry={onRetryRoles} />}
-
-          {rolesLoading ? (
-            <SkeletonStack count={4} showSlowBanner={isSlowRoles} />
-          ) : (
-            <>
-              <div className="relative">
-                <Search
-                  className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]"
-                  strokeWidth={1.75}
-                />
-                <input
-                  type="text"
-                  aria-label="Search career roles"
-                  value={roleSearch}
-                  onChange={(e) => setRoleSearch(e.target.value)}
-                  placeholder="Search roles (e.g., Data Analyst, Cloud, Security)..."
-                  className="w-full rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] py-2.5 pl-10 pr-4 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:border-[var(--accent)]"
-                />
-              </div>
-
-              <div
-                role="radiogroup"
-                aria-label="Target career role"
-                className="max-h-80 divide-y divide-[var(--border)] overflow-y-auto rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)]"
-              >
-                {filteredRoles.map((name) => {
-                  const selected = targetRole === name;
-                  return (
-                    <button
-                      key={name}
-                      type="button"
-                      role="radio"
-                      aria-checked={selected}
-                      onClick={() => setTargetRole(name)}
-                      className={`flex w-full items-center justify-between gap-4 px-4 py-3 text-left transition-colors ${
-                        selected
-                          ? "bg-[var(--accent-soft)]"
-                          : "hover:bg-[var(--surface-muted)]"
-                      }`}
-                    >
-                      <div className="min-w-0">
-                        <div className="text-sm font-medium text-[var(--text-primary)]">{name}</div>
-                        <div className="mt-0.5 line-clamp-1 text-xs text-[var(--text-secondary)]">
-                          {roles[name]?.description}
-                        </div>
-                      </div>
-                      {selected && (
-                        <Check
-                          className="h-4 w-4 shrink-0 text-[var(--accent)]"
-                          strokeWidth={1.75}
-                        />
-                      )}
-                    </button>
-                  );
-                })}
-                {filteredRoles.length === 0 && (
-                  <div className="px-4 py-6 text-sm text-[var(--text-secondary)]">
-                    No roles matched &ldquo;{roleSearch}&rdquo;. Try clearing your search term.
-                  </div>
-                )}
-              </div>
-            </>
-          )}
-
-          <div className="flex justify-end border-t border-[var(--border)] pt-5">
-            <button
-              type="button"
-              disabled={rolesLoading || roleNames.length === 0}
-              onClick={() => setStep(2)}
-              className="inline-flex items-center gap-2 rounded-[var(--radius-md)] bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-[var(--accent-foreground)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-50"
-            >
-              <span>Next: Your skills</span>
-              <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Step 2: Skills you already have */}
-      {step === 2 && (
-        <div className="space-y-6">
-          <div className="prose-measure space-y-1">
-            <h2 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
-              Mark skills you already know
-            </h2>
-            <p className="text-sm text-[var(--text-secondary)]">
-              We&apos;ll credit what you know toward <strong>{targetRole}</strong> and focus your
-              roadmap on missing skills.
-            </p>
-          </div>
-
-          <div>
-            <button
-              type="button"
-              aria-pressed={userSkills.length === 0}
-              onClick={() => setUserSkills([])}
-              className={`inline-flex items-center gap-2 rounded-[var(--radius-md)] border px-4 py-2 text-sm font-medium transition-colors ${
-                userSkills.length === 0
-                  ? "border-[var(--success-border)] bg-[var(--success-bg)] text-[var(--success)]"
-                  : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] hover:bg-[var(--surface-muted)]"
-              }`}
-            >
-              {userSkills.length === 0 && <Check className="h-4 w-4" strokeWidth={1.75} />}
-              <span>None yet (starting fresh)</span>
-            </button>
-          </div>
-
-          {coreSkillsList.length > 0 && (
-            <div className="space-y-2.5">
-              <div className="text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]">
-                Core skills
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {coreSkillsList.map((sk) => {
-                  const active = userSkills.some((u) => u.toLowerCase() === sk.toLowerCase());
-                  return (
-                    <button
-                      key={sk}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => toggleSkill(sk)}
-                      className={`inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border px-3 py-1.5 text-sm transition-colors ${
-                        active
-                          ? "border-[var(--success-border)] bg-[var(--success-bg)] font-medium text-[var(--success)]"
-                          : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] hover:bg-[var(--surface-muted)]"
-                      }`}
-                    >
-                      {active ? (
-                        <Check className="h-3.5 w-3.5" strokeWidth={1.75} />
-                      ) : (
-                        <Plus className="h-3.5 w-3.5 text-[var(--text-secondary)]" strokeWidth={1.75} />
-                      )}
-                      <span>{sk}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {advancedSkillsList.length > 0 && (
-            <div className="space-y-2.5">
-              <div className="text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]">
-                Specialized skills
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {advancedSkillsList.map((sk) => {
-                  const active = userSkills.some((u) => u.toLowerCase() === sk.toLowerCase());
-                  return (
-                    <button
-                      key={sk}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => toggleSkill(sk)}
-                      className={`inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border px-3 py-1.5 text-sm transition-colors ${
-                        active
-                          ? "border-[var(--success-border)] bg-[var(--success-bg)] font-medium text-[var(--success)]"
-                          : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] hover:bg-[var(--surface-muted)]"
-                      }`}
-                    >
-                      {active ? (
-                        <Check className="h-3.5 w-3.5" strokeWidth={1.75} />
-                      ) : (
-                        <Plus className="h-3.5 w-3.5 text-[var(--text-secondary)]" strokeWidth={1.75} />
-                      )}
-                      <span>{sk}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          <div className="space-y-2.5 border-t border-[var(--border)] pt-4">
-            <label
-              htmlFor="custom-skill-input"
-              className="block text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]"
-            >
-              Add another skill
-            </label>
-            <form onSubmit={addCustomSkill} className="flex gap-2">
-              <input
-                id="custom-skill-input"
-                type="text"
-                value={skillInput}
-                onChange={(e) => setSkillInput(e.target.value)}
-                placeholder="Type a skill (e.g., Git, SQL, R)..."
-                className="min-w-0 flex-1 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:border-[var(--accent)]"
-              />
-              <button
-                type="submit"
-                className="inline-flex items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--surface-muted)]"
-              >
-                <Plus className="h-4 w-4" strokeWidth={1.75} />
-                <span>Add</span>
-              </button>
-            </form>
-
-            {customSelectedSkills.length > 0 && (
-              <div className="flex flex-wrap gap-2 pt-1">
-                {customSelectedSkills.map((sk) => (
-                  <span
-                    key={sk}
-                    className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--success-border)] bg-[var(--success-bg)] px-2.5 py-1 text-sm font-medium text-[var(--success)]"
-                  >
-                    <span>{sk}</span>
-                    <button
-                      type="button"
-                      onClick={() => toggleSkill(sk)}
-                      aria-label={`Remove ${sk}`}
-                      className="rounded-sm p-0.5 hover:bg-black/5"
-                    >
-                      <X className="h-3.5 w-3.5" strokeWidth={1.75} />
-                    </button>
-                  </span>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <div className="flex items-center justify-between border-t border-[var(--border)] pt-5">
-            <button
-              type="button"
-              onClick={() => setStep(1)}
-              className="inline-flex items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--surface-muted)]"
-            >
-              <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
-              <span>Back</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setStep(3)}
-              className="inline-flex items-center gap-2 rounded-[var(--radius-md)] bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-[var(--accent-foreground)] hover:bg-[var(--accent-hover)]"
-            >
-              <span>Next: Level &amp; hours</span>
-              <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Step 3: Level + Weekly Hours */}
-      {step === 3 && (
-        <div className="space-y-6">
-          <div className="prose-measure space-y-1">
-            <h2 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
-              Starting level &amp; weekly time
-            </h2>
-            <p className="text-sm text-[var(--text-secondary)]">
-              Used to align course difficulty and calculate your estimated completion weeks.
-            </p>
-          </div>
-
-          <div
-            role="radiogroup"
-            aria-label="Current experience level"
-            className="divide-y divide-[var(--border)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)]"
-          >
-            {EXPERIENCE_OPTIONS.map((opt) => {
-              const selected = experienceLevel === opt.value;
+          <div className="flex items-center gap-3">
+            {STEPS.map((st) => {
+              const active = step === st.num;
+              const done = step > st.num;
               return (
                 <button
-                  key={opt.value}
+                  key={st.num}
                   type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  onClick={() => setExperienceLevel(opt.value)}
-                  className={`flex w-full items-center justify-between gap-4 px-4 py-3 text-left transition-colors ${
-                    selected ? "bg-[var(--accent-soft)]" : "hover:bg-[var(--surface-muted)]"
+                  disabled={loading}
+                  onClick={() => st.num <= step && goToStep(st.num)}
+                  className={`inline-flex items-center gap-1.5 text-xs font-medium transition-colors ${
+                    active
+                      ? "text-[var(--text-primary)]"
+                      : done
+                      ? "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                      : "cursor-default text-[var(--text-secondary)] opacity-60"
                   }`}
                 >
-                  <div>
-                    <div className="text-sm font-medium text-[var(--text-primary)]">{opt.value}</div>
-                    <div className="mt-0.5 text-xs text-[var(--text-secondary)]">{opt.desc}</div>
-                  </div>
-                  {selected && (
-                    <Check className="h-4 w-4 shrink-0 text-[var(--accent)]" strokeWidth={1.75} />
-                  )}
+                  <span
+                    className="flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-semibold tabular-nums"
+                    style={{
+                      backgroundColor: active || done ? st.color : "var(--surface-muted)",
+                      color: active || done ? "#1B1B2F" : "var(--text-secondary)",
+                    }}
+                  >
+                    {done ? <Check className="h-3 w-3" strokeWidth={2.25} /> : st.num}
+                  </span>
+                  <span className="hidden sm:inline">{st.label}</span>
                 </button>
               );
             })}
           </div>
 
-          <div className="space-y-3 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-4">
-            <div className="flex items-center justify-between text-sm">
-              <label htmlFor="weekly-hours-slider" className="font-medium text-[var(--text-primary)]">
-                Weekly study time
-              </label>
-              <span className="font-semibold tabular-nums text-[var(--accent)]">
-                {weeklyHours} h/week
-              </span>
-            </div>
-            <input
-              id="weekly-hours-slider"
-              type="range"
-              min={2}
-              max={40}
-              value={weeklyHours}
-              onChange={(e) => setWeeklyHours(Number(e.target.value))}
-              className="w-full accent-[var(--accent)]"
-            />
-            <div className="flex justify-between text-xs tabular-nums text-[var(--text-secondary)]">
-              <span>2 h/week</span>
-              <span>40 h/week</span>
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between border-t border-[var(--border)] pt-5">
-            <button
-              type="button"
-              onClick={() => setStep(2)}
-              className="inline-flex items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--surface-muted)]"
-            >
-              <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
-              <span>Back</span>
-            </button>
-            <button
-              type="button"
-              onClick={onSubmit}
-              disabled={loading}
-              className="inline-flex items-center gap-2 rounded-[var(--radius-md)] bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-[var(--accent-foreground)] hover:bg-[var(--accent-hover)] disabled:opacity-60"
-            >
-              <span>Build my roadmap</span>
-              <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
-            </button>
-          </div>
+          <Button variant="ghost" size="sm" onClick={onCancel} disabled={loading}>
+            Cancel
+          </Button>
         </div>
-      )}
-    </section>
+
+        <div
+          className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-muted)]"
+          role="progressbar"
+          aria-valuenow={step}
+          aria-valuemin={1}
+          aria-valuemax={3}
+        >
+          <motion.div
+            className="h-full rounded-full bg-[var(--primary)]"
+            animate={{ width: `${(step / 3) * 100}%` }}
+            transition={{ type: "spring", stiffness: 280, damping: 28 }}
+          />
+        </div>
+      </div>
+
+      {/* Active Step Card with Magic UI BorderBeam */}
+      <Card className="relative overflow-hidden rounded-[var(--radius-lg)]">
+        <BorderBeam />
+        <CardContent className="relative z-10 p-6 sm:p-8">
+          {loading ? (
+            <div className="flex flex-col items-start gap-4 py-8" aria-live="polite">
+              <LottieMoment name="building" className="h-20 w-36" label="Building your path" />
+              <div className="space-y-1">
+                <h2 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
+                  Mapping your trail to {targetRole}…
+                </h2>
+                <p className="text-sm text-[var(--text-secondary)]">
+                  Matching skills, balancing topic diversity, and sequencing 3 stages.
+                </p>
+              </div>
+              <SlowWakeBanner visible={isSlowBuild} />
+            </div>
+          ) : (
+            <AnimatePresence mode="wait" initial={false}>
+              {/* STEP 1: Command Role Picker */}
+              {step === 1 && (
+                <motion.div
+                  key="step-1"
+                  initial={{ opacity: 0, x: direction * 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -direction * 20 }}
+                  transition={{ duration: 0.2 }}
+                  className="space-y-5"
+                >
+                  <div className="prose-measure space-y-1">
+                    <h2 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+                      Step 1: Choose your target role
+                    </h2>
+                    <p className="text-sm text-[var(--text-secondary)]">
+                      Search across 15 career profiles to tailor skill gaps and course order.
+                    </p>
+                  </div>
+
+                  {rolesError && <ErrorBanner message={rolesError} onRetry={onRetryRoles} />}
+
+                  {rolesLoading ? (
+                    <SkeletonStack count={4} showSlowBanner={isSlowRoles} />
+                  ) : (
+                    <Command className="bg-[var(--surface)]">
+                      <CommandInput placeholder="Search target role (e.g., Data Analyst, Cloud, ML)..." />
+                      <CommandList>
+                        <CommandEmpty>No career roles matched your search.</CommandEmpty>
+                        <CommandGroup heading="15 Career Profiles">
+                          {roleNames.map((name) => {
+                            const info = roles[name] || {};
+                            const Icon = DOMAIN_ICONS[info.domain] || Compass;
+                            const selected = targetRole === name;
+                            return (
+                              <CommandItem
+                                key={name}
+                                value={`${name} ${info.domain || ""} ${info.description || ""}`}
+                                onSelect={() => setTargetRole(name)}
+                                className={
+                                  selected
+                                    ? "bg-[var(--primary-soft)] text-[var(--text-primary)]"
+                                    : ""
+                                }
+                              >
+                                <Icon
+                                  className="h-4 w-4 shrink-0 text-[var(--stage-1-text)]"
+                                  strokeWidth={1.75}
+                                />
+                                <div className="min-w-0 flex-1">
+                                  <div className="text-sm font-medium text-[var(--text-primary)]">
+                                    {name}
+                                  </div>
+                                  <div className="truncate text-xs text-[var(--text-secondary)]">
+                                    {info.description}
+                                  </div>
+                                </div>
+                                {selected && (
+                                  <Check
+                                    className="h-4 w-4 shrink-0 text-[var(--primary-text)]"
+                                    strokeWidth={2}
+                                  />
+                                )}
+                              </CommandItem>
+                            );
+                          })}
+                        </CommandGroup>
+                      </CommandList>
+                    </Command>
+                  )}
+
+                  <div className="flex justify-end border-t border-[var(--border)] pt-5">
+                    <Button
+                      disabled={rolesLoading || roleNames.length === 0}
+                      onClick={() => goToStep(2)}
+                    >
+                      <span>Next: Your skills</span>
+                      <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
+                    </Button>
+                  </div>
+                </motion.div>
+              )}
+
+              {/* STEP 2: Grouped Skill Chips + None yet */}
+              {step === 2 && (
+                <motion.div
+                  key="step-2"
+                  initial={{ opacity: 0, x: direction * 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -direction * 20 }}
+                  transition={{ duration: 0.2 }}
+                  className="space-y-6"
+                >
+                  <div className="prose-measure space-y-1">
+                    <h2 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+                      Step 2: Pick skills you already have
+                    </h2>
+                    <p className="text-sm text-[var(--text-secondary)]">
+                      We&apos;ll mark these as ready for <strong>{targetRole}</strong> and plan
+                      courses around what&apos;s left.
+                    </p>
+                  </div>
+
+                  <div>
+                    <button
+                      type="button"
+                      aria-pressed={userSkills.length === 0}
+                      onClick={() => setUserSkills([])}
+                      className={`inline-flex items-center gap-2 rounded-[var(--radius-sm)] border px-3.5 py-2 text-sm font-medium transition-colors ${
+                        userSkills.length === 0
+                          ? "border-[var(--success-border)] bg-[var(--success-bg)] text-[var(--success)]"
+                          : "border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)] hover:bg-[var(--surface-muted)]"
+                      }`}
+                    >
+                      {userSkills.length === 0 && <Check className="h-4 w-4" strokeWidth={1.75} />}
+                      <span>None yet</span>
+                    </button>
+                  </div>
+
+                  {coreSkillsList.length > 0 && (
+                    <div className="space-y-2">
+                      <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                        Core skills
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {coreSkillsList.map((sk) => {
+                          const active = userSkills.some(
+                            (u) => u.toLowerCase() === sk.toLowerCase()
+                          );
+                          return (
+                            <button
+                              key={sk}
+                              type="button"
+                              aria-pressed={active}
+                              onClick={() => toggleSkill(sk)}
+                              className={`inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border px-3 py-1.5 text-sm transition-colors ${
+                                active
+                                  ? "border-[var(--success-border)] bg-[var(--success-bg)] font-medium text-[var(--success)]"
+                                  : "border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)] hover:bg-[var(--surface-muted)]"
+                              }`}
+                            >
+                              {active ? (
+                                <Check className="h-3.5 w-3.5" strokeWidth={1.75} />
+                              ) : (
+                                <Plus
+                                  className="h-3.5 w-3.5 text-[var(--text-secondary)]"
+                                  strokeWidth={1.75}
+                                />
+                              )}
+                              <span>{sk}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {advancedSkillsList.length > 0 && (
+                    <div className="space-y-2">
+                      <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                        Specialized skills
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {advancedSkillsList.map((sk) => {
+                          const active = userSkills.some(
+                            (u) => u.toLowerCase() === sk.toLowerCase()
+                          );
+                          return (
+                            <button
+                              key={sk}
+                              type="button"
+                              aria-pressed={active}
+                              onClick={() => toggleSkill(sk)}
+                              className={`inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border px-3 py-1.5 text-sm transition-colors ${
+                                active
+                                  ? "border-[var(--success-border)] bg-[var(--success-bg)] font-medium text-[var(--success)]"
+                                  : "border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)] hover:bg-[var(--surface-muted)]"
+                              }`}
+                            >
+                              {active ? (
+                                <Check className="h-3.5 w-3.5" strokeWidth={1.75} />
+                              ) : (
+                                <Plus
+                                  className="h-3.5 w-3.5 text-[var(--text-secondary)]"
+                                  strokeWidth={1.75}
+                                />
+                              )}
+                              <span>{sk}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="space-y-2 border-t border-[var(--border)] pt-4">
+                    <label
+                      htmlFor="wizard-custom-skill"
+                      className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]"
+                    >
+                      Other skills
+                    </label>
+                    <form onSubmit={addCustomSkill} className="flex gap-2">
+                      <Input
+                        id="wizard-custom-skill"
+                        value={skillInput}
+                        onChange={(e) => setSkillInput(e.target.value)}
+                        placeholder="Add another skill (e.g., Git, Excel, R)..."
+                      />
+                      <Button type="submit" variant="outline">
+                        <Plus className="h-4 w-4" strokeWidth={1.75} />
+                        Add
+                      </Button>
+                    </form>
+
+                    {customSelectedSkills.length > 0 && (
+                      <div className="flex flex-wrap gap-2 pt-1">
+                        {customSelectedSkills.map((sk) => (
+                          <span
+                            key={sk}
+                            className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--success-border)] bg-[var(--success-bg)] px-2.5 py-1 text-xs font-medium text-[var(--success)]"
+                          >
+                            <span>{sk}</span>
+                            <button
+                              type="button"
+                              onClick={() => toggleSkill(sk)}
+                              aria-label={`Remove ${sk}`}
+                              className="rounded-sm p-0.5 hover:bg-black/10"
+                            >
+                              <X className="h-3 w-3" strokeWidth={1.75} />
+                            </button>
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex items-center justify-between border-t border-[var(--border)] pt-5">
+                    <Button variant="outline" onClick={() => goToStep(1)}>
+                      <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
+                      Back
+                    </Button>
+                    <Button onClick={() => goToStep(3)}>
+                      <span>Next: Level &amp; hours</span>
+                      <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
+                    </Button>
+                  </div>
+                </motion.div>
+              )}
+
+              {/* STEP 3: Level Segmented Control + Hours Slider + Live Preview */}
+              {step === 3 && (
+                <motion.div
+                  key="step-3"
+                  initial={{ opacity: 0, x: direction * 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -direction * 20 }}
+                  transition={{ duration: 0.2 }}
+                  className="space-y-6"
+                >
+                  <div className="prose-measure space-y-1">
+                    <h2 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+                      Step 3: Experience level &amp; weekly time
+                    </h2>
+                    <p className="text-sm text-[var(--text-secondary)]">
+                      Tunes course difficulty alignment and estimates completion time.
+                    </p>
+                  </div>
+
+                  {/* Level Segmented Control */}
+                  <div className="space-y-2">
+                    <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                      Current level
+                    </div>
+                    <div
+                      role="radiogroup"
+                      aria-label="Current experience level"
+                      className="grid grid-cols-2 gap-1.5 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-muted)] p-1 sm:grid-cols-4"
+                    >
+                      {LEVEL_OPTIONS.map((opt) => {
+                        const selected = experienceLevel === opt.value;
+                        return (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            role="radio"
+                            aria-checked={selected}
+                            onClick={() => setExperienceLevel(opt.value)}
+                            className={`rounded-[var(--radius-sm)] px-3 py-2 text-sm font-medium transition-colors ${
+                              selected
+                                ? "bg-[var(--surface)] text-[var(--text-primary)] shadow-xs"
+                                : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                            }`}
+                          >
+                            {opt.value}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <p className="text-xs text-[var(--text-secondary)]">
+                      {LEVEL_OPTIONS.find((l) => l.value === experienceLevel)?.desc}
+                    </p>
+                  </div>
+
+                  {/* Weekly Hours Slider + Live "about N weeks" Preview */}
+                  <div className="space-y-3 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--background)] p-4">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <label
+                        htmlFor="wizard-hours-slider"
+                        className="text-sm font-medium text-[var(--text-primary)]"
+                      >
+                        Weekly study hours
+                      </label>
+                      <span className="text-sm font-semibold tabular-nums text-[var(--primary-text)]">
+                        {weeklyHours} h/week · about {approxWeeks} weeks
+                      </span>
+                    </div>
+                    <input
+                      id="wizard-hours-slider"
+                      type="range"
+                      min={2}
+                      max={40}
+                      value={weeklyHours}
+                      onChange={(e) => setWeeklyHours(Number(e.target.value))}
+                      className="w-full accent-[var(--primary)]"
+                    />
+                    <div className="flex justify-between text-xs tabular-nums text-[var(--text-secondary)]">
+                      <span>2 h/week</span>
+                      <span>20 h/week</span>
+                      <span>40 h/week</span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between border-t border-[var(--border)] pt-5">
+                    <Button variant="outline" onClick={() => goToStep(2)}>
+                      <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
+                      Back
+                    </Button>
+                    <ShimmerButton onClick={onSubmit}>
+                      <span>Build my path</span>
+                      <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
+                    </ShimmerButton>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          )}
+        </CardContent>
+      </Card>
+    </div>
   );
 }
