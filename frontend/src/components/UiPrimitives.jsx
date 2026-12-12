@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AlertCircle, Clock, Info, RefreshCw } from "lucide-react";
 
 /**
@@ -25,9 +25,9 @@ export function SlowWakeBanner({ visible }) {
   return (
     <div
       role="status"
-      className="flex items-center gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+      className="flex items-center gap-2.5 rounded-[var(--radius-md)] border border-[var(--warning-border)] bg-[var(--warning-bg)] px-4 py-3 text-sm text-[var(--warning)]"
     >
-      <Clock className="h-4 w-4 shrink-0 text-amber-700" />
+      <Clock className="h-4 w-4 shrink-0" strokeWidth={1.75} />
       <span>Waking up the server (free hosting), this can take up to a minute</span>
     </div>
   );
@@ -38,19 +38,19 @@ export function ErrorBanner({ message, onRetry }) {
   return (
     <div
       role="alert"
-      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"
+      className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--danger-border)] bg-[var(--danger-bg)] px-4 py-3 text-sm text-[var(--danger)]"
     >
       <div className="flex items-start gap-2.5">
-        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} />
         <span>{message}</span>
       </div>
       {onRetry && (
         <button
           type="button"
           onClick={onRetry}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100"
+          className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--danger-border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--danger)] transition-colors hover:bg-[var(--surface-muted)]"
         >
-          <RefreshCw className="h-3.5 w-3.5" />
+          <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.75} />
           Retry
         </button>
       )}
@@ -58,15 +58,17 @@ export function ErrorBanner({ message, onRetry }) {
   );
 }
 
-export function SkeletonCard({ lines = 3 }) {
+export function SkeletonRow({ lines = 3 }) {
   return (
-    <div className="animate-pulse rounded-xl border border-slate-200 bg-white p-5">
-      <div className="h-4 w-2/3 rounded bg-slate-200" />
-      <div className="mt-3 space-y-2.5">
+    <div className="animate-pulse border-b border-[var(--border)] py-4">
+      <div className="h-4 w-2/3 rounded-[var(--radius-sm)] bg-[var(--surface-muted)]" />
+      <div className="mt-2.5 space-y-2">
         {Array.from({ length: lines }).map((_, idx) => (
           <div
             key={idx}
-            className={`h-3 rounded bg-slate-100 ${idx === lines - 1 ? "w-1/2" : "w-full"}`}
+            className={`h-3 rounded-[var(--radius-sm)] bg-[var(--surface-muted)] ${
+              idx === lines - 1 ? "w-1/2" : "w-full"
+            }`}
           />
         ))}
       </div>
@@ -76,17 +78,29 @@ export function SkeletonCard({ lines = 3 }) {
 
 export function SkeletonStack({ count = 3, showSlowBanner = false }) {
   return (
-    <div className="space-y-4">
+    <div className="space-y-2" aria-busy="true" aria-label="Loading content">
       <SlowWakeBanner visible={showSlowBanner} />
-      {Array.from({ length: count }).map((_, idx) => (
-        <SkeletonCard key={idx} />
-      ))}
+      <div className="border-t border-[var(--border)]">
+        {Array.from({ length: count }).map((_, idx) => (
+          <SkeletonRow key={idx} />
+        ))}
+      </div>
     </div>
   );
 }
 
 export function InfoTooltip({ text, label = "More info", align = "center" }) {
   const [open, setOpen] = useState(false);
+  const wrapRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function onKey(e) {
+      if (e.key === "Escape") setOpen(false);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
   const alignClass =
     align === "right"
@@ -97,6 +111,7 @@ export function InfoTooltip({ text, label = "More info", align = "center" }) {
 
   return (
     <span
+      ref={wrapRef}
       className="relative inline-flex items-center"
       onMouseEnter={() => setOpen(true)}
       onMouseLeave={() => setOpen(false)}
@@ -104,20 +119,25 @@ export function InfoTooltip({ text, label = "More info", align = "center" }) {
       <button
         type="button"
         aria-label={label}
+        aria-expanded={open}
         title={text}
         onClick={(e) => {
           e.stopPropagation();
           setOpen((v) => !v);
         }}
-        onBlur={() => setOpen(false)}
-        className="inline-flex h-4 w-4 items-center justify-center rounded-full text-slate-400 hover:text-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+        onBlur={(e) => {
+          if (!wrapRef.current?.contains(e.relatedTarget)) {
+            setOpen(false);
+          }
+        }}
+        className="inline-flex h-4 w-4 items-center justify-center rounded-full text-[var(--text-secondary)] transition-colors hover:text-[var(--accent)]"
       >
-        <Info className="h-3.5 w-3.5" />
+        <Info className="h-3.5 w-3.5" strokeWidth={1.75} />
       </button>
       {open && (
         <span
           role="tooltip"
-          className={`absolute bottom-full z-50 mb-2 w-60 max-w-[calc(100vw-2rem)] rounded-lg bg-slate-900 px-3 py-2 text-xs font-normal leading-relaxed text-white shadow-lg ${alignClass}`}
+          className={`absolute bottom-full z-50 mb-2 w-60 max-w-[calc(100vw-2rem)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--text-primary)] px-3 py-2 text-xs font-normal leading-relaxed text-[var(--surface)] shadow-md ${alignClass}`}
         >
           {text}
         </span>
