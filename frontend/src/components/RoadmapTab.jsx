@@ -36,6 +36,7 @@ import {
   SlowWakeBanner,
   useSlowRequestNotice,
 } from "./UiPrimitives";
+import RoadmapLanding from "./RoadmapLanding";
 
 const DEMO_PERSONAS = [
   {
@@ -122,14 +123,19 @@ function formatWeeks(weeks) {
   return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
 }
 
-export default function RoadmapTab({ roles, rolesLoading, rolesError, onRetryRoles }) {
+export default function RoadmapTab({
+  roles,
+  rolesLoading,
+  rolesError,
+  onRetryRoles,
+  homeResetTick = 0,
+}) {
   const roleNames = useMemo(() => Object.keys(roles || {}), [roles]);
 
   // Progressive disclosure screen state: "landing" | "wizard" | "results"
   const [screen, setScreen] = useState("landing");
   const [wizardStep, setWizardStep] = useState(1);
   const [roleSearch, setRoleSearch] = useState("");
-  const [aboutOpen, setAboutOpen] = useState(false);
 
   // Learner profile & filters
   const [targetRole, setTargetRole] = useState("ML Engineer");
@@ -180,6 +186,13 @@ export default function RoadmapTab({ roles, rolesLoading, rolesError, onRetryRol
   useEffect(() => {
     refreshSaved();
   }, []);
+
+  useEffect(() => {
+    if (homeResetTick > 0) {
+      setScreen("landing");
+      setChatOpen(false);
+    }
+  }, [homeResetTick]);
 
   async function refreshSaved() {
     setSavedLoading(true);
@@ -398,141 +411,15 @@ export default function RoadmapTab({ roles, rolesLoading, rolesError, onRetryRol
     <div className="space-y-8 pb-16">
       {/* ======================= 1. LANDING VIEW ======================= */}
       {screen === "landing" && (
-        <div className="mx-auto max-w-4xl space-y-8">
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-10">
-            <div className="max-w-2xl space-y-4">
-              <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-                Build a focused career learning path without course overload
-              </h2>
-              <p className="text-sm leading-relaxed text-slate-600">
-                Tell us your goal and skills; get a step-by-step course path
-              </p>
-              <div className="pt-1">
-                <button
-                  type="button"
-                  onClick={startWizard}
-                  className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700"
-                >
-                  <Sparkles className="h-4 w-4" />
-                  Create my path
-                </button>
-              </div>
-            </div>
-
-            {/* 3 Quick-Start Personas */}
-            <div className="mt-8 border-t border-slate-100 pt-6">
-              <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Or try an example learner in one click
-              </div>
-              <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
-                {DEMO_PERSONAS.map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => applyPersona(p)}
-                    className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-left transition hover:border-indigo-300 hover:bg-indigo-50/50"
-                  >
-                    <div className="text-sm font-semibold text-slate-900">{p.label}</div>
-                    <div className="mt-1 text-xs text-slate-600">{p.subtitle}</div>
-                  </button>
-                ))}
-              </div>
-            </div>
-          </section>
-
-          {/* Collapsible About this project (collapsed by default) */}
-          <section className="rounded-xl border border-slate-200 bg-white">
-            <button
-              type="button"
-              aria-expanded={aboutOpen}
-              onClick={() => setAboutOpen((v) => !v)}
-              className="flex w-full items-center justify-between px-5 py-4 text-left"
-            >
-              <span className="text-sm font-semibold text-slate-800">About this project</span>
-              <ChevronDown
-                className={`h-4 w-4 text-slate-500 transition-transform ${
-                  aboutOpen ? "rotate-180" : ""
-                }`}
-              />
-            </button>
-
-            {aboutOpen && (
-              <div className="space-y-5 border-t border-slate-100 px-5 py-5">
-                <div>
-                  <h3 className="text-sm font-semibold text-slate-900">The Problem</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-                    Learners face severe choice overload across 891 online courses with compressed
-                    ratings and sparse metadata. Code302 compares your skills against 15 structured
-                    career roles, spots catalog gaps openly instead of faking coverage, and
-                    sequences 4–6 non-redundant courses across three stages using an offline-trained
-                    hybrid recommender.
-                  </p>
-                </div>
-
-                <div>
-                  <h3 className="text-sm font-semibold text-slate-900">How it works</h3>
-                  <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                    {HOW_IT_WORKS.map((item) => (
-                      <div
-                        key={item.step}
-                        className="rounded-lg border border-slate-200 bg-slate-50/60 p-3.5"
-                      >
-                        <div className="flex items-center gap-2">
-                          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">
-                            {item.step}
-                          </span>
-                          <span className="text-sm font-semibold text-slate-900">
-                            {item.title}
-                          </span>
-                        </div>
-                        <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{item.desc}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
-          </section>
-
-          {savedList.length > 0 && (
-            <section className="rounded-xl border border-slate-200 bg-white p-5">
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-slate-900">
-                  Saved Paths ({savedList.length})
-                </h3>
-                <button
-                  type="button"
-                  onClick={refreshSaved}
-                  className="text-xs font-medium text-indigo-600 hover:underline"
-                >
-                  Refresh
-                </button>
-              </div>
-              <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                {savedList.slice(0, 4).map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => loadSavedPlan(item)}
-                    className="rounded-lg border border-slate-200 bg-slate-50/60 p-3 text-left transition hover:border-indigo-300 hover:bg-indigo-50/40"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="truncate text-sm font-semibold text-slate-900">
-                        {item.name}
-                      </span>
-                      <span className="shrink-0 rounded bg-slate-200 px-2 py-0.5 text-xs text-slate-700">
-                        {item.source === "sqlite" ? "Saved" : "Local"}
-                      </span>
-                    </div>
-                    <div className="mt-1 text-xs text-slate-500">
-                      {item.target_role} · {item.experience_level} · {item.weekly_hours} h/week
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </section>
-          )}
-        </div>
+        <RoadmapLanding
+          personas={DEMO_PERSONAS}
+          onStartWizard={startWizard}
+          onSelectPersona={applyPersona}
+          savedList={savedList}
+          savedLoading={savedLoading}
+          onLoadSaved={loadSavedPlan}
+          onRefreshSaved={refreshSaved}
+        />
       )}
 
       {/* ======================= 2. 3-STEP GUIDED FLOW ======================= */}
