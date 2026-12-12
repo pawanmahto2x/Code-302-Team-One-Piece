@@ -1,0 +1,445 @@
+{
+  "dataset_summary": {
+    "total_courses": 891,
+    "total_columns": 17,
+    "unique_organizations": 154,
+    "unique_domains": 11,
+    "unique_languages": 5,
+    "english_courses": 821,
+    "career_domain_english_courses": 697
+  },
+  "data_quality_audit": {
+    "raw_rows": 891,
+    "raw_null_count": 0,
+    "processed_null_count": 0,
+    "repeated_titles_disambiguated": {
+      "count_of_titles": 3,
+      "titles": {
+        "Developing Your Musicianship": 2,
+        "Machine Learning": 2,
+        "Marketing Digital": 2
+      }
+    },
+    "non_english_courses": {
+      "total": 70,
+      "breakdown": {
+        "Spanish": 46,
+        "Russian": 16,
+        "Japanese/Chinese": 4,
+        "Portuguese": 4
+      }
+    },
+    "issues_found_and_fixed": [
+      {
+        "issue": "Missing values check",
+        "finding": "0 null values in raw dataset; 0 nulls after enrichment.",
+        "fix": "Validated schema integrity across all 891 rows and 17 columns."
+      },
+      {
+        "issue": "Zero-width Unicode characters & whitespace",
+        "finding": "Raw Coursera titles contained invisible zero-width Unicode characters and inconsistent whitespace.",
+        "fix": "Stripped U+200B/U+200C/U+200D/U+FEFF and normalized whitespace in ml/clean_and_enrich.py."
+      },
+      {
+        "issue": "String-encoded enrollment numbers",
+        "finding": "Raw course_students_enrolled stored as strings like '5.3k' and '1.2m'.",
+        "fix": "Parsed deterministically into integer enrolled_count and log1p-transformed log_enrolled."
+      },
+      {
+        "issue": "Repeated course titles across different organizations/certificates",
+        "finding": "3 base titles (6 courses: Developing Your Musicianship, Machine Learning, Marketing Digital) were repeated across distinct orgs/certificate types.",
+        "fix": "Retained all rows and disambiguated titles with organization/certificate suffixes and unique course_id (1-891)."
+      },
+      {
+        "issue": "Missing course descriptions and skill tags",
+        "finding": "Raw dataset contains only metadata (no syllabus descriptions or skill tags).",
+        "fix": "Built deterministic enriched_description, feature_soup, 154-skill title taxonomy, and 668 reviewed overrides in data/tag_overrides.csv."
+      },
+      {
+        "issue": "Multilingual catalog entries",
+        "finding": "70 non-English courses ({'Spanish': 46, 'Russian': 16, 'Japanese/Chinese': 4, 'Portuguese': 4}) mixed into the catalog.",
+        "fix": "Added language column and defaulted recommendations to English with an optional include_non_english flag."
+      }
+    ]
+  },
+  "rating_stats": {
+    "mean": 4.6773,
+    "median": 4.7,
+    "std": 0.1622,
+    "min": 3.3,
+    "max": 5.0,
+    "q25": 4.6,
+    "q75": 4.8,
+    "pct_ge_4_5": 92.59,
+    "bayesian_mean": 4.6786,
+    "bayesian_std": 0.1116
+  },
+  "enrollment_stats": {
+    "min": 1500,
+    "q25": 17500,
+    "median": 42000,
+    "mean": 90552.1,
+    "q75": 99500,
+    "max": 3200000,
+    "raw_skewness": 9.689,
+    "log_skewness": -0.044
+  },
+  "difficulty_counts": {
+    "Beginner": 487,
+    "Intermediate": 198,
+    "Mixed": 187,
+    "Advanced": 19
+  },
+  "certificate_counts": {
+    "COURSE": 582,
+    "SPECIALIZATION": 297,
+    "PROFESSIONAL CERTIFICATE": 12
+  },
+  "top_organizations": {
+    "University of Pennsylvania": 59,
+    "University of Michigan": 41,
+    "Google Cloud": 34,
+    "Johns Hopkins University": 28,
+    "Duke University": 28,
+    "University of California, Irvine": 27,
+    "IBM": 22,
+    "University of Illinois at Urbana-Champaign": 22,
+    "University of California, Davis": 21,
+    "University of Colorado Boulder": 19,
+    "University of Virginia": 19,
+    "Yale University": 17,
+    "deeplearning.ai": 16,
+    "Stanford University": 16,
+    "Universidad Nacional Autónoma de México": 14
+  },
+  "domain_counts": {
+    "Data & AI": 158,
+    "Business & Finance": 153,
+    "Healthcare & Life Sciences": 107,
+    "Leadership & Management": 88,
+    "Humanities & Social Sciences": 82,
+    "Software Engineering": 75,
+    "General": 64,
+    "Cloud & DevOps": 62,
+    "Design & Creative": 48,
+    "Science & Engineering": 29,
+    "Cybersecurity": 25
+  },
+  "language_counts": {
+    "English": 821,
+    "Spanish": 46,
+    "Russian": 16,
+    "Japanese/Chinese": 4,
+    "Portuguese": 4
+  },
+  "difficulty_by_domain": {
+    "Business & Finance": {
+      "Beginner": 85,
+      "Mixed": 35,
+      "Intermediate": 31,
+      "Advanced": 2
+    },
+    "Cloud & DevOps": {
+      "Beginner": 28,
+      "Mixed": 0,
+      "Intermediate": 31,
+      "Advanced": 3
+    },
+    "Cybersecurity": {
+      "Beginner": 17,
+      "Mixed": 7,
+      "Intermediate": 1,
+      "Advanced": 0
+    },
+    "Data & AI": {
+      "Beginner": 80,
+      "Mixed": 24,
+      "Intermediate": 48,
+      "Advanced": 6
+    },
+    "Design & Creative": {
+      "Beginner": 30,
+      "Mixed": 10,
+      "Intermediate": 6,
+      "Advanced": 2
+    },
+    "General": {
+      "Beginner": 37,
+      "Mixed": 18,
+      "Intermediate": 9,
+      "Advanced": 0
+    },
+    "Healthcare & Life Sciences": {
+      "Beginner": 62,
+      "Mixed": 27,
+      "Intermediate": 16,
+      "Advanced": 2
+    },
+    "Humanities & Social Sciences": {
+      "Beginner": 46,
+      "Mixed": 22,
+      "Intermediate": 13,
+      "Advanced": 1
+    },
+    "Leadership & Management": {
+      "Beginner": 56,
+      "Mixed": 22,
+      "Intermediate": 9,
+      "Advanced": 1
+    },
+    "Science & Engineering": {
+      "Beginner": 12,
+      "Mixed": 11,
+      "Intermediate": 4,
+      "Advanced": 2
+    },
+    "Software Engineering": {
+      "Beginner": 34,
+      "Mixed": 11,
+      "Intermediate": 30,
+      "Advanced": 0
+    }
+  },
+  "skills_summary": {
+    "taxonomy_size": 154,
+    "distinct_tags_used": 142,
+    "overall_avg_skills": 3.263,
+    "career_en_avg_skills": 3.605,
+    "skills_per_course_distribution": {
+      "2": 189,
+      "3": 412,
+      "4": 181,
+      "5": 89,
+      "6": 17,
+      "7": 2,
+      "8": 1
+    },
+    "top_20_skills": [
+      {
+        "skill": "Leadership",
+        "count": 114
+      },
+      {
+        "skill": "Business Strategy",
+        "count": 114
+      },
+      {
+        "skill": "Communication",
+        "count": 106
+      },
+      {
+        "skill": "Data Analysis",
+        "count": 99
+      },
+      {
+        "skill": "Healthcare Fundamentals",
+        "count": 93
+      },
+      {
+        "skill": "Social Sciences",
+        "count": 87
+      },
+      {
+        "skill": "Clinical Research",
+        "count": 80
+      },
+      {
+        "skill": "Learning Skills",
+        "count": 79
+      },
+      {
+        "skill": "Data Science",
+        "count": 73
+      },
+      {
+        "skill": "Finance",
+        "count": 73
+      },
+      {
+        "skill": "Python",
+        "count": 72
+      },
+      {
+        "skill": "Statistics",
+        "count": 68
+      },
+      {
+        "skill": "Programming Fundamentals",
+        "count": 64
+      },
+      {
+        "skill": "Critical Thinking",
+        "count": 64
+      },
+      {
+        "skill": "Business Analysis",
+        "count": 61
+      },
+      {
+        "skill": "Machine Learning",
+        "count": 57
+      },
+      {
+        "skill": "Engineering",
+        "count": 48
+      },
+      {
+        "skill": "Cloud Computing",
+        "count": 47
+      },
+      {
+        "skill": "Software Engineering",
+        "count": 46
+      },
+      {
+        "skill": "Teamwork & Collaboration",
+        "count": 43
+      }
+    ]
+  },
+  "correlation_stats": {
+    "pearson_rating_vs_raw_enrolled": 0.0711,
+    "pearson_rating_vs_log_enrolled": 0.0402,
+    "spearman_rating_vs_enrolled": 0.0268
+  },
+  "catalog_gaps_and_thin_skills": {
+    "zero_courses": [
+      "CI/CD",
+      "Cryptography",
+      "Docker",
+      "Power BI",
+      "Privacy",
+      "PyTorch",
+      "Terraform"
+    ],
+    "one_course": [
+      "Recommender Systems",
+      "Serverless"
+    ],
+    "two_courses": [
+      "Bayesian Statistics",
+      "E-commerce",
+      "Econometrics",
+      "Go (Golang)",
+      "Kotlin",
+      "MATLAB",
+      "React",
+      "Scala",
+      "Secure Coding",
+      "Swift"
+    ],
+    "total_0_to_2": 19
+  },
+  "figures": [
+    {
+      "filename": "01_rating_distribution.png",
+      "title": "Course Rating Distribution (Raw vs. Bayesian)",
+      "caption": "92.59% of courses are rated >= 4.5; Bayesian smoothing pulls low-enrollment extremes toward the mean (4.6773)."
+    },
+    {
+      "filename": "02_enrollment_raw_vs_log.png",
+      "title": "Enrollment Distribution: Raw vs. Log1p Scale",
+      "caption": "Raw enrollment spans 1,500 to 3.2M (skew=9.69); log1p compresses the distribution to near-symmetric (skew=-0.04)."
+    },
+    {
+      "filename": "03_difficulty_and_certificates.png",
+      "title": "Difficulty Levels & Certificate Types",
+      "caption": "Only 19 Advanced courses (2.1%) and 12 Professional Certificates (1.3%) exist, motivating relative 3-stage roadmap sequencing."
+    },
+    {
+      "filename": "04_top_organizations.png",
+      "title": "Top 15 Course Providers",
+      "caption": "University of Pennsylvania (59), University of Michigan (41), and Google Cloud (34) lead the 154 unique organizations."
+    },
+    {
+      "filename": "05_domain_and_language.png",
+      "title": "Domain Distribution & Language Split",
+      "caption": "Data & AI (158) and Business & Finance (153) dominate; 70 non-English courses are excluded by default unless toggled."
+    },
+    {
+      "filename": "06_difficulty_by_domain.png",
+      "title": "Difficulty Breakdown by Domain",
+      "caption": "Data & AI and Software Engineering hold the highest share of Intermediate/Advanced courses; General and Humanities skew Beginner/Mixed."
+    },
+    {
+      "filename": "07_skill_tags_analysis.png",
+      "title": "Top 20 Skill Tags & Skills-per-Course Distribution",
+      "caption": "142 distinct skills are active (154 in taxonomy), averaging 3.605 tags per career-domain English course."
+    },
+    {
+      "filename": "08_rating_vs_enrollment.png",
+      "title": "Rating vs. Enrollment Correlation",
+      "caption": "Weak positive correlation (Pearson r=0.040 on log scale, Spearman ρ=0.027): popular courses vary in quality and niche courses can still excel."
+    },
+    {
+      "filename": "09_catalog_gaps_summary.png",
+      "title": "Catalog Gaps & Thin Skill Coverage (0–2 Courses)",
+      "caption": "7 taxonomy skills have 0 English courses (e.g., Docker, Cryptography, Privacy, PyTorch, Power BI) and 12 have 1–2."
+    }
+  ],
+  "insights": [
+    {
+      "id": "insight_1",
+      "title": "Compressed, Top-Heavy Ratings",
+      "finding": "Course ratings cluster tightly near the top (mean 4.68, median 4.70, 92.59% >= 4.5), so raw ratings poorly separate courses with 1,500 vs. 350,000 students.",
+      "evidence": "std = 0.162, IQR = 4.6–4.8",
+      "modeling_decision": "Compute a popularity-smoothed Bayesian rating (m = 17,500, 25th percentile enrollment) normalized to [0, 1] as the 0.15 quality weight in the hybrid score."
+    },
+    {
+      "id": "insight_2",
+      "title": "Extreme Right-Skew in Student Enrollments",
+      "finding": "Enrollments span over 3 orders of magnitude (1,500 to 3.2M, median 42,000, skewness 9.69), meaning raw counts would drown out niche technical courses.",
+      "evidence": "Raw skew = 9.69 vs. log1p skew = -0.04",
+      "modeling_decision": "Apply log1p transformation (log_enrolled) and Bayesian smoothing rather than using raw enrollment counts directly in ranking."
+    },
+    {
+      "id": "insight_3",
+      "title": "Scarcity of Advanced Courses & Professional Certificates",
+      "finding": "Only 19 of 891 courses (2.1%) are Advanced and 12 (1.3%) are Professional Certificates, while 487 are Beginner.",
+      "evidence": "Beginner=487, Intermediate=198, Mixed=187, Advanced=19",
+      "modeling_decision": "Use relative 3-stage roadmap sequencing sorted by (difficulty_score, certificate_rank) with empty-stage fallback and an explanatory note instead of rigid difficulty buckets."
+    },
+    {
+      "id": "insight_4",
+      "title": "Absence of Native Descriptions and Skill Tags",
+      "finding": "The raw dataset contains only 7 metadata columns with zero text descriptions or skill tags, making raw keyword search brittle.",
+      "evidence": "Phase 1B raised taxonomy from 91 to 154 skills (142 active) and career-domain EN avg tags from 2.277 to 3.605.",
+      "modeling_decision": "Synthesize deterministic enriched_description + feature_soup (title, curated skill_tags, domain, org, cert, difficulty) for TF-IDF + TruncatedSVD semantic matching."
+    },
+    {
+      "id": "insight_5",
+      "title": "Multilingual Catalog Skewed Toward English",
+      "finding": "821 courses (92.1%) are English while 70 courses (7.9%) are Spanish, Russian, Japanese/Chinese, or Portuguese.",
+      "evidence": "{'English': 821, 'Spanish': 46, 'Russian': 16, 'Japanese/Chinese': 4, 'Portuguese': 4}",
+      "modeling_decision": "Default recommendations and role skill counts to language == 'English' while exposing an optional include_non_english toggle."
+    },
+    {
+      "id": "insight_6",
+      "title": "Significant Non-Career Content in Catalog",
+      "finding": "146 courses (16.4%) belong to General or Humanities & Social Sciences (music, history, parenting, language learning).",
+      "evidence": "General=64, Humanities=82",
+      "modeling_decision": "Exclude General/Humanities courses from career-role roadmaps unless explicitly searched, and exclude 10 generic filler tags from SkillOverlap and skill-gap matching."
+    },
+    {
+      "id": "insight_7",
+      "title": "Documented Catalog Gaps in Modern Stack Skills",
+      "finding": "7 skills in our taxonomy have 0 English courses (including Docker, Cryptography, Privacy, PyTorch, Power BI, Terraform, CI/CD) and 12 have only 1–2 courses.",
+      "evidence": "0-course gaps: CI/CD, Cryptography, Docker, Power BI, Privacy, PyTorch, Terraform",
+      "modeling_decision": "Compute dynamic catalog_gaps in career_roles.json and surface an honest missing-coverage notice instead of recommending unrelated courses."
+    },
+    {
+      "id": "insight_8",
+      "title": "Weak Correlation Between Rating and Enrollment",
+      "finding": "Rating and log-enrollment correlate only weakly (Pearson r = 0.040, Spearman ρ = 0.027), proving high-enrollment courses are not automatically the best fit.",
+      "evidence": "Pearson(raw)=0.071, Pearson(log)=0.040, Spearman=0.027",
+      "modeling_decision": "Weight semantic ContentSim (0.55) and SkillOverlap (0.20) much higher than Bayesian popularity-adjusted quality (0.15) and DifficultyFit (0.10)."
+    },
+    {
+      "id": "insight_9",
+      "title": "Domain Concentration & Difficulty Skew",
+      "finding": "Data & AI (158) and Business & Finance (153) account for 34.9% of all courses and carry the majority of Intermediate/Advanced content, whereas Cybersecurity has only 25 courses.",
+      "evidence": "Data & AI=158, Business & Finance=153, Cybersecurity=25",
+      "modeling_decision": "Use K-Means clustering (k=12) on L2-normalized SVD vectors to enforce topic diversity in roadmaps so multi-course plans avoid redundant near-duplicates."
+    }
+  ]
+}
