@@ -1,0 +1,95 @@
+import { useEffect, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  fetchEda,
+  fetchMetrics,
+  fetchRoles,
+  generateRoadmap,
+  listSavedRoadmaps,
+  recommendCourses,
+  saveRoadmapPersisted,
+  sendAgentChat,
+} from "@/api";
+
+export function useSlowRequestNotice(isLoading, delayMs = 5000) {
+  const [isSlow, setIsSlow] = useState(false);
+
+  useEffect(() => {
+    if (!isLoading) {
+      setIsSlow(false);
+      return;
+    }
+    const timer = setTimeout(() => setIsSlow(true), delayMs);
+    return () => clearTimeout(timer);
+  }, [isLoading, delayMs]);
+
+  return isSlow;
+}
+
+export function useRolesQuery() {
+  return useQuery({
+    queryKey: ["roles"],
+    queryFn: fetchRoles,
+    staleTime: 1000 * 60 * 10,
+    retry: 1,
+  });
+}
+
+export function useMetricsQuery() {
+  return useQuery({
+    queryKey: ["metrics"],
+    queryFn: fetchMetrics,
+    staleTime: 1000 * 60 * 5,
+    retry: 1,
+  });
+}
+
+export function useEdaQuery() {
+  return useQuery({
+    queryKey: ["eda"],
+    queryFn: fetchEda,
+    staleTime: 1000 * 60 * 10,
+    retry: 1,
+  });
+}
+
+export function useSavedRoadmapsQuery() {
+  return useQuery({
+    queryKey: ["saved-roadmaps"],
+    queryFn: listSavedRoadmaps,
+    staleTime: 1000 * 30,
+    retry: 1,
+  });
+}
+
+export function useRecommendQuery(payload) {
+  return useQuery({
+    queryKey: ["recommend", payload],
+    queryFn: () => recommendCourses(payload),
+    enabled: Boolean(payload),
+    staleTime: 1000 * 60 * 2,
+    retry: 1,
+  });
+}
+
+export function useRoadmapMutation() {
+  return useMutation({
+    mutationFn: (payload) => generateRoadmap(payload),
+  });
+}
+
+export function useAgentChatMutation() {
+  return useMutation({
+    mutationFn: (payload) => sendAgentChat(payload),
+  });
+}
+
+export function useSaveRoadmapMutation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (payload) => saveRoadmapPersisted(payload),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["saved-roadmaps"] });
+    },
+  });
+}

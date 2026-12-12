@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
-  generateRoadmap,
-  listSavedRoadmaps,
-  saveRoadmapPersisted,
-  sendAgentChat,
-} from "../api";
+  useAgentChatMutation,
+  useRoadmapMutation,
+  useRolesQuery,
+  useSaveRoadmapMutation,
+  useSavedRoadmapsQuery,
+} from "@/hooks/useApiQueries";
+import { EMPTY_CONSTRAINTS, useAppStore } from "@/store/useAppStore";
 import AdvisorDrawer from "./AdvisorDrawer";
 import RoadmapLanding from "./RoadmapLanding";
 import RoadmapResults from "./RoadmapResults";
@@ -40,37 +42,38 @@ const DEMO_PERSONAS = [
   },
 ];
 
-const EMPTY_CONSTRAINTS = {
-  exclude_skills: [],
-  organization: null,
-  difficulty: null,
-  include_non_english: false,
-};
+function extractCourseIds(roadmap) {
+  if (!roadmap?.stages) return new Set();
+  return new Set(roadmap.stages.flatMap((st) => (st.courses || []).map((c) => c.course_id)));
+}
 
-export default function RoadmapTab({
-  roles,
-  rolesLoading,
-  rolesError,
-  onRetryRoles,
-  homeResetTick = 0,
-}) {
-  const [screen, setScreen] = useState("landing");
-  const [targetRole, setTargetRole] = useState("ML Engineer");
-  const [userSkills, setUserSkills] = useState([]);
-  const [experienceLevel, setExperienceLevel] = useState("Beginner");
-  const [weeklyHours, setWeeklyHours] = useState(10);
-  const [constraints, setConstraints] = useState(EMPTY_CONSTRAINTS);
+export default function RoadmapTab() {
+  const screen = useAppStore((s) => s.screen);
+  const setScreen = useAppStore((s) => s.setScreen);
+  const targetRole = useAppStore((s) => s.targetRole);
+  const setTargetRole = useAppStore((s) => s.setTargetRole);
+  const userSkills = useAppStore((s) => s.userSkills);
+  const setUserSkills = useAppStore((s) => s.setUserSkills);
+  const experienceLevel = useAppStore((s) => s.experienceLevel);
+  const setExperienceLevel = useAppStore((s) => s.setExperienceLevel);
+  const weeklyHours = useAppStore((s) => s.weeklyHours);
+  const setWeeklyHours = useAppStore((s) => s.setWeeklyHours);
+  const constraints = useAppStore((s) => s.constraints);
+  const setConstraints = useAppStore((s) => s.setConstraints);
+  const roadmap = useAppStore((s) => s.currentRoadmap);
+  const setCurrentRoadmap = useAppStore((s) => s.setCurrentRoadmap);
+  const changedCourseIds = useAppStore((s) => s.changedCourseIds);
 
-  const [roadmap, setRoadmap] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const rolesQuery = useRolesQuery();
+  const savedQuery = useSavedRoadmapsQuery();
+  const roadmapMut = useRoadmapMutation();
+  const chatMut = useAgentChatMutation();
+  const saveMut = useSaveRoadmapMutation();
+
   const [lastPayload, setLastPayload] = useState(null);
-
   const [chatOpen, setChatOpen] = useState(false);
   const [sessionId] = useState(() => `session-${Date.now()}`);
   const [chatInput, setChatInput] = useState("");
-  const [chatLoading, setChatLoading] = useState(false);
-  const [chatError, setChatError] = useState("");
   const [lastChatMessage, setLastChatMessage] = useState("");
   const [messages, setMessages] = useState([
     {
@@ -79,31 +82,11 @@ export default function RoadmapTab({
     },
   ]);
 
-  const [savedList, setSavedList] = useState([]);
-  const [savedLoading, setSavedLoading] = useState(false);
   const [saveNotice, setSaveNotice] = useState("");
   const [saveName, setSaveName] = useState("");
 
-  useEffect(() => {
-    refreshSaved();
-  }, []);
-
-  useEffect(() => {
-    if (homeResetTick > 0) {
-      setScreen("landing");
-      setChatOpen(false);
-    }
-  }, [homeResetTick]);
-
-  async function refreshSaved() {
-    setSavedLoading(true);
-    try {
-      const res = await listSavedRoadmaps();
-      setSavedList(res.items || []);
-    } finally {
-      setSavedLoading(false);
-    }
-  }
+  const roles = rolesQuery.data?.roles || {};
+  const savedList = savedQuery.data?.items || [];
 
   async function runGenerate(overridePayload = null) {
     const payload = overridePayload || {
@@ -118,16 +101,12 @@ export default function RoadmapTab({
     };
     setLastPayload(payload);
     setScreen("results");
-    setLoading(true);
-    setError("");
     setSaveNotice("");
     try {
-      const data = await generateRoadmap(payload);
-      setRoadmap(data);
-    } catch (err) {
-      setError(err.message || "Could not build your roadmap. Please try again.");
-    } finally {
-      setLoading(false);
+      const data = await roadmapMut.mutateAsync(payload);
+      setCurrentRoadmap(data, []);
+    } catch {
+      // handled cleanly via roadmapMut.error
     }
   }
 
@@ -173,16 +152,15 @@ export default function RoadmapTab({
 
   async function handleChatSend(textOverride = null, openDrawer = false) {
     const msg = (textOverride ?? chatInput).trim();
-    if (!msg || chatLoading) return;
+    if (!msg || chatMut.isPending) return;
     if (openDrawer) setChatOpen(true);
     setChatInput("");
-    setChatError("");
     setLastChatMessage(msg);
     setMessages((prev) => [...prev, { role: "user", text: msg }]);
-    setChatLoading(true);
 
+    const prevIds = extractCourseIds(roadmap);
     try {
-      const res = await sendAgentChat({
+      const res = await chatMut.mutateAsync({
         session_id: sessionId,
         message: msg,
         constraints: {
@@ -206,21 +184,21 @@ export default function RoadmapTab({
         difficulty: res.constraints.difficulty || null,
         include_non_english: Boolean(res.constraints.include_non_english),
       });
-      setRoadmap(res.roadmap);
+      const nextIds = extractCourseIds(res.roadmap);
+      const newlyAdded = [...nextIds].filter((id) => !prevIds.has(id));
+      setCurrentRoadmap(res.roadmap, newlyAdded);
       setScreen("results");
       setMessages((prev) => [...prev, { role: "agent", text: res.reply }]);
-    } catch (err) {
-      setChatError(err.message || "Could not reach the advisor right now.");
-    } finally {
-      setChatLoading(false);
+    } catch {
+      // surfaced via chatMut.error
     }
   }
 
   async function handleSaveRoadmap() {
-    if (!roadmap) return;
+    if (!roadmap || saveMut.isPending) return;
     setSaveNotice("");
     const planName = saveName.trim() || `${roadmap.target_role} (${roadmap.experience_level})`;
-    const res = await saveRoadmapPersisted({
+    const res = await saveMut.mutateAsync({
       name: planName,
       target_role: roadmap.target_role,
       experience_level: roadmap.experience_level,
@@ -233,7 +211,7 @@ export default function RoadmapTab({
         ? `Saved "${planName}" to database.`
         : `Offline mode — saved "${planName}" to your browser.`
     );
-    await refreshSaved();
+    return res;
   }
 
   function loadSavedPlan(item) {
@@ -242,7 +220,7 @@ export default function RoadmapTab({
     setExperienceLevel(item.experience_level || "Beginner");
     setWeeklyHours(item.weekly_hours || 10);
     setUserSkills(item.user_skills || []);
-    setRoadmap(item.roadmap);
+    setCurrentRoadmap(item.roadmap, []);
     setSaveNotice(`Loaded saved plan "${item.name}".`);
     setScreen("results");
   }
@@ -255,18 +233,18 @@ export default function RoadmapTab({
           onStartWizard={() => setScreen("wizard")}
           onSelectPersona={applyPersona}
           savedList={savedList}
-          savedLoading={savedLoading}
+          savedLoading={savedQuery.isPending}
           onLoadSaved={loadSavedPlan}
-          onRefreshSaved={refreshSaved}
+          onRefreshSaved={() => savedQuery.refetch()}
         />
       )}
 
       {screen === "wizard" && (
         <RoadmapWizard
           roles={roles}
-          rolesLoading={rolesLoading}
-          rolesError={rolesError}
-          onRetryRoles={onRetryRoles}
+          rolesLoading={rolesQuery.isPending}
+          rolesError={rolesQuery.error?.message || ""}
+          onRetryRoles={() => rolesQuery.refetch()}
           targetRole={targetRole}
           setTargetRole={setTargetRole}
           userSkills={userSkills}
@@ -275,7 +253,7 @@ export default function RoadmapTab({
           setExperienceLevel={setExperienceLevel}
           weeklyHours={weeklyHours}
           setWeeklyHours={setWeeklyHours}
-          loading={loading}
+          loading={roadmapMut.isPending}
           onCancel={() => setScreen("landing")}
           onSubmit={() => runGenerate()}
         />
@@ -284,8 +262,9 @@ export default function RoadmapTab({
       {screen === "results" && (
         <RoadmapResults
           roadmap={roadmap}
-          loading={loading}
-          error={error}
+          changedCourseIds={changedCourseIds}
+          loading={roadmapMut.isPending}
+          error={roadmapMut.error?.message || ""}
           onRetry={() => runGenerate(lastPayload)}
           onEditGoals={() => setScreen("wizard")}
           constraints={constraints}
@@ -293,11 +272,12 @@ export default function RoadmapTab({
           saveName={saveName}
           setSaveName={setSaveName}
           onSave={handleSaveRoadmap}
+          saving={saveMut.isPending}
           saveNotice={saveNotice}
           savedList={savedList}
-          savedLoading={savedLoading}
+          savedLoading={savedQuery.isPending}
           onLoadSaved={loadSavedPlan}
-          onRefreshSaved={refreshSaved}
+          onRefreshSaved={() => savedQuery.refetch()}
           onAskWhyCourse={(title) => handleChatSend(`Why ${title}?`, true)}
         />
       )}
@@ -310,8 +290,8 @@ export default function RoadmapTab({
         messages={messages}
         chatInput={chatInput}
         setChatInput={setChatInput}
-        chatLoading={chatLoading}
-        chatError={chatError}
+        chatLoading={chatMut.isPending}
+        chatError={chatMut.error?.message || ""}
         onSend={handleChatSend}
         onRetry={() => handleChatSend(lastChatMessage)}
         constraints={constraints}
