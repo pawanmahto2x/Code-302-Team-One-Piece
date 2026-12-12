@@ -21,30 +21,26 @@
       "Docker"
     ],
     "skill_course_counts": {
-      "Python": 28,
-      "Machine Learning": 33,
-      "Deep Learning": 20,
-      "TensorFlow": 0,
-      "Statistics": 19,
-      "Mathematics": 14,
-      "Neural Networks": 0,
-      "NLP": 2,
-      "Computer Vision": 2,
-      "Recommender Systems": 0,
+      "Python": 66,
+      "Machine Learning": 57,
+      "Deep Learning": 23,
+      "TensorFlow": 8,
+      "Statistics": 67,
+      "Mathematics": 32,
+      "Neural Networks": 11,
+      "NLP": 4,
+      "Computer Vision": 4,
+      "Recommender Systems": 1,
       "Reinforcement Learning": 3,
       "PyTorch": 0,
       "Docker": 0
     },
     "catalog_gaps": [
-      "TensorFlow",
-      "Neural Networks",
-      "Recommender Systems",
       "PyTorch",
       "Docker"
     ],
     "thin_coverage": [
-      "NLP",
-      "Computer Vision"
+      "Recommender Systems"
     ]
   },
   "Data Scientist": {
@@ -68,25 +64,22 @@
       "NLP"
     ],
     "skill_course_counts": {
-      "Python": 28,
-      "Data Science": 36,
-      "Data Analysis": 51,
-      "Statistics": 19,
-      "Machine Learning": 33,
-      "SQL": 6,
-      "Deep Learning": 20,
-      "Data Visualization": 6,
-      "Big Data": 5,
-      "R Programming": 2,
-      "Bayesian Statistics": 0,
-      "NLP": 2
+      "Python": 66,
+      "Data Science": 62,
+      "Data Analysis": 98,
+      "Statistics": 67,
+      "Machine Learning": 57,
+      "SQL": 17,
+      "Deep Learning": 23,
+      "Data Visualization": 20,
+      "Big Data": 11,
+      "R Programming": 9,
+      "Bayesian Statistics": 2,
+      "NLP": 4
     },
-    "catalog_gaps": [
-      "Bayesian Statistics"
-    ],
+    "catalog_gaps": [],
     "thin_coverage": [
-      "R Programming",
-      "NLP"
+      "Bayesian Statistics"
     ]
   },
   "Data Analyst": {
@@ -110,28 +103,23 @@
       "Data Warehousing"
     ],
     "skill_course_counts": {
-      "Data Analysis": 51,
-      "SQL": 6,
-      "Excel": 13,
-      "Data Visualization": 6,
-      "Statistics": 19,
-      "Business Analysis": 8,
-      "Python": 28,
-      "Tableau": 0,
-      "Business Intelligence": 0,
-      "R Programming": 2,
+      "Data Analysis": 98,
+      "SQL": 17,
+      "Excel": 17,
+      "Data Visualization": 20,
+      "Statistics": 67,
+      "Business Analysis": 61,
+      "Python": 66,
+      "Tableau": 3,
+      "Business Intelligence": 8,
+      "R Programming": 9,
       "Power BI": 0,
-      "Data Warehousing": 0
+      "Data Warehousing": 6
     },
     "catalog_gaps": [
-      "Tableau",
-      "Business Intelligence",
-      "Power BI",
-      "Data Warehousing"
+      "Power BI"
     ],
-    "thin_coverage": [
-      "R Programming"
-    ]
+    "thin_coverage": []
   },
   "Data Engineer": {
     "role_name": "Data Engineer",
@@ -154,26 +142,23 @@
       "Data Mining"
     ],
     "skill_course_counts": {
-      "Python": 28,
-      "SQL": 6,
-      "Data Engineering": 5,
-      "Big Data": 5,
-      "Cloud Computing": 45,
-      "Data Warehousing": 0,
-      "Google Cloud": 31,
+      "Python": 66,
+      "SQL": 17,
+      "Data Engineering": 15,
+      "Big Data": 11,
+      "Cloud Computing": 43,
+      "Data Warehousing": 6,
+      "Google Cloud": 28,
       "AWS": 7,
-      "Systems Architecture": 7,
-      "Linux": 1,
+      "Systems Architecture": 35,
+      "Linux": 5,
       "Docker": 0,
       "Data Mining": 4
     },
     "catalog_gaps": [
-      "Data Warehousing",
       "Docker"
     ],
-    "thin_coverage": [
-      "Linux"
-    ]
+    "thin_coverage": []
   },
   "AI Engineer": {
     "role_name": "AI Engineer",
@@ -196,29 +181,23 @@
       "PyTorch"
     ],
     "skill_course_counts": {
-      "Artificial Intelligence": 12,
-      "Python": 28,
-      "Machine Learning": 33,
-      "Deep Learning": 20,
-      "TensorFlow": 0,
-      "Neural Networks": 0,
-      "NLP": 2,
-      "Computer Vision": 2,
-      "Medical AI": 7,
+      "Artificial Intelligence": 20,
+      "Python": 66,
+      "Machine Learning": 57,
+      "Deep Learning": 23,
+      "TensorFlow": 8,
+      "Neural Networks": 11,
+      "NLP": 4,
+      "Computer Vision": 4,
+      "Medical AI": 5,
       "Reinforcement Learning": 3,
-      "APIs": 2,
+      "APIs": 10,
       "PyTorch": 0
     },
     "catalog_gaps": [
-      "TensorFlow",
-      "Neural Networks",
       "PyTorch"
     ],
-    "thin_coverage": [
-      "NLP",
-      "Computer Vision",
-      "APIs"
-    ]
+    "thin_coverage": []
   },
   "Software Engineer": {
     "role_name": "Software Engineer",
@@ -241,26 +220,22 @@
       "Linux"
     ],
     "skill_course_counts": {
-      "Programming Fundamentals": 100,
-      "Algorithms & Data Structures": 7,
-      "Software Engineering": 10,
-      "Python": 28,
-      "Java": 7,
-      "Version Control": 2,
-      "C/C++": 4,
-      "Systems Architecture": 7,
-      "Agile & Scrum": 4,
-      "Secure Coding": 0,
-      "Microservices": 0,
-      "Linux": 1
+      "Programming Fundamentals": 61,
+      "Algorithms & Data Structures": 29,
+      "Software Engineering": 44,
+      "Python": 66,
+      "Java": 8,
+      "Version Control": 3,
+      "C/C++": 11,
+      "Systems Architecture": 35,
+      "Agile & Scrum": 9,
+      "Secure Coding": 2,
+      "Microservices": 4,
+      "Linux": 5
     },
-    "catalog_gaps": [
-      "Secure Coding",
-      "Microservices"
-    ],
+    "catalog_gaps": [],
     "thin_coverage": [
-      "Version Control",
-      "Linux"
+      "Secure Coding"
     ]
   },
   "Full Stack Web Developer": {
@@ -284,28 +259,24 @@
       "Docker"
     ],
     "skill_course_counts": {
-      "Web Development": 13,
-      "HTML & CSS": 0,
-      "JavaScript": 2,
-      "React": 0,
-      "Programming Fundamentals": 100,
-      "APIs": 2,
-      "Software Engineering": 10,
-      "Version Control": 2,
-      "SQL": 6,
-      "Mobile Development": 4,
-      "Cloud Computing": 45,
+      "Web Development": 14,
+      "HTML & CSS": 13,
+      "JavaScript": 12,
+      "React": 2,
+      "Programming Fundamentals": 61,
+      "APIs": 10,
+      "Software Engineering": 44,
+      "Version Control": 3,
+      "SQL": 17,
+      "Mobile Development": 5,
+      "Cloud Computing": 43,
       "Docker": 0
     },
     "catalog_gaps": [
-      "HTML & CSS",
-      "React",
       "Docker"
     ],
     "thin_coverage": [
-      "JavaScript",
-      "APIs",
-      "Version Control"
+      "React"
     ]
   },
   "Cloud Engineer": {
@@ -329,28 +300,25 @@
       "Terraform"
     ],
     "skill_course_counts": {
-      "Cloud Computing": 45,
+      "Cloud Computing": 43,
       "AWS": 7,
-      "Google Cloud": 31,
-      "Networking": 12,
-      "Linux": 1,
-      "DevOps": 11,
-      "Kubernetes": 1,
-      "Systems Architecture": 7,
-      "Serverless": 0,
-      "Cloud Security": 0,
+      "Google Cloud": 28,
+      "Networking": 29,
+      "Linux": 5,
+      "DevOps": 24,
+      "Kubernetes": 3,
+      "Systems Architecture": 35,
+      "Serverless": 1,
+      "Cloud Security": 8,
       "Docker": 0,
       "Terraform": 0
     },
     "catalog_gaps": [
-      "Serverless",
-      "Cloud Security",
       "Docker",
       "Terraform"
     ],
     "thin_coverage": [
-      "Linux",
-      "Kubernetes"
+      "Serverless"
     ]
   },
   "DevOps & SRE Engineer": {
@@ -374,30 +342,24 @@
       "CI/CD"
     ],
     "skill_course_counts": {
-      "DevOps": 11,
-      "Cloud Computing": 45,
-      "Linux": 1,
-      "Version Control": 2,
-      "Systems Architecture": 7,
-      "Networking": 12,
-      "Kubernetes": 1,
+      "DevOps": 24,
+      "Cloud Computing": 43,
+      "Linux": 5,
+      "Version Control": 3,
+      "Systems Architecture": 35,
+      "Networking": 29,
+      "Kubernetes": 3,
       "Docker": 0,
-      "Microservices": 0,
-      "Cloud Security": 0,
-      "Python": 28,
+      "Microservices": 4,
+      "Cloud Security": 8,
+      "Python": 66,
       "CI/CD": 0
     },
     "catalog_gaps": [
       "Docker",
-      "Microservices",
-      "Cloud Security",
       "CI/CD"
     ],
-    "thin_coverage": [
-      "Linux",
-      "Version Control",
-      "Kubernetes"
-    ]
+    "thin_coverage": []
   },
   "Cybersecurity Analyst": {
     "role_name": "Cybersecurity Analyst",
@@ -421,27 +383,24 @@
     ],
     "skill_course_counts": {
       "Cybersecurity": 26,
-      "Risk & Compliance": 20,
-      "Networking": 12,
-      "Cloud Security": 0,
-      "Incident Response": 0,
-      "Secure Coding": 0,
+      "Risk & Compliance": 18,
+      "Networking": 29,
+      "Cloud Security": 8,
+      "Incident Response": 8,
+      "Secure Coding": 2,
       "Cryptography": 0,
       "Privacy": 0,
-      "Linux": 1,
-      "Systems Architecture": 7,
+      "Linux": 5,
+      "Systems Architecture": 35,
       "AWS": 7,
-      "Google Cloud": 31
+      "Google Cloud": 28
     },
     "catalog_gaps": [
-      "Cloud Security",
-      "Incident Response",
-      "Secure Coding",
       "Cryptography",
       "Privacy"
     ],
     "thin_coverage": [
-      "Linux"
+      "Secure Coding"
     ]
   },
   "Product Manager": {
@@ -465,18 +424,18 @@
       "SQL"
     ],
     "skill_course_counts": {
-      "Product Management": 3,
-      "Business Strategy": 122,
-      "Agile & Scrum": 4,
-      "UX/UI Design": 8,
-      "Data Analysis": 51,
-      "Communication": 48,
-      "Design Thinking": 15,
-      "Business Analysis": 8,
-      "Project Management": 15,
-      "Digital Marketing": 5,
-      "Leadership": 93,
-      "SQL": 6
+      "Product Management": 15,
+      "Business Strategy": 107,
+      "Agile & Scrum": 9,
+      "UX/UI Design": 22,
+      "Data Analysis": 98,
+      "Communication": 96,
+      "Design Thinking": 25,
+      "Business Analysis": 61,
+      "Project Management": 24,
+      "Digital Marketing": 20,
+      "Leadership": 102,
+      "SQL": 17
     },
     "catalog_gaps": [],
     "thin_coverage": []
@@ -501,23 +460,19 @@
       "Branding"
     ],
     "skill_course_counts": {
-      "UX/UI Design": 8,
-      "Design Thinking": 15,
-      "Graphic Design": 6,
-      "UX Research": 0,
-      "Communication": 48,
-      "Creativity": 33,
-      "Web Development": 13,
-      "HTML & CSS": 0,
-      "Product Management": 3,
-      "Data Visualization": 6,
-      "Branding": 0
+      "UX/UI Design": 22,
+      "Design Thinking": 25,
+      "Graphic Design": 7,
+      "UX Research": 7,
+      "Communication": 96,
+      "Creativity": 30,
+      "Web Development": 14,
+      "HTML & CSS": 13,
+      "Product Management": 15,
+      "Data Visualization": 20,
+      "Branding": 9
     },
-    "catalog_gaps": [
-      "UX Research",
-      "HTML & CSS",
-      "Branding"
-    ],
+    "catalog_gaps": [],
     "thin_coverage": []
   },
   "Business & Financial Analyst": {
@@ -541,26 +496,20 @@
       "Risk & Compliance"
     ],
     "skill_course_counts": {
-      "Finance": 48,
-      "Accounting": 9,
-      "Excel": 13,
-      "Business Analysis": 8,
-      "Corporate Finance": 0,
-      "Economics": 16,
-      "Valuation & M&A": 0,
-      "Portfolio Management": 0,
-      "FinTech": 0,
-      "Business Intelligence": 0,
-      "SQL": 6,
-      "Risk & Compliance": 20
+      "Finance": 68,
+      "Accounting": 17,
+      "Excel": 17,
+      "Business Analysis": 61,
+      "Corporate Finance": 24,
+      "Economics": 28,
+      "Valuation & M&A": 6,
+      "Portfolio Management": 11,
+      "FinTech": 9,
+      "Business Intelligence": 8,
+      "SQL": 17,
+      "Risk & Compliance": 18
     },
-    "catalog_gaps": [
-      "Corporate Finance",
-      "Valuation & M&A",
-      "Portfolio Management",
-      "FinTech",
-      "Business Intelligence"
-    ],
+    "catalog_gaps": [],
     "thin_coverage": []
   },
   "Digital Marketing Specialist": {
@@ -583,24 +532,19 @@
       "Data Visualization"
     ],
     "skill_course_counts": {
-      "Marketing": 25,
-      "Digital Marketing": 5,
-      "Content Marketing": 0,
-      "Social Media Marketing": 0,
-      "SEO": 0,
-      "Branding": 0,
-      "Data Analysis": 51,
-      "Business Strategy": 122,
-      "E-commerce": 1,
-      "Communication": 48,
-      "Data Visualization": 6
+      "Marketing": 35,
+      "Digital Marketing": 20,
+      "Content Marketing": 7,
+      "Social Media Marketing": 5,
+      "SEO": 4,
+      "Branding": 9,
+      "Data Analysis": 98,
+      "Business Strategy": 107,
+      "E-commerce": 2,
+      "Communication": 96,
+      "Data Visualization": 20
     },
-    "catalog_gaps": [
-      "Content Marketing",
-      "Social Media Marketing",
-      "SEO",
-      "Branding"
-    ],
+    "catalog_gaps": [],
     "thin_coverage": [
       "E-commerce"
     ]
@@ -626,27 +570,22 @@
       "Privacy"
     ],
     "skill_course_counts": {
-      "Healthcare Fundamentals": 104,
-      "Public Health": 20,
-      "Statistics": 19,
-      "Epidemiology": 0,
-      "Data Analysis": 51,
-      "Medical AI": 7,
-      "Bioinformatics": 4,
-      "Genomics": 0,
-      "Clinical Research": 0,
-      "R Programming": 2,
-      "Python": 28,
+      "Healthcare Fundamentals": 88,
+      "Public Health": 34,
+      "Statistics": 67,
+      "Epidemiology": 14,
+      "Data Analysis": 98,
+      "Medical AI": 5,
+      "Bioinformatics": 5,
+      "Genomics": 7,
+      "Clinical Research": 80,
+      "R Programming": 9,
+      "Python": 66,
       "Privacy": 0
     },
     "catalog_gaps": [
-      "Epidemiology",
-      "Genomics",
-      "Clinical Research",
       "Privacy"
     ],
-    "thin_coverage": [
-      "R Programming"
-    ]
+    "thin_coverage": []
   }
 }
