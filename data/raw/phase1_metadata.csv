@@ -1,0 +1,892 @@
+course_id,language,domain_category
+1,English,Cybersecurity
+2,English,Data & AI
+3,English,Data & AI
+4,English,Humanities & Social Sciences
+5,English,Leadership & Management
+6,English,Healthcare & Life Sciences
+7,English,Data & AI
+8,English,Data & AI
+9,English,Data & AI
+10,English,Data & AI
+11,English,Data & AI
+12,English,Data & AI
+13,English,Cloud & DevOps
+14,English,Cloud & DevOps
+15,English,Cloud & DevOps
+16,English,Cloud & DevOps
+17,English,Cloud & DevOps
+18,English,Humanities & Social Sciences
+19,English,Humanities & Social Sciences
+20,English,Software Engineering
+21,English,Cybersecurity
+22,English,Data & AI
+23,English,Business & Finance
+24,English,Leadership & Management
+25,Spanish,Healthcare & Life Sciences
+26,English,Healthcare & Life Sciences
+27,English,Business & Finance
+28,English,Data & AI
+29,English,Data & AI
+30,English,Cloud & DevOps
+31,English,Business & Finance
+32,English,Business & Finance
+33,English,General
+34,English,Software Engineering
+35,English,Leadership & Management
+36,English,Leadership & Management
+37,Russian,Leadership & Management
+38,English,Software Engineering
+39,English,Software Engineering
+40,English,Software Engineering
+41,English,Humanities & Social Sciences
+42,English,Humanities & Social Sciences
+43,English,Healthcare & Life Sciences
+44,English,Software Engineering
+45,English,General
+46,English,Healthcare & Life Sciences
+47,English,Healthcare & Life Sciences
+48,English,Healthcare & Life Sciences
+49,English,Humanities & Social Sciences
+50,English,Software Engineering
+51,English,Healthcare & Life Sciences
+52,English,Healthcare & Life Sciences
+53,Spanish,Humanities & Social Sciences
+54,English,Healthcare & Life Sciences
+55,English,Data & AI
+56,English,Data & AI
+57,English,Data & AI
+58,English,Data & AI
+59,English,Data & AI
+60,English,Data & AI
+61,English,Leadership & Management
+62,Spanish,Leadership & Management
+63,Japanese/Chinese,Cloud & DevOps
+64,English,Cloud & DevOps
+65,Japanese/Chinese,Cloud & DevOps
+66,English,Humanities & Social Sciences
+67,English,Design & Creative
+68,English,Design & Creative
+69,English,Business & Finance
+70,English,Leadership & Management
+71,Spanish,Leadership & Management
+72,English,Healthcare & Life Sciences
+73,Spanish,Healthcare & Life Sciences
+74,English,Healthcare & Life Sciences
+75,English,Design & Creative
+76,English,Design & Creative
+77,English,Design & Creative
+78,English,Design & Creative
+79,English,Science & Engineering
+80,English,Data & AI
+81,English,Data & AI
+82,English,Data & AI
+83,English,General
+84,English,Humanities & Social Sciences
+85,English,Business & Finance
+86,English,Business & Finance
+87,English,Business & Finance
+88,English,Healthcare & Life Sciences
+89,English,Science & Engineering
+90,Spanish,Data & AI
+91,English,Healthcare & Life Sciences
+92,English,Healthcare & Life Sciences
+93,English,Healthcare & Life Sciences
+94,English,Humanities & Social Sciences
+95,English,Software Engineering
+96,English,Software Engineering
+97,English,Software Engineering
+98,English,Software Engineering
+99,English,Design & Creative
+100,English,Healthcare & Life Sciences
+101,English,Business & Finance
+102,English,Leadership & Management
+103,English,General
+104,English,Software Engineering
+105,English,Cloud & DevOps
+106,English,Cloud & DevOps
+107,English,Cloud & DevOps
+108,English,Cloud & DevOps
+109,English,Leadership & Management
+110,English,Business & Finance
+111,English,Business & Finance
+112,English,Business & Finance
+113,English,Cloud & DevOps
+114,English,Business & Finance
+115,English,Business & Finance
+116,English,Data & AI
+117,English,Business & Finance
+118,English,Business & Finance
+119,English,Business & Finance
+120,English,Cloud & DevOps
+121,English,Business & Finance
+122,English,Business & Finance
+123,English,Software Engineering
+124,English,Software Engineering
+125,English,Healthcare & Life Sciences
+126,English,Healthcare & Life Sciences
+127,English,Design & Creative
+128,Spanish,Leadership & Management
+129,English,Data & AI
+130,English,Leadership & Management
+131,English,General
+132,English,Healthcare & Life Sciences
+133,English,Healthcare & Life Sciences
+134,English,Healthcare & Life Sciences
+135,English,Humanities & Social Sciences
+136,English,Cloud & DevOps
+137,English,Leadership & Management
+138,Spanish,Business & Finance
+139,English,Healthcare & Life Sciences
+140,English,Healthcare & Life Sciences
+141,English,Cloud & DevOps
+142,English,Cloud & DevOps
+143,English,Cloud & DevOps
+144,English,Leadership & Management
+145,English,Software Engineering
+146,English,Leadership & Management
+147,English,Business & Finance
+148,English,Leadership & Management
+149,Spanish,Data & AI
+150,English,Business & Finance
+151,English,Humanities & Social Sciences
+152,English,Leadership & Management
+153,English,Cybersecurity
+154,English,Leadership & Management
+155,English,Science & Engineering
+156,English,Leadership & Management
+157,English,Leadership & Management
+158,English,Leadership & Management
+159,English,Business & Finance
+160,English,Business & Finance
+161,English,Cloud & DevOps
+162,English,Science & Engineering
+163,English,Data & AI
+164,English,Data & AI
+165,English,Humanities & Social Sciences
+166,English,Business & Finance
+167,English,Business & Finance
+168,English,Software Engineering
+169,Spanish,Humanities & Social Sciences
+170,English,Business & Finance
+171,Portuguese,Business & Finance
+172,English,Data & AI
+173,English,Leadership & Management
+174,English,Leadership & Management
+175,English,Leadership & Management
+176,Spanish,Design & Creative
+177,Spanish,Healthcare & Life Sciences
+178,Spanish,Healthcare & Life Sciences
+179,English,Leadership & Management
+180,English,General
+181,English,Data & AI
+182,English,Cybersecurity
+183,English,Cybersecurity
+184,English,Cybersecurity
+185,Spanish,Leadership & Management
+186,English,Leadership & Management
+187,English,Data & AI
+188,English,Data & AI
+189,English,Data & AI
+190,English,Business & Finance
+191,English,Data & AI
+192,Japanese/Chinese,Cloud & DevOps
+193,English,Cloud & DevOps
+194,English,Cloud & DevOps
+195,English,Healthcare & Life Sciences
+196,English,Data & AI
+197,English,Data & AI
+198,English,Data & AI
+199,English,Data & AI
+200,English,Data & AI
+201,English,Data & AI
+202,English,Data & AI
+203,English,Data & AI
+204,English,Data & AI
+205,English,Data & AI
+206,English,Data & AI
+207,English,Healthcare & Life Sciences
+208,English,Leadership & Management
+209,English,Data & AI
+210,English,Leadership & Management
+211,English,Leadership & Management
+212,English,Data & AI
+213,Spanish,Leadership & Management
+214,English,Healthcare & Life Sciences
+215,English,Healthcare & Life Sciences
+216,English,Design & Creative
+217,English,Design & Creative
+218,English,Healthcare & Life Sciences
+219,English,Design & Creative
+220,English,Business & Finance
+221,English,Cloud & DevOps
+222,English,Cloud & DevOps
+223,Japanese/Chinese,Cloud & DevOps
+224,English,Software Engineering
+225,English,Design & Creative
+226,English,Design & Creative
+227,English,Business & Finance
+228,English,Business & Finance
+229,English,Business & Finance
+230,English,Business & Finance
+231,English,Business & Finance
+232,English,Business & Finance
+233,English,Leadership & Management
+234,English,Leadership & Management
+235,English,Healthcare & Life Sciences
+236,English,Data & AI
+237,Spanish,Design & Creative
+238,Spanish,Business & Finance
+239,English,Software Engineering
+240,English,Healthcare & Life Sciences
+241,English,Business & Finance
+242,English,Healthcare & Life Sciences
+243,English,Healthcare & Life Sciences
+244,English,Leadership & Management
+245,English,Healthcare & Life Sciences
+246,English,Science & Engineering
+247,English,Business & Finance
+248,English,Business & Finance
+249,English,Science & Engineering
+250,English,Cybersecurity
+251,Spanish,General
+252,Spanish,Humanities & Social Sciences
+253,English,Cloud & DevOps
+254,English,Business & Finance
+255,English,Design & Creative
+256,English,Data & AI
+257,English,Science & Engineering
+258,English,Healthcare & Life Sciences
+259,English,Leadership & Management
+260,English,Humanities & Social Sciences
+261,English,Business & Finance
+262,English,Humanities & Social Sciences
+263,English,Humanities & Social Sciences
+264,English,Humanities & Social Sciences
+265,English,Data & AI
+266,English,Cloud & DevOps
+267,English,Business & Finance
+268,English,Business & Finance
+269,English,Software Engineering
+270,English,Business & Finance
+271,English,Business & Finance
+272,English,Business & Finance
+273,English,Business & Finance
+274,English,Healthcare & Life Sciences
+275,English,Healthcare & Life Sciences
+276,English,Healthcare & Life Sciences
+277,English,Healthcare & Life Sciences
+278,English,Healthcare & Life Sciences
+279,English,Healthcare & Life Sciences
+280,English,Leadership & Management
+281,English,Software Engineering
+282,English,Healthcare & Life Sciences
+283,English,Cloud & DevOps
+284,English,Cloud & DevOps
+285,English,Healthcare & Life Sciences
+286,English,Business & Finance
+287,English,Healthcare & Life Sciences
+288,Spanish,Data & AI
+289,Spanish,General
+290,English,Data & AI
+291,English,Healthcare & Life Sciences
+292,English,Data & AI
+293,English,Data & AI
+294,English,Data & AI
+295,English,Data & AI
+296,English,Data & AI
+297,English,Data & AI
+298,English,Data & AI
+299,English,Data & AI
+300,English,Data & AI
+301,Spanish,Science & Engineering
+302,English,General
+303,English,Humanities & Social Sciences
+304,English,Humanities & Social Sciences
+305,English,Business & Finance
+306,English,Business & Finance
+307,English,Data & AI
+308,English,Business & Finance
+309,English,Business & Finance
+310,English,Business & Finance
+311,English,Business & Finance
+312,English,Cybersecurity
+313,English,Business & Finance
+314,English,Business & Finance
+315,English,Business & Finance
+316,English,Business & Finance
+317,English,Business & Finance
+318,English,Business & Finance
+319,English,Business & Finance
+320,English,Business & Finance
+321,English,General
+322,English,Business & Finance
+323,English,Humanities & Social Sciences
+324,English,Leadership & Management
+325,English,Business & Finance
+326,Spanish,Leadership & Management
+327,English,Business & Finance
+328,English,Business & Finance
+329,English,Leadership & Management
+330,English,Healthcare & Life Sciences
+331,English,Leadership & Management
+332,English,Data & AI
+333,English,Healthcare & Life Sciences
+334,English,Healthcare & Life Sciences
+335,English,Cloud & DevOps
+336,English,Science & Engineering
+337,English,Software Engineering
+338,English,Software Engineering
+339,English,Software Engineering
+340,English,Software Engineering
+341,English,Software Engineering
+342,English,Software Engineering
+343,English,Healthcare & Life Sciences
+344,English,Business & Finance
+345,English,Software Engineering
+346,English,Science & Engineering
+347,English,Data & AI
+348,English,Design & Creative
+349,English,Healthcare & Life Sciences
+350,English,Healthcare & Life Sciences
+351,English,Design & Creative
+352,English,Leadership & Management
+353,English,Data & AI
+354,English,Data & AI
+355,English,Data & AI
+356,English,Business & Finance
+357,Spanish,Business & Finance
+358,Portuguese,Data & AI
+359,English,Business & Finance
+360,Spanish,Humanities & Social Sciences
+361,English,Business & Finance
+362,English,Leadership & Management
+363,English,Cloud & DevOps
+364,English,Data & AI
+365,English,Software Engineering
+366,English,Software Engineering
+367,English,Software Engineering
+368,English,Business & Finance
+369,English,Data & AI
+370,English,Data & AI
+371,English,Humanities & Social Sciences
+372,Spanish,Cybersecurity
+373,Spanish,Leadership & Management
+374,English,Humanities & Social Sciences
+375,English,Design & Creative
+376,English,Cloud & DevOps
+377,English,Software Engineering
+378,English,Cloud & DevOps
+379,English,Cloud & DevOps
+380,English,Data & AI
+381,English,General
+382,English,General
+383,English,Science & Engineering
+384,English,Leadership & Management
+385,English,Business & Finance
+386,English,Business & Finance
+387,English,Business & Finance
+388,English,Business & Finance
+389,English,Leadership & Management
+390,English,Cloud & DevOps
+391,English,Cloud & DevOps
+392,English,Cloud & DevOps
+393,English,Cloud & DevOps
+394,English,Humanities & Social Sciences
+395,English,Design & Creative
+396,English,General
+397,English,Business & Finance
+398,English,Design & Creative
+399,English,Healthcare & Life Sciences
+400,English,Software Engineering
+401,English,Leadership & Management
+402,Spanish,General
+403,English,Humanities & Social Sciences
+404,English,Design & Creative
+405,English,Healthcare & Life Sciences
+406,English,Data & AI
+407,English,Healthcare & Life Sciences
+408,English,Healthcare & Life Sciences
+409,English,Healthcare & Life Sciences
+410,English,Leadership & Management
+411,English,Cybersecurity
+412,English,Leadership & Management
+413,English,Science & Engineering
+414,English,Software Engineering
+415,English,Business & Finance
+416,English,Business & Finance
+417,English,Data & AI
+418,English,Data & AI
+419,English,Data & AI
+420,English,Business & Finance
+421,English,Data & AI
+422,English,Cybersecurity
+423,English,Cybersecurity
+424,English,Cybersecurity
+425,Spanish,Business & Finance
+426,English,Cloud & DevOps
+427,English,Leadership & Management
+428,English,Data & AI
+429,English,Cybersecurity
+430,English,Design & Creative
+431,English,Humanities & Social Sciences
+432,English,Cloud & DevOps
+433,English,Healthcare & Life Sciences
+434,English,Business & Finance
+435,English,Leadership & Management
+436,English,Cybersecurity
+437,English,Data & AI
+438,English,Software Engineering
+439,English,Leadership & Management
+440,English,Business & Finance
+441,English,Business & Finance
+442,English,Business & Finance
+443,English,Leadership & Management
+444,English,Leadership & Management
+445,English,General
+446,English,Humanities & Social Sciences
+447,English,Humanities & Social Sciences
+448,English,Healthcare & Life Sciences
+449,English,Humanities & Social Sciences
+450,English,Design & Creative
+451,English,Leadership & Management
+452,English,Business & Finance
+453,English,Cybersecurity
+454,English,Humanities & Social Sciences
+455,English,Humanities & Social Sciences
+456,English,Humanities & Social Sciences
+457,English,Healthcare & Life Sciences
+458,English,Business & Finance
+459,English,Leadership & Management
+460,English,Cybersecurity
+461,English,Healthcare & Life Sciences
+462,English,Humanities & Social Sciences
+463,English,Cloud & DevOps
+464,English,Business & Finance
+465,English,Humanities & Social Sciences
+466,Spanish,Data & AI
+467,Spanish,Data & AI
+468,English,General
+469,English,Design & Creative
+470,English,Data & AI
+471,English,Data & AI
+472,English,Software Engineering
+473,English,Healthcare & Life Sciences
+474,English,Business & Finance
+475,English,Software Engineering
+476,English,Data & AI
+477,English,Science & Engineering
+478,English,Design & Creative
+479,English,Cloud & DevOps
+480,English,Software Engineering
+481,English,Software Engineering
+482,English,Business & Finance
+483,English,Cybersecurity
+484,English,Cybersecurity
+485,English,Cybersecurity
+486,English,Data & AI
+487,English,Data & AI
+488,English,Data & AI
+489,English,Healthcare & Life Sciences
+490,English,Data & AI
+491,English,General
+492,English,Software Engineering
+493,English,Science & Engineering
+494,English,Humanities & Social Sciences
+495,English,Business & Finance
+496,English,General
+497,English,Software Engineering
+498,English,Data & AI
+499,English,Data & AI
+500,English,Software Engineering
+501,English,General
+502,English,Humanities & Social Sciences
+503,English,Humanities & Social Sciences
+504,English,Business & Finance
+505,English,Data & AI
+506,English,Business & Finance
+507,English,Business & Finance
+508,English,Humanities & Social Sciences
+509,English,Data & AI
+510,English,Data & AI
+511,English,Software Engineering
+512,English,Software Engineering
+513,English,Healthcare & Life Sciences
+514,English,Data & AI
+515,English,Data & AI
+516,English,Data & AI
+517,English,Data & AI
+518,English,Science & Engineering
+519,English,Data & AI
+520,English,Science & Engineering
+521,English,Data & AI
+522,English,Science & Engineering
+523,English,Cloud & DevOps
+524,English,Design & Creative
+525,English,Design & Creative
+526,English,Design & Creative
+527,English,Software Engineering
+528,English,Healthcare & Life Sciences
+529,English,Healthcare & Life Sciences
+530,Portuguese,Leadership & Management
+531,Portuguese,Data & AI
+532,English,Business & Finance
+533,English,Data & AI
+534,English,Business & Finance
+535,English,Humanities & Social Sciences
+536,English,Software Engineering
+537,English,Software Engineering
+538,English,Software Engineering
+539,English,Software Engineering
+540,Spanish,Healthcare & Life Sciences
+541,English,Business & Finance
+542,English,Leadership & Management
+543,English,Leadership & Management
+544,English,Healthcare & Life Sciences
+545,English,Leadership & Management
+546,English,Business & Finance
+547,English,Leadership & Management
+548,English,Humanities & Social Sciences
+549,English,Humanities & Social Sciences
+550,English,Leadership & Management
+551,English,Humanities & Social Sciences
+552,English,Humanities & Social Sciences
+553,English,Humanities & Social Sciences
+554,English,Data & AI
+555,English,Humanities & Social Sciences
+556,English,General
+557,English,Humanities & Social Sciences
+558,English,Humanities & Social Sciences
+559,English,Business & Finance
+560,Spanish,General
+561,Spanish,Leadership & Management
+562,English,Science & Engineering
+563,English,Humanities & Social Sciences
+564,English,Data & AI
+565,English,Data & AI
+566,English,Data & AI
+567,English,Data & AI
+568,English,Data & AI
+569,English,Cloud & DevOps
+570,English,Cloud & DevOps
+571,English,Data & AI
+572,English,Cloud & DevOps
+573,English,General
+574,English,Cloud & DevOps
+575,English,Leadership & Management
+576,English,Business & Finance
+577,English,Business & Finance
+578,English,Design & Creative
+579,English,Cybersecurity
+580,English,Business & Finance
+581,English,Healthcare & Life Sciences
+582,English,General
+583,English,Business & Finance
+584,English,Business & Finance
+585,English,Business & Finance
+586,English,Business & Finance
+587,English,Business & Finance
+588,English,Business & Finance
+589,English,Cloud & DevOps
+590,English,Business & Finance
+591,English,Data & AI
+592,English,General
+593,English,Software Engineering
+594,English,Science & Engineering
+595,English,Data & AI
+596,English,Data & AI
+597,English,Data & AI
+598,English,Data & AI
+599,English,Data & AI
+600,English,Healthcare & Life Sciences
+601,English,Healthcare & Life Sciences
+602,English,General
+603,English,Data & AI
+604,English,Business & Finance
+605,English,Business & Finance
+606,English,General
+607,English,Humanities & Social Sciences
+608,English,General
+609,English,Cybersecurity
+610,English,Design & Creative
+611,English,Data & AI
+612,English,Science & Engineering
+613,English,Cloud & DevOps
+614,English,Humanities & Social Sciences
+615,English,Business & Finance
+616,English,General
+617,English,Leadership & Management
+618,English,Design & Creative
+619,English,Design & Creative
+620,English,Design & Creative
+621,English,General
+622,English,Data & AI
+623,Spanish,Business & Finance
+624,English,Business & Finance
+625,English,Cloud & DevOps
+626,English,Cloud & DevOps
+627,English,Data & AI
+628,English,Healthcare & Life Sciences
+629,English,General
+630,English,General
+631,Spanish,Science & Engineering
+632,English,Healthcare & Life Sciences
+633,English,Software Engineering
+634,English,Software Engineering
+635,English,Software Engineering
+636,English,Software Engineering
+637,English,Business & Finance
+638,English,Software Engineering
+639,English,Cloud & DevOps
+640,English,Data & AI
+641,English,Science & Engineering
+642,English,Business & Finance
+643,English,General
+644,English,General
+645,English,Cybersecurity
+646,English,Software Engineering
+647,English,Science & Engineering
+648,English,Healthcare & Life Sciences
+649,English,Business & Finance
+650,English,Data & AI
+651,English,General
+652,Spanish,Humanities & Social Sciences
+653,English,Design & Creative
+654,English,Healthcare & Life Sciences
+655,English,Business & Finance
+656,English,Healthcare & Life Sciences
+657,English,Healthcare & Life Sciences
+658,English,Healthcare & Life Sciences
+659,English,Healthcare & Life Sciences
+660,English,Healthcare & Life Sciences
+661,English,General
+662,English,Data & AI
+663,English,General
+664,English,Cloud & DevOps
+665,English,Business & Finance
+666,English,Leadership & Management
+667,English,Data & AI
+668,Spanish,General
+669,English,Business & Finance
+670,English,Leadership & Management
+671,English,Data & AI
+672,English,Data & AI
+673,English,Software Engineering
+674,English,Software Engineering
+675,English,Data & AI
+676,English,Software Engineering
+677,English,General
+678,English,Leadership & Management
+679,English,Leadership & Management
+680,English,Leadership & Management
+681,English,Healthcare & Life Sciences
+682,English,Humanities & Social Sciences
+683,English,Data & AI
+684,English,Data & AI
+685,English,Data & AI
+686,English,Data & AI
+687,English,Data & AI
+688,English,Data & AI
+689,English,Data & AI
+690,English,General
+691,English,Humanities & Social Sciences
+692,English,Data & AI
+693,English,Leadership & Management
+694,English,Data & AI
+695,English,Business & Finance
+696,English,Data & AI
+697,English,Science & Engineering
+698,Spanish,Business & Finance
+699,English,Software Engineering
+700,English,Leadership & Management
+701,English,Healthcare & Life Sciences
+702,English,Software Engineering
+703,English,Humanities & Social Sciences
+704,Spanish,General
+705,English,Software Engineering
+706,English,Cloud & DevOps
+707,English,Humanities & Social Sciences
+708,Russian,Humanities & Social Sciences
+709,Spanish,General
+710,English,Data & AI
+711,English,Data & AI
+712,English,Data & AI
+713,English,Business & Finance
+714,English,Business & Finance
+715,English,General
+716,English,Business & Finance
+717,English,Healthcare & Life Sciences
+718,English,General
+719,English,Data & AI
+720,English,Software Engineering
+721,English,Cybersecurity
+722,English,Cloud & DevOps
+723,English,Data & AI
+724,English,Data & AI
+725,Spanish,General
+726,English,Humanities & Social Sciences
+727,English,Cloud & DevOps
+728,English,Business & Finance
+729,English,Business & Finance
+730,English,Healthcare & Life Sciences
+731,English,Cloud & DevOps
+732,English,Business & Finance
+733,English,Business & Finance
+734,English,Humanities & Social Sciences
+735,English,Humanities & Social Sciences
+736,English,Healthcare & Life Sciences
+737,English,Cloud & DevOps
+738,English,Software Engineering
+739,English,Software Engineering
+740,English,Software Engineering
+741,English,Leadership & Management
+742,English,Science & Engineering
+743,English,Design & Creative
+744,Spanish,Cloud & DevOps
+745,English,Science & Engineering
+746,English,Humanities & Social Sciences
+747,English,Humanities & Social Sciences
+748,English,Business & Finance
+749,English,General
+750,English,Healthcare & Life Sciences
+751,English,Healthcare & Life Sciences
+752,English,Healthcare & Life Sciences
+753,English,Data & AI
+754,English,Data & AI
+755,English,Healthcare & Life Sciences
+756,English,Business & Finance
+757,English,Business & Finance
+758,English,Leadership & Management
+759,English,Business & Finance
+760,English,Business & Finance
+761,English,Business & Finance
+762,English,Business & Finance
+763,English,Business & Finance
+764,English,Data & AI
+765,English,Leadership & Management
+766,English,Business & Finance
+767,English,Healthcare & Life Sciences
+768,English,Data & AI
+769,English,Business & Finance
+770,English,Business & Finance
+771,English,Business & Finance
+772,English,Business & Finance
+773,English,Business & Finance
+774,English,Healthcare & Life Sciences
+775,English,Data & AI
+776,English,Healthcare & Life Sciences
+777,English,Software Engineering
+778,English,Cloud & DevOps
+779,English,Healthcare & Life Sciences
+780,English,Healthcare & Life Sciences
+781,English,Humanities & Social Sciences
+782,English,Humanities & Social Sciences
+783,English,Humanities & Social Sciences
+784,English,Humanities & Social Sciences
+785,English,Humanities & Social Sciences
+786,English,Leadership & Management
+787,English,General
+788,English,Data & AI
+789,English,Data & AI
+790,English,General
+791,English,Healthcare & Life Sciences
+792,English,Design & Creative
+793,English,Business & Finance
+794,English,Design & Creative
+795,English,Cloud & DevOps
+796,English,Healthcare & Life Sciences
+797,English,Design & Creative
+798,English,Humanities & Social Sciences
+799,English,Leadership & Management
+800,English,Design & Creative
+801,English,Data & AI
+802,English,Healthcare & Life Sciences
+803,English,Business & Finance
+804,English,Leadership & Management
+805,English,Leadership & Management
+806,English,Humanities & Social Sciences
+807,English,Humanities & Social Sciences
+808,English,Healthcare & Life Sciences
+809,English,Business & Finance
+810,English,Business & Finance
+811,English,Humanities & Social Sciences
+812,English,Science & Engineering
+813,English,Healthcare & Life Sciences
+814,English,Leadership & Management
+815,English,General
+816,English,Leadership & Management
+817,English,Design & Creative
+818,English,Healthcare & Life Sciences
+819,English,Business & Finance
+820,English,Science & Engineering
+821,English,Humanities & Social Sciences
+822,English,Design & Creative
+823,English,General
+824,English,Business & Finance
+825,English,General
+826,English,Data & AI
+827,English,Business & Finance
+828,English,Leadership & Management
+829,English,Humanities & Social Sciences
+830,English,Healthcare & Life Sciences
+831,English,General
+832,English,Leadership & Management
+833,English,Design & Creative
+834,English,Design & Creative
+835,English,Healthcare & Life Sciences
+836,English,Data & AI
+837,English,General
+838,English,Healthcare & Life Sciences
+839,English,Business & Finance
+840,English,General
+841,English,General
+842,English,Data & AI
+843,English,Healthcare & Life Sciences
+844,English,Software Engineering
+845,English,Software Engineering
+846,English,Humanities & Social Sciences
+847,English,General
+848,English,Design & Creative
+849,English,Design & Creative
+850,English,Data & AI
+851,English,Data & AI
+852,English,Data & AI
+853,English,Leadership & Management
+854,English,Software Engineering
+855,English,Business & Finance
+856,English,General
+857,English,Humanities & Social Sciences
+858,English,Healthcare & Life Sciences
+859,English,Software Engineering
+860,English,Software Engineering
+861,English,Leadership & Management
+862,English,Design & Creative
+863,English,Humanities & Social Sciences
+864,English,Cybersecurity
+865,English,Data & AI
+866,English,Humanities & Social Sciences
+867,English,General
+868,English,Humanities & Social Sciences
+869,English,Design & Creative
+870,English,Humanities & Social Sciences
+871,English,General
+872,English,Leadership & Management
+873,English,Science & Engineering
+874,English,Software Engineering
+875,Spanish,Leadership & Management
+876,Spanish,Humanities & Social Sciences
+877,Spanish,Leadership & Management
+878,Russian,General
+879,Russian,Software Engineering
+880,Russian,General
+881,Russian,Data & AI
+882,Russian,General
+883,Russian,General
+884,Russian,Data & AI
+885,Russian,Software Engineering
+886,Russian,Data & AI
+887,Russian,Data & AI
+888,Russian,General
+889,Russian,Software Engineering
+890,Russian,Humanities & Social Sciences
+891,Russian,General
