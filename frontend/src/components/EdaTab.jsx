@@ -1,12 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { BarChart3, CheckCircle2, Lightbulb, ShieldAlert } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import { assetUrl, fetchEda } from "../api";
-import {
-  ErrorBanner,
-  InfoTooltip,
-  SkeletonStack,
-  useSlowRequestNotice,
-} from "./UiPrimitives";
+import { ErrorBanner, InfoTooltip, SkeletonStack, useSlowRequestNotice } from "./UiPrimitives";
 
 export default function EdaTab() {
   const [eda, setEda] = useState(null);
@@ -35,7 +30,7 @@ export default function EdaTab() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-5xl">
+      <div className="mx-auto max-w-4xl">
         <SkeletonStack count={4} showSlowBanner={isSlow} />
       </div>
     );
@@ -43,144 +38,189 @@ export default function EdaTab() {
 
   if (error) {
     return (
-      <div className="mx-auto max-w-5xl">
+      <div className="mx-auto max-w-4xl">
         <ErrorBanner message={error} onRetry={loadEda} />
       </div>
     );
   }
 
-  if (!eda) return null;
+  if (!eda) {
+    return (
+      <div className="mx-auto max-w-4xl border-y border-[var(--border)] py-8">
+        <p className="text-sm text-[var(--text-secondary)]">Catalog insight report is empty.</p>
+        <button
+          type="button"
+          onClick={loadEda}
+          className="mt-3 text-sm font-medium text-[var(--accent)] hover:underline"
+        >
+          Reload report
+        </button>
+      </div>
+    );
+  }
 
   const ds = eda.dataset_summary || {};
   const audit = eda.data_quality_audit || {};
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-        <h2 className="text-lg font-bold text-slate-900">
-          Catalog Data &amp; Quality Insights
-        </h2>
-        <p className="mt-1 text-sm text-slate-600">
-          What is inside the 891-course snapshot, which data issues were cleaned, and how each
-          finding shaped the recommender.
-        </p>
-
-        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
-            <div className="text-xs text-slate-500">Total Courses</div>
-            <div className="mt-1 text-2xl font-bold text-slate-900">{ds.total_courses}</div>
-            <div className="mt-1 text-xs text-slate-500">
-              {ds.english_courses} English · {audit.non_english_courses?.total} other
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
-            <div className="text-xs text-slate-500">Course Providers</div>
-            <div className="mt-1 text-2xl font-bold text-slate-900">{ds.unique_organizations}</div>
-            <div className="mt-1 text-xs text-slate-500">{ds.unique_domains} subject areas</div>
-          </div>
-
-          <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
-            <div className="flex items-center gap-1 text-xs text-slate-500">
-              <span>Missing Values</span>
-              <InfoTooltip
-                label="Missing values check"
-                text="Zero empty cells in raw or cleaned tables; sparse tags and descriptions were synthesized deterministically."
-              />
-            </div>
-            <div className="mt-1 text-2xl font-bold text-emerald-700">
-              {audit.raw_null_count} / {audit.processed_null_count}
-            </div>
-            <div className="mt-1 text-xs text-slate-500">Raw / cleaned empty fields</div>
-          </div>
-
-          <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
-            <div className="flex items-center gap-1 text-xs text-slate-500">
-              <span>Skill Vocabulary</span>
-              <InfoTooltip
-                label="Skill vocabulary size"
-                text="Curated taxonomy of technical & domain skills extracted from course titles plus 668 reviewed overrides."
-              />
-            </div>
-            <div className="mt-1 text-2xl font-bold text-indigo-700">
-              {eda.skills_summary?.taxonomy_size}
-            </div>
-            <div className="mt-1 text-xs text-slate-500">
-              Avg {eda.skills_summary?.career_en_avg_skills} skills/course
-            </div>
-          </div>
+    <div className="mx-auto max-w-4xl space-y-10 animate-fade-in">
+      {/* Header & Single Hairline Metric Strip */}
+      <section className="space-y-5">
+        <div className="prose-measure space-y-1.5">
+          <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+            Data &amp; Catalog Insights (EDA)
+          </h1>
+          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+            Summary of the 891-course dataset, deterministic cleaning steps applied before training,
+            and the design choices derived from each distribution.
+          </p>
         </div>
+
+        <dl className="grid grid-cols-2 divide-y divide-[var(--border)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] tabular-nums sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+          <div className="p-4">
+            <dt className="text-xs text-[var(--text-secondary)]">Total courses</dt>
+            <dd className="mt-1 text-2xl font-semibold text-[var(--text-primary)]">
+              {ds.total_courses}
+            </dd>
+            <dd className="mt-0.5 text-xs text-[var(--text-secondary)]">
+              {ds.english_courses} English · {audit.non_english_courses?.total} other
+            </dd>
+          </div>
+
+          <div className="p-4">
+            <dt className="text-xs text-[var(--text-secondary)]">Providers &amp; topics</dt>
+            <dd className="mt-1 text-2xl font-semibold text-[var(--text-primary)]">
+              {ds.unique_organizations}
+            </dd>
+            <dd className="mt-0.5 text-xs text-[var(--text-secondary)]">
+              {ds.unique_domains} domains · {ds.unique_languages} languages
+            </dd>
+          </div>
+
+          <div className="p-4">
+            <dt className="flex items-center gap-1 text-xs text-[var(--text-secondary)]">
+              <span>Empty fields</span>
+              <InfoTooltip
+                label="Empty fields check"
+                text="Zero null cells exist in the raw or processed CSVs; missing descriptions and skill tags were built offline."
+              />
+            </dt>
+            <dd className="mt-1 text-2xl font-semibold text-[var(--success)]">
+              {audit.raw_null_count} / {audit.processed_null_count}
+            </dd>
+            <dd className="mt-0.5 text-xs text-[var(--text-secondary)]">Raw / processed nulls</dd>
+          </div>
+
+          <div className="p-4">
+            <dt className="flex items-center gap-1 text-xs text-[var(--text-secondary)]">
+              <span>Skill taxonomy</span>
+              <InfoTooltip
+                label="Skill taxonomy size"
+                text="Curated vocabulary extracted from course titles plus 668 reviewed overrides."
+              />
+            </dt>
+            <dd className="mt-1 text-2xl font-semibold text-[var(--accent)]">
+              {eda.skills_summary?.taxonomy_size}
+            </dd>
+            <dd className="mt-0.5 text-xs text-[var(--text-secondary)]">
+              Avg {eda.skills_summary?.career_en_avg_skills} skills/course
+            </dd>
+          </div>
+        </dl>
       </section>
 
-      {/* Data Quality Audit */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-        <div className="flex items-center gap-2">
-          <ShieldAlert className="h-4 w-4 text-emerald-700" />
-          <h3 className="text-base font-bold text-slate-900">Data Cleaning Summary</h3>
+      {/* Data Cleaning Summary */}
+      <section className="space-y-3 border-t border-[var(--border)] pt-6">
+        <div className="prose-measure space-y-1">
+          <h2 className="text-base font-semibold text-[var(--text-primary)]">
+            Data Cleaning &amp; Quality Audit
+          </h2>
+          <p className="text-xs text-[var(--text-secondary)]">
+            Issues caught during ingestion and the deterministic fixes built into the pipeline.
+          </p>
         </div>
-        <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+
+        <div className="divide-y divide-[var(--border)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)]">
           {(audit.issues_found_and_fixed || []).map((item, i) => (
-            <div key={i} className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
-              <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" />
-                {item.issue}
+            <div key={i} className="space-y-1 p-4">
+              <div className="flex items-center gap-2 text-sm font-medium text-[var(--text-primary)]">
+                <CheckCircle2
+                  className="h-4 w-4 shrink-0 text-[var(--success)]"
+                  strokeWidth={1.75}
+                />
+                <span>{item.issue}</span>
               </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{item.finding}</p>
-              <p className="mt-1.5 text-xs font-medium text-indigo-700">Fix: {item.fix}</p>
+              <p className="prose-measure text-xs leading-relaxed text-[var(--text-secondary)]">
+                {item.finding}
+              </p>
+              <p className="prose-measure text-xs font-medium text-[var(--accent)]">
+                Fix: {item.fix}
+              </p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Insights -> Design Decisions */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-        <div className="flex items-center gap-2">
-          <Lightbulb className="h-4 w-4 text-amber-600" />
-          <h3 className="text-base font-bold text-slate-900">
-            Data Insights &amp; Modeling Decisions ({(eda.insights || []).length})
-          </h3>
+      {/* Insights -> Modeling Decisions */}
+      <section className="space-y-3 border-t border-[var(--border)] pt-6">
+        <div className="prose-measure space-y-1">
+          <h2 className="text-base font-semibold text-[var(--text-primary)]">
+            Findings &amp; Modeling Decisions ({(eda.insights || []).length})
+          </h2>
+          <p className="text-xs text-[var(--text-secondary)]">
+            Each statistical finding maps directly to one scoring, feature, or sequencing choice.
+          </p>
         </div>
-        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+
+        <div className="divide-y divide-[var(--border)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)]">
           {(eda.insights || []).map((ins) => (
-            <div
-              key={ins.id}
-              className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/40 p-4"
-            >
-              <div>
-                <h4 className="text-sm font-semibold text-slate-900">{ins.title}</h4>
-                <p className="mt-2 text-xs leading-relaxed text-slate-600">{ins.finding}</p>
-                <div className="mt-2 text-xs text-slate-500">Evidence: {ins.evidence}</div>
+            <div key={ins.id} className="space-y-2 p-4">
+              <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+                <h3 className="text-sm font-semibold text-[var(--text-primary)]">{ins.title}</h3>
+                <span className="text-xs tabular-nums text-[var(--text-secondary)]">
+                  {ins.evidence}
+                </span>
               </div>
-              <div className="mt-3 rounded-lg bg-indigo-50 p-3 text-xs text-indigo-950">
+              <p className="prose-measure text-xs leading-relaxed text-[var(--text-secondary)]">
+                {ins.finding}
+              </p>
+              <p className="prose-measure rounded-[var(--radius-sm)] bg-[var(--surface-muted)] px-3 py-2 text-xs text-[var(--text-primary)]">
                 <span className="font-semibold">Decision: </span>
                 {ins.modeling_decision}
-              </div>
+              </p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Charts */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-        <div className="flex items-center gap-2">
-          <BarChart3 className="h-4 w-4 text-indigo-600" />
-          <h3 className="text-base font-bold text-slate-900">Catalog Charts</h3>
+      {/* Consistent Captioned Charts */}
+      <section className="space-y-4 border-t border-[var(--border)] pt-6">
+        <div className="prose-measure space-y-1">
+          <h2 className="text-base font-semibold text-[var(--text-primary)]">
+            Catalog Distributions
+          </h2>
+          <p className="text-xs text-[var(--text-secondary)]">
+            Generated statically from the processed 891-course dataset via ml/eda.py.
+          </p>
         </div>
-        <div className="mt-4 grid grid-cols-1 gap-5 lg:grid-cols-2">
+
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {(eda.figures || []).map((fig) => (
             <figure
               key={fig.filename}
-              className="overflow-hidden rounded-xl border border-slate-200 bg-white"
+              className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)]"
             >
               <img
                 src={assetUrl(fig.url)}
                 alt={fig.title}
-                className="w-full bg-white object-contain p-2"
+                className="w-full bg-[var(--surface)] object-contain p-2"
                 loading="lazy"
               />
-              <figcaption className="border-t border-slate-100 bg-slate-50 p-3.5">
-                <div className="text-sm font-semibold text-slate-900">{fig.title}</div>
-                <div className="mt-1 text-xs text-slate-600">{fig.caption}</div>
+              <figcaption className="border-t border-[var(--border)] bg-[var(--background)] px-4 py-3">
+                <div className="text-sm font-medium text-[var(--text-primary)]">{fig.title}</div>
+                <div className="mt-1 prose-measure text-xs leading-relaxed text-[var(--text-secondary)]">
+                  {fig.caption}
+                </div>
               </figcaption>
             </figure>
           ))}
