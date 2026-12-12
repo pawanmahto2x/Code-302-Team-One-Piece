@@ -203,7 +203,7 @@ export default function EdaTab() {
                 <XAxis dataKey="metric" tick={{ fontSize: 11, fill: "var(--text-secondary)" }} />
                 <YAxis domain={[3, 5]} tick={{ fontSize: 11, fill: "var(--text-secondary)" }} />
                 <RechartsTooltip contentStyle={CHART_TOOLTIP_STYLE} />
-                <Bar dataKey="value" fill="var(--stage-1)" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="value" fill="var(--stage-1)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -230,7 +230,7 @@ export default function EdaTab() {
                 <XAxis dataKey="label" tick={{ fontSize: 11, fill: "var(--text-secondary)" }} />
                 <YAxis tick={{ fontSize: 11, fill: "var(--text-secondary)" }} />
                 <RechartsTooltip contentStyle={CHART_TOOLTIP_STYLE} />
-                <Bar dataKey="log1p" name="log1p(enrolled)" fill="var(--stage-2)" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="log1p" name="log1p(enrolled)" fill="var(--stage-2)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -253,7 +253,7 @@ export default function EdaTab() {
                   <XAxis dataKey="name" tick={{ fontSize: 10, fill: "var(--text-secondary)" }} />
                   <YAxis tick={{ fontSize: 10, fill: "var(--text-secondary)" }} />
                   <RechartsTooltip contentStyle={CHART_TOOLTIP_STYLE} />
-                  <Bar dataKey="count" fill="var(--stage-1)" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="count" fill="var(--stage-1)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -264,7 +264,7 @@ export default function EdaTab() {
                   <XAxis dataKey="name" tick={{ fontSize: 10, fill: "var(--text-secondary)" }} />
                   <YAxis tick={{ fontSize: 10, fill: "var(--text-secondary)" }} />
                   <RechartsTooltip contentStyle={CHART_TOOLTIP_STYLE} />
-                  <Bar dataKey="count" fill="var(--stage-3)" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="count" fill="var(--stage-3)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -292,7 +292,7 @@ export default function EdaTab() {
                   tick={{ fontSize: 10, fill: "var(--text-secondary)" }}
                 />
                 <RechartsTooltip contentStyle={CHART_TOOLTIP_STYLE} />
-                <Bar dataKey="count" fill="var(--stage-2)" radius={[0, 4, 4, 0]} />
+                <Bar dataKey="count" fill="var(--stage-2)" radius={[0, 4, 4, 0]} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -326,7 +326,7 @@ export default function EdaTab() {
                   tick={{ fontSize: 10, fill: "var(--text-secondary)" }}
                 />
                 <RechartsTooltip contentStyle={CHART_TOOLTIP_STYLE} />
-                <Bar dataKey="count" fill="var(--stage-1)" radius={[0, 4, 4, 0]} />
+                <Bar dataKey="count" fill="var(--stage-1)" radius={[0, 4, 4, 0]} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -353,7 +353,7 @@ export default function EdaTab() {
                   tick={{ fontSize: 10, fill: "var(--text-secondary)" }}
                 />
                 <RechartsTooltip contentStyle={CHART_TOOLTIP_STYLE} />
-                <Bar dataKey="count" fill="var(--stage-3)" radius={[0, 4, 4, 0]} />
+                <Bar dataKey="count" fill="var(--stage-3)" radius={[0, 4, 4, 0]} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -381,7 +381,7 @@ export default function EdaTab() {
                   <XAxis dataKey="bucket" tick={{ fontSize: 10, fill: "var(--text-secondary)" }} />
                   <YAxis tick={{ fontSize: 10, fill: "var(--text-secondary)" }} />
                   <RechartsTooltip contentStyle={CHART_TOOLTIP_STYLE} />
-                  <Bar dataKey="count" radius={[4, 4, 0, 0]}>
+                  <Bar dataKey="count" radius={[4, 4, 0, 0]} isAnimationActive={false}>
                     {charts.gapBuckets.map((entry) => (
                       <Cell key={entry.bucket} fill={entry.color} />
                     ))}

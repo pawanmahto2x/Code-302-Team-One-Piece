@@ -176,7 +176,7 @@ export default function TransparencyTab() {
               <XAxis dataKey="name" tick={{ fontSize: 11, fill: "var(--text-secondary)" }} />
               <YAxis domain={[0, 1]} tick={{ fontSize: 11, fill: "var(--text-secondary)" }} />
               <RechartsTooltip contentStyle={CHART_TOOLTIP_STYLE} />
-              <Bar dataKey="ndcg" radius={[4, 4, 0, 0]}>
+              <Bar dataKey="ndcg" radius={[4, 4, 0, 0]} isAnimationActive={false}>
                 {ndcgBarData.map((entry) => (
                   <Cell
                     key={entry.key}
