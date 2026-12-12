@@ -2,6 +2,11 @@
   "ML Engineer": {
     "role_name": "ML Engineer",
     "domain": "Data & AI",
+    "allowed_domains": [
+      "Data & AI",
+      "Software Engineering",
+      "Cloud & DevOps"
+    ],
     "description": "Designs, trains, evaluates, and deploys production machine learning and deep learning systems.",
     "core_skills": [
       "Python",
@@ -46,6 +51,11 @@
   "Data Scientist": {
     "role_name": "Data Scientist",
     "domain": "Data & AI",
+    "allowed_domains": [
+      "Data & AI",
+      "Business & Finance",
+      "Cloud & DevOps"
+    ],
     "description": "Extracts actionable insights using statistical modeling, machine learning, and data storytelling.",
     "core_skills": [
       "Python",
@@ -85,6 +95,10 @@
   "Data Analyst": {
     "role_name": "Data Analyst",
     "domain": "Data & AI",
+    "allowed_domains": [
+      "Data & AI",
+      "Business & Finance"
+    ],
     "description": "Transforms raw business data into dashboards, KPIs, and decision-ready reports.",
     "core_skills": [
       "Data Analysis",
@@ -124,6 +138,11 @@
   "Data Engineer": {
     "role_name": "Data Engineer",
     "domain": "Data & AI",
+    "allowed_domains": [
+      "Data & AI",
+      "Cloud & DevOps",
+      "Software Engineering"
+    ],
     "description": "Builds reliable batch and streaming data pipelines, data lakes, and analytics warehouses.",
     "core_skills": [
       "Python",
@@ -163,6 +182,11 @@
   "AI Engineer": {
     "role_name": "AI Engineer",
     "domain": "Data & AI",
+    "allowed_domains": [
+      "Data & AI",
+      "Software Engineering",
+      "Cloud & DevOps"
+    ],
     "description": "Applies neural architectures, computer vision, and language models to intelligent applications.",
     "core_skills": [
       "Artificial Intelligence",
@@ -202,6 +226,11 @@
   "Software Engineer": {
     "role_name": "Software Engineer",
     "domain": "Software Engineering",
+    "allowed_domains": [
+      "Software Engineering",
+      "Data & AI",
+      "Cloud & DevOps"
+    ],
     "description": "Architects, tests, and maintains scalable software systems across algorithms, OOP, and version control.",
     "core_skills": [
       "Programming Fundamentals",
@@ -241,6 +270,11 @@
   "Full Stack Web Developer": {
     "role_name": "Full Stack Web Developer",
     "domain": "Software Engineering",
+    "allowed_domains": [
+      "Software Engineering",
+      "Design & Creative",
+      "Cloud & DevOps"
+    ],
     "description": "Builds responsive frontend interfaces, backend APIs, and database-backed web applications.",
     "core_skills": [
       "Web Development",
@@ -282,6 +316,11 @@
   "Cloud Engineer": {
     "role_name": "Cloud Engineer",
     "domain": "Cloud & DevOps",
+    "allowed_domains": [
+      "Cloud & DevOps",
+      "Software Engineering",
+      "Cybersecurity"
+    ],
     "description": "Designs and operates scalable cloud infrastructure, networking, and managed platform services.",
     "core_skills": [
       "Cloud Computing",
@@ -324,6 +363,11 @@
   "DevOps & SRE Engineer": {
     "role_name": "DevOps & SRE Engineer",
     "domain": "Cloud & DevOps",
+    "allowed_domains": [
+      "Cloud & DevOps",
+      "Software Engineering",
+      "Cybersecurity"
+    ],
     "description": "Automates CI/CD delivery, container orchestration, reliability monitoring, and infrastructure operations.",
     "core_skills": [
       "DevOps",
@@ -364,6 +408,11 @@
   "Cybersecurity Analyst": {
     "role_name": "Cybersecurity Analyst",
     "domain": "Cybersecurity",
+    "allowed_domains": [
+      "Cybersecurity",
+      "Cloud & DevOps",
+      "Software Engineering"
+    ],
     "description": "Protects enterprise networks, cloud workloads, and applications through risk analysis and defense.",
     "core_skills": [
       "Cybersecurity",
@@ -406,6 +455,12 @@
   "Product Manager": {
     "role_name": "Product Manager",
     "domain": "Leadership & Management",
+    "allowed_domains": [
+      "Leadership & Management",
+      "Business & Finance",
+      "Design & Creative",
+      "Software Engineering"
+    ],
     "description": "Aligns user needs, business strategy, and engineering execution to ship high-impact products.",
     "core_skills": [
       "Product Management",
@@ -443,6 +498,10 @@
   "UX/UI Designer": {
     "role_name": "UX/UI Designer",
     "domain": "Design & Creative",
+    "allowed_domains": [
+      "Design & Creative",
+      "Software Engineering"
+    ],
     "description": "Crafts intuitive digital experiences through user research, interaction design, and visual craft.",
     "core_skills": [
       "UX/UI Design",
@@ -478,6 +537,10 @@
   "Business & Financial Analyst": {
     "role_name": "Business & Financial Analyst",
     "domain": "Business & Finance",
+    "allowed_domains": [
+      "Business & Finance",
+      "Data & AI"
+    ],
     "description": "Evaluates corporate performance, financial models, valuation, and strategic growth opportunities.",
     "core_skills": [
       "Finance",
@@ -515,6 +578,10 @@
   "Digital Marketing Specialist": {
     "role_name": "Digital Marketing Specialist",
     "domain": "Business & Finance",
+    "allowed_domains": [
+      "Business & Finance",
+      "Design & Creative"
+    ],
     "description": "Drives customer acquisition and brand growth through SEO, content, social media, and analytics.",
     "core_skills": [
       "Marketing",
@@ -552,6 +619,10 @@
   "Healthcare Data & Informatics Specialist": {
     "role_name": "Healthcare Data & Informatics Specialist",
     "domain": "Healthcare & Life Sciences",
+    "allowed_domains": [
+      "Healthcare & Life Sciences",
+      "Data & AI"
+    ],
     "description": "Applies biostatistics, health informatics, and clinical data analytics to improve patient outcomes.",
     "core_skills": [
       "Healthcare Fundamentals",

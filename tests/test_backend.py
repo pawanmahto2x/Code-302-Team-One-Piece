@@ -146,3 +146,24 @@ def test_end_to_end_15_role_coverage():
     for r in cov["roles"]:
         assert 4 <= r["n_courses"] <= 6
         assert r["unique_clusters"] >= 2
+
+
+def test_prerequisite_ordering_ml_engineer():
+    from backend.agent import generate_roadmap
+
+    rm = generate_roadmap(target_role="ML Engineer", user_skills=[], experience_level="Beginner", weekly_hours=10)
+    stage1 = rm.stages[0].courses
+    assert len(stage1) >= 1
+    first = stage1[0]
+    first_tags = set(first.skill_tags)
+    first_title = first.course_title.lower()
+    assert ("Python" in first_tags or "intro" in first_title or "what is" in first_title or first.prerequisite_tier == 0), (
+        f"Expected Python/intro tier-0 course first in Stage 1, got {first.course_title}"
+    )
+    # No deep-learning course may appear before the tier-0 foundation course
+    assert "Deep Learning" not in first_tags and "deep learning" not in first_title
+    # Stage 1 difficulty <= Stage 3 difficulty
+    s1_max = max(c.difficulty_score for c in rm.stages[0].courses)
+    s3_min = min(c.difficulty_score for c in rm.stages[2].courses)
+    assert s1_max <= s3_min
+

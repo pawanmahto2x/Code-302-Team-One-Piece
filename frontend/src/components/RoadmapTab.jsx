@@ -750,7 +750,7 @@ export default function RoadmapTab({ roles, rolesLoading, rolesError }) {
                             key={c.course_id}
                             className="rounded-lg border border-slate-200 bg-slate-50/40 p-3.5 transition hover:border-indigo-300 hover:bg-white"
                           >
-                            <div className="flex flex-wrap items-start justify-between gap-2">
+                            <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                               <div className="min-w-0 flex-1">
                                 <div className="text-sm font-semibold text-slate-900">
                                   {c.course_title}
@@ -761,10 +761,24 @@ export default function RoadmapTab({ roles, rolesLoading, rolesError }) {
                                   {c.course_Certificate_type}
                                 </div>
                               </div>
-                              <div className="flex shrink-0 items-center gap-2">
-                                <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-bold text-indigo-800">
+                              <div className="flex flex-wrap shrink-0 items-center gap-1.5">
+                                <span
+                                  className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                                    c.is_weak_match
+                                      ? "bg-amber-100 text-amber-800"
+                                      : "bg-indigo-100 text-indigo-800"
+                                  }`}
+                                >
                                   {Math.round(c.match_score * 100)}% match
                                 </span>
+                                {c.is_weak_match && (
+                                  <span
+                                    title="Included to satisfy minimum roadmap size or prerequisite Tier-0 coverage (match < 64%)"
+                                    className="rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold uppercase text-amber-800"
+                                  >
+                                    weak match
+                                  </span>
+                                )}
                                 <span className="rounded bg-slate-100 px-2 py-0.5 text-[11px] text-slate-600">
                                   ~{c.estimated_hours}h est.
                                 </span>

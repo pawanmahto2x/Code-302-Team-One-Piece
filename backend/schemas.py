@@ -31,6 +31,8 @@ class CourseRecommendation(BaseModel):
     matched_skills: list[str]
     why_recommended: list[str]
     estimated_hours: int | None = None
+    prerequisite_tier: int | None = None
+    is_weak_match: bool = False
 
 
 class RecommendRequest(BaseModel):

@@ -315,6 +315,25 @@ ROLE_DEFINITIONS: dict[str, dict] = {
 }
 
 
+ALLOWED_DOMAINS: dict[str, list[str]] = {
+    "ML Engineer": ["Data & AI", "Software Engineering", "Cloud & DevOps"],
+    "Data Scientist": ["Data & AI", "Business & Finance", "Cloud & DevOps"],
+    "Data Analyst": ["Data & AI", "Business & Finance"],
+    "Data Engineer": ["Data & AI", "Cloud & DevOps", "Software Engineering"],
+    "AI Engineer": ["Data & AI", "Software Engineering", "Cloud & DevOps"],
+    "Software Engineer": ["Software Engineering", "Data & AI", "Cloud & DevOps"],
+    "Full Stack Web Developer": ["Software Engineering", "Design & Creative", "Cloud & DevOps"],
+    "Cloud Engineer": ["Cloud & DevOps", "Software Engineering", "Cybersecurity"],
+    "DevOps & SRE Engineer": ["Cloud & DevOps", "Software Engineering", "Cybersecurity"],
+    "Cybersecurity Analyst": ["Cybersecurity", "Cloud & DevOps", "Software Engineering"],
+    "Product Manager": ["Leadership & Management", "Business & Finance", "Design & Creative", "Software Engineering"],
+    "UX/UI Designer": ["Design & Creative", "Software Engineering"],
+    "Business & Financial Analyst": ["Business & Finance", "Data & AI"],
+    "Digital Marketing Specialist": ["Business & Finance", "Design & Creative"],
+    "Healthcare Data & Informatics Specialist": ["Healthcare & Life Sciences", "Data & AI"],
+}
+
+
 def build_roles(enriched_path: Path = ENRICHED_CSV, output_path: Path = ROLES_JSON) -> dict:
     df = pd.read_csv(enriched_path)
     en_df = df[df["language"] == "English"]
@@ -336,6 +355,7 @@ def build_roles(enriched_path: Path = ENRICHED_CSV, output_path: Path = ROLES_JS
         roles_output[role_name] = {
             "role_name": role_name,
             "domain": spec["domain"],
+            "allowed_domains": ALLOWED_DOMAINS.get(role_name, [spec["domain"]]),
             "description": spec["description"],
             "core_skills": spec["core_skills"],
             "advanced_skills": spec["advanced_skills"],
