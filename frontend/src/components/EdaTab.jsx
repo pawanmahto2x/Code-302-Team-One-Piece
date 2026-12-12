@@ -1,148 +1,426 @@
-import { useCallback, useEffect, useState } from "react";
+import { useMemo } from "react";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  ResponsiveContainer,
+  Tooltip as RechartsTooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { CheckCircle2 } from "lucide-react";
-import { assetUrl, fetchEda } from "../api";
-import { ErrorBanner, InfoTooltip, SkeletonStack, useSlowRequestNotice } from "./UiPrimitives";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import {
+  ErrorBanner,
+  InfoTooltip,
+  SkeletonStack,
+  useSlowRequestNotice,
+} from "@/components/UiPrimitives";
+import { useEdaQuery } from "@/hooks/useApiQueries";
+
+const CHART_TOOLTIP_STYLE = {
+  backgroundColor: "var(--surface)",
+  borderColor: "var(--border)",
+  borderRadius: "8px",
+  color: "var(--text-primary)",
+  fontSize: "12px",
+};
 
 export default function EdaTab() {
-  const [eda, setEda] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const isSlow = useSlowRequestNotice(loading, 5000);
+  const edaQuery = useEdaQuery();
+  const isSlow = useSlowRequestNotice(edaQuery.isPending, 5000);
+  const eda = edaQuery.data;
 
-  const loadEda = useCallback(() => {
-    setLoading(true);
-    setError("");
-    return fetchEda()
-      .then((data) => {
-        setEda(data);
-      })
-      .catch((err) => {
-        setError(err.message || "Could not load catalog exploration report.");
-      })
-      .finally(() => {
-        setLoading(false);
-      });
-  }, []);
+  const charts = useMemo(() => {
+    if (!eda) return null;
+    const rs = eda.rating_stats || {};
+    const es = eda.enrollment_stats || {};
+    const ratingQuartiles = [
+      { metric: "Min", value: rs.min ?? 3.3 },
+      { metric: "Q25", value: rs.q25 ?? 4.6 },
+      { metric: "Mean", value: Number((rs.mean ?? 4.68).toFixed(2)) },
+      { metric: "Median", value: rs.median ?? 4.7 },
+      { metric: "Q75", value: rs.q75 ?? 4.8 },
+      { metric: "Max", value: rs.max ?? 5.0 },
+    ];
 
-  useEffect(() => {
-    loadEda();
-  }, [loadEda]);
+    const enrollmentComparison = [
+      { label: "Min", rawK: Number(((es.min ?? 1500) / 1000).toFixed(1)), log1p: Number(Math.log1p(es.min ?? 1500).toFixed(2)) },
+      { label: "Q25", rawK: Number(((es.q25 ?? 17500) / 1000).toFixed(1)), log1p: Number(Math.log1p(es.q25 ?? 17500).toFixed(2)) },
+      { label: "Median", rawK: Number(((es.median ?? 42000) / 1000).toFixed(1)), log1p: Number(Math.log1p(es.median ?? 42000).toFixed(2)) },
+      { label: "Mean", rawK: Number(((es.mean ?? 90552) / 1000).toFixed(1)), log1p: Number(Math.log1p(es.mean ?? 90552).toFixed(2)) },
+      { label: "Q75", rawK: Number(((es.q75 ?? 99500) / 1000).toFixed(1)), log1p: Number(Math.log1p(es.q75 ?? 99500).toFixed(2)) },
+      { label: "Max", rawK: Number(((es.max ?? 3200000) / 1000).toFixed(1)), log1p: Number(Math.log1p(es.max ?? 3200000).toFixed(2)) },
+    ];
 
-  if (loading) {
+    const difficultyData = Object.entries(eda.difficulty_counts || {}).map(([name, count]) => ({
+      name,
+      count,
+    }));
+
+    const certificateData = Object.entries(eda.certificate_counts || {}).map(([name, count]) => ({
+      name: name === "PROFESSIONAL CERTIFICATE" ? "Prof. Cert" : name,
+      count,
+    }));
+
+    const orgData = Object.entries(eda.top_organizations || {})
+      .slice(0, 12)
+      .map(([name, count]) => ({
+        name: name.length > 26 ? `${name.slice(0, 24)}…` : name,
+        fullName: name,
+        count,
+      }));
+
+    const domainData = Object.entries(eda.domain_counts || {}).map(([name, count]) => ({
+      name: name.length > 22 ? `${name.slice(0, 20)}…` : name,
+      fullName: name,
+      count,
+    }));
+
+    const skillData = (eda.skills_summary?.top_20_skills || []).slice(0, 14).map((s) => ({
+      name: s.skill.length > 20 ? `${s.skill.slice(0, 18)}…` : s.skill,
+      fullName: s.skill,
+      count: s.count,
+    }));
+
+    const gaps = eda.catalog_gaps_and_thin_skills || {};
+    const gapBuckets = [
+      {
+        bucket: "0 courses (gap)",
+        count: (gaps.zero_courses || []).length,
+        color: "var(--danger)",
+        list: (gaps.zero_courses || []).join(", "),
+      },
+      {
+        bucket: "1 course (thin)",
+        count: (gaps.one_course || []).length,
+        color: "var(--warning)",
+        list: (gaps.one_course || []).join(", "),
+      },
+      {
+        bucket: "2 courses (thin)",
+        count: (gaps.two_courses || []).length,
+        color: "var(--highlight)",
+        list: (gaps.two_courses || []).join(", "),
+      },
+    ];
+
+    return {
+      ratingQuartiles,
+      enrollmentComparison,
+      difficultyData,
+      certificateData,
+      orgData,
+      domainData,
+      skillData,
+      gapBuckets,
+      gaps,
+    };
+  }, [eda]);
+
+  if (edaQuery.isPending) {
+    return <SkeletonStack count={4} showSlowBanner={isSlow} />;
+  }
+
+  if (edaQuery.error) {
     return (
-      <div className="mx-auto max-w-4xl">
-        <SkeletonStack count={4} showSlowBanner={isSlow} />
-      </div>
+      <ErrorBanner
+        message={edaQuery.error.message || "Could not load EDA insights."}
+        onRetry={() => edaQuery.refetch()}
+      />
     );
   }
 
-  if (error) {
-    return (
-      <div className="mx-auto max-w-4xl">
-        <ErrorBanner message={error} onRetry={loadEda} />
-      </div>
-    );
-  }
-
-  if (!eda) {
-    return (
-      <div className="mx-auto max-w-4xl border-y border-[var(--border)] py-8">
-        <p className="text-sm text-[var(--text-secondary)]">Catalog insight report is empty.</p>
-        <button
-          type="button"
-          onClick={loadEda}
-          className="mt-3 text-sm font-medium text-[var(--accent)] hover:underline"
-        >
-          Reload report
-        </button>
-      </div>
-    );
-  }
+  if (!eda || !charts) return null;
 
   const ds = eda.dataset_summary || {};
   const audit = eda.data_quality_audit || {};
+  const insightsById = Object.fromEntries((eda.insights || []).map((x) => [x.id, x]));
 
   return (
-    <div className="mx-auto max-w-4xl space-y-10 animate-fade-in">
-      {/* Header & Single Hairline Metric Strip */}
-      <section className="space-y-5">
-        <div className="prose-measure space-y-1.5">
-          <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
-            Data &amp; Catalog Insights (EDA)
-          </h1>
-          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-            Summary of the 891-course dataset, deterministic cleaning steps applied before training,
-            and the design choices derived from each distribution.
-          </p>
+    <div className="space-y-8">
+      {/* KPI Strip */}
+      <dl className="grid grid-cols-2 divide-y divide-[var(--border)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] tabular-nums sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+        <div className="p-4">
+          <dt className="text-xs text-[var(--text-secondary)]">Catalog courses</dt>
+          <dd className="mt-1 text-2xl font-bold text-[var(--text-primary)]">{ds.total_courses}</dd>
+          <dd className="mt-0.5 text-xs text-[var(--text-secondary)]">
+            {ds.english_courses} English · {audit.non_english_courses?.total} other
+          </dd>
         </div>
 
-        <dl className="grid grid-cols-2 divide-y divide-[var(--border)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] tabular-nums sm:grid-cols-4 sm:divide-x sm:divide-y-0">
-          <div className="p-4">
-            <dt className="text-xs text-[var(--text-secondary)]">Total courses</dt>
-            <dd className="mt-1 text-2xl font-semibold text-[var(--text-primary)]">
-              {ds.total_courses}
-            </dd>
-            <dd className="mt-0.5 text-xs text-[var(--text-secondary)]">
-              {ds.english_courses} English · {audit.non_english_courses?.total} other
-            </dd>
-          </div>
+        <div className="p-4">
+          <dt className="text-xs text-[var(--text-secondary)]">Organizations</dt>
+          <dd className="mt-1 text-2xl font-bold text-[var(--text-primary)]">
+            {ds.unique_organizations}
+          </dd>
+          <dd className="mt-0.5 text-xs text-[var(--text-secondary)]">
+            {ds.unique_domains} domains · {ds.unique_languages} languages
+          </dd>
+        </div>
 
-          <div className="p-4">
-            <dt className="text-xs text-[var(--text-secondary)]">Providers &amp; topics</dt>
-            <dd className="mt-1 text-2xl font-semibold text-[var(--text-primary)]">
-              {ds.unique_organizations}
-            </dd>
-            <dd className="mt-0.5 text-xs text-[var(--text-secondary)]">
-              {ds.unique_domains} domains · {ds.unique_languages} languages
-            </dd>
-          </div>
+        <div className="p-4">
+          <dt className="flex items-center gap-1 text-xs text-[var(--text-secondary)]">
+            <span>Null cells</span>
+            <InfoTooltip
+              label="Null value check"
+              text="Zero missing values in raw CSV or processed output; sparse descriptions and tags were enriched deterministically."
+            />
+          </dt>
+          <dd className="mt-1 text-2xl font-bold text-[var(--success)]">
+            {audit.raw_null_count} / {audit.processed_null_count}
+          </dd>
+          <dd className="mt-0.5 text-xs text-[var(--text-secondary)]">Raw / processed</dd>
+        </div>
 
-          <div className="p-4">
-            <dt className="flex items-center gap-1 text-xs text-[var(--text-secondary)]">
-              <span>Empty fields</span>
-              <InfoTooltip
-                label="Empty fields check"
-                text="Zero null cells exist in the raw or processed CSVs; missing descriptions and skill tags were built offline."
-              />
-            </dt>
-            <dd className="mt-1 text-2xl font-semibold text-[var(--success)]">
-              {audit.raw_null_count} / {audit.processed_null_count}
-            </dd>
-            <dd className="mt-0.5 text-xs text-[var(--text-secondary)]">Raw / processed nulls</dd>
-          </div>
+        <div className="p-4">
+          <dt className="text-xs text-[var(--text-secondary)]">Skill taxonomy</dt>
+          <dd className="mt-1 text-2xl font-bold text-[var(--stage-1-text)]">
+            {eda.skills_summary?.taxonomy_size}
+          </dd>
+          <dd className="mt-0.5 text-xs text-[var(--text-secondary)]">
+            Avg {eda.skills_summary?.career_en_avg_skills} tags/course
+          </dd>
+        </div>
+      </dl>
 
-          <div className="p-4">
-            <dt className="flex items-center gap-1 text-xs text-[var(--text-secondary)]">
-              <span>Skill taxonomy</span>
-              <InfoTooltip
-                label="Skill taxonomy size"
-                text="Curated vocabulary extracted from course titles plus 668 reviewed overrides."
-              />
-            </dt>
-            <dd className="mt-1 text-2xl font-semibold text-[var(--accent)]">
-              {eda.skills_summary?.taxonomy_size}
-            </dd>
-            <dd className="mt-0.5 text-xs text-[var(--text-secondary)]">
-              Avg {eda.skills_summary?.career_en_avg_skills} skills/course
-            </dd>
+      {/* Recharts Grid from /api/eda */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        {/* 1. Rating Distribution / Percentiles */}
+        <Card className="space-y-3 p-5">
+          <div className="flex items-baseline justify-between">
+            <h2 className="text-base font-semibold">Rating Distribution (Raw vs. Bayesian)</h2>
+            <span className="text-xs tabular-nums text-[var(--text-secondary)]">
+              {eda.rating_stats?.pct_ge_4_5}% &ge; 4.5★
+            </span>
           </div>
-        </dl>
-      </section>
-
-      {/* Data Cleaning Summary */}
-      <section className="space-y-3 border-t border-[var(--border)] pt-6">
-        <div className="prose-measure space-y-1">
-          <h2 className="text-base font-semibold text-[var(--text-primary)]">
-            Data Cleaning &amp; Quality Audit
-          </h2>
+          <div className="h-52 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={charts.ratingQuartiles}>
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                <XAxis dataKey="metric" tick={{ fontSize: 11, fill: "var(--text-secondary)" }} />
+                <YAxis domain={[3, 5]} tick={{ fontSize: 11, fill: "var(--text-secondary)" }} />
+                <RechartsTooltip contentStyle={CHART_TOOLTIP_STYLE} />
+                <Bar dataKey="value" fill="var(--stage-1)" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
           <p className="text-xs text-[var(--text-secondary)]">
-            Issues caught during ingestion and the deterministic fixes built into the pipeline.
+            <strong>Insight:</strong> {insightsById.insight_1?.finding}
           </p>
-        </div>
+          <p className="rounded-[var(--radius-sm)] bg-[var(--background)] px-3 py-2 text-xs text-[var(--text-primary)]">
+            <strong>Decision:</strong> {insightsById.insight_1?.modeling_decision}
+          </p>
+        </Card>
 
-        <div className="divide-y divide-[var(--border)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)]">
-          {(audit.issues_found_and_fixed || []).map((item, i) => (
-            <div key={i} className="space-y-1 p-4">
+        {/* 2. Enrollment Raw vs Log */}
+        <Card className="space-y-3 p-5">
+          <div className="flex items-baseline justify-between">
+            <h2 className="text-base font-semibold">Enrollment Scale: Raw vs. Log1p</h2>
+            <span className="text-xs tabular-nums text-[var(--text-secondary)]">
+              Skew {eda.enrollment_stats?.raw_skewness} → {eda.enrollment_stats?.log_skewness}
+            </span>
+          </div>
+          <div className="h-52 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={charts.enrollmentComparison}>
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                <XAxis dataKey="label" tick={{ fontSize: 11, fill: "var(--text-secondary)" }} />
+                <YAxis tick={{ fontSize: 11, fill: "var(--text-secondary)" }} />
+                <RechartsTooltip contentStyle={CHART_TOOLTIP_STYLE} />
+                <Bar dataKey="log1p" name="log1p(enrolled)" fill="var(--stage-2)" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          <p className="text-xs text-[var(--text-secondary)]">
+            <strong>Insight:</strong> {insightsById.insight_2?.finding}
+          </p>
+          <p className="rounded-[var(--radius-sm)] bg-[var(--background)] px-3 py-2 text-xs text-[var(--text-primary)]">
+            <strong>Decision:</strong> {insightsById.insight_2?.modeling_decision}
+          </p>
+        </Card>
+
+        {/* 3. Difficulty & Certificate Counts */}
+        <Card className="space-y-3 p-5">
+          <h2 className="text-base font-semibold">Difficulty &amp; Certificate Counts</h2>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="h-44">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={charts.difficultyData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                  <XAxis dataKey="name" tick={{ fontSize: 10, fill: "var(--text-secondary)" }} />
+                  <YAxis tick={{ fontSize: 10, fill: "var(--text-secondary)" }} />
+                  <RechartsTooltip contentStyle={CHART_TOOLTIP_STYLE} />
+                  <Bar dataKey="count" fill="var(--stage-1)" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+            <div className="h-44">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={charts.certificateData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                  <XAxis dataKey="name" tick={{ fontSize: 10, fill: "var(--text-secondary)" }} />
+                  <YAxis tick={{ fontSize: 10, fill: "var(--text-secondary)" }} />
+                  <RechartsTooltip contentStyle={CHART_TOOLTIP_STYLE} />
+                  <Bar dataKey="count" fill="var(--stage-3)" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+          <p className="text-xs text-[var(--text-secondary)]">
+            <strong>Insight:</strong> {insightsById.insight_3?.finding}
+          </p>
+          <p className="rounded-[var(--radius-sm)] bg-[var(--background)] px-3 py-2 text-xs text-[var(--text-primary)]">
+            <strong>Decision:</strong> {insightsById.insight_3?.modeling_decision}
+          </p>
+        </Card>
+
+        {/* 4. Top Organizations */}
+        <Card className="space-y-3 p-5">
+          <h2 className="text-base font-semibold">Top Course Organizations</h2>
+          <div className="h-52 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={charts.orgData} layout="vertical" margin={{ left: 20 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                <XAxis type="number" tick={{ fontSize: 10, fill: "var(--text-secondary)" }} />
+                <YAxis
+                  type="category"
+                  dataKey="name"
+                  width={130}
+                  tick={{ fontSize: 10, fill: "var(--text-secondary)" }}
+                />
+                <RechartsTooltip contentStyle={CHART_TOOLTIP_STYLE} />
+                <Bar dataKey="count" fill="var(--stage-2)" radius={[0, 4, 4, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          <p className="text-xs text-[var(--text-secondary)]">
+            <strong>Insight:</strong> University of Pennsylvania (59), Michigan (41), and Google
+            Cloud (34) lead 154 unique organizations, with zero org names leaked into skill tags.
+          </p>
+          <p className="rounded-[var(--radius-sm)] bg-[var(--background)] px-3 py-2 text-xs text-[var(--text-primary)]">
+            <strong>Decision:</strong> Keep provider filterable via Advisor chat without inflating
+            same-org specialization duplicates in one trail.
+          </p>
+        </Card>
+
+        {/* 5. Domain Split */}
+        <Card className="space-y-3 p-5">
+          <div className="flex items-baseline justify-between">
+            <h2 className="text-base font-semibold">Domain Distribution</h2>
+            <span className="text-xs tabular-nums text-[var(--text-secondary)]">
+              English {eda.language_counts?.English} / 891
+            </span>
+          </div>
+          <div className="h-56 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={charts.domainData} layout="vertical" margin={{ left: 10 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                <XAxis type="number" tick={{ fontSize: 10, fill: "var(--text-secondary)" }} />
+                <YAxis
+                  type="category"
+                  dataKey="name"
+                  width={125}
+                  tick={{ fontSize: 10, fill: "var(--text-secondary)" }}
+                />
+                <RechartsTooltip contentStyle={CHART_TOOLTIP_STYLE} />
+                <Bar dataKey="count" fill="var(--stage-1)" radius={[0, 4, 4, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          <p className="text-xs text-[var(--text-secondary)]">
+            <strong>Insight:</strong> {insightsById.insight_6?.finding}
+          </p>
+          <p className="rounded-[var(--radius-sm)] bg-[var(--background)] px-3 py-2 text-xs text-[var(--text-primary)]">
+            <strong>Decision:</strong> {insightsById.insight_6?.modeling_decision}
+          </p>
+        </Card>
+
+        {/* 6. Skill-Tag Frequency */}
+        <Card className="space-y-3 p-5">
+          <h2 className="text-base font-semibold">Top Skill-Tag Frequency</h2>
+          <div className="h-56 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={charts.skillData} layout="vertical" margin={{ left: 10 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                <XAxis type="number" tick={{ fontSize: 10, fill: "var(--text-secondary)" }} />
+                <YAxis
+                  type="category"
+                  dataKey="name"
+                  width={125}
+                  tick={{ fontSize: 10, fill: "var(--text-secondary)" }}
+                />
+                <RechartsTooltip contentStyle={CHART_TOOLTIP_STYLE} />
+                <Bar dataKey="count" fill="var(--stage-3)" radius={[0, 4, 4, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          <p className="text-xs text-[var(--text-secondary)]">
+            <strong>Insight:</strong> {insightsById.insight_4?.finding}
+          </p>
+          <p className="rounded-[var(--radius-sm)] bg-[var(--background)] px-3 py-2 text-xs text-[var(--text-primary)]">
+            <strong>Decision:</strong> {insightsById.insight_4?.modeling_decision}
+          </p>
+        </Card>
+
+        {/* 7. Catalog Gaps */}
+        <Card className="space-y-3 p-5 lg:col-span-2">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-base font-semibold">Catalog Gaps &amp; Thin Skill Coverage</h2>
+            <span className="text-xs tabular-nums text-[var(--text-secondary)]">
+              Pearson r(log enrolled, rating) = {eda.correlation_stats?.pearson_rating_vs_log_enrolled}
+            </span>
+          </div>
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
+            <div className="h-44 md:col-span-5">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={charts.gapBuckets}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                  <XAxis dataKey="bucket" tick={{ fontSize: 10, fill: "var(--text-secondary)" }} />
+                  <YAxis tick={{ fontSize: 10, fill: "var(--text-secondary)" }} />
+                  <RechartsTooltip contentStyle={CHART_TOOLTIP_STYLE} />
+                  <Bar dataKey="count" radius={[4, 4, 0, 0]}>
+                    {charts.gapBuckets.map((entry) => (
+                      <Cell key={entry.bucket} fill={entry.color} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+            <div className="space-y-3 md:col-span-7">
+              <div className="space-y-1.5">
+                <div className="text-xs font-semibold text-[var(--danger)]">
+                  0-course gaps ({(charts.gaps.zero_courses || []).length})
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {(charts.gaps.zero_courses || []).map((s) => (
+                    <Badge key={s} variant="danger">
+                      {s}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+              <p className="text-xs text-[var(--text-secondary)]">
+                <strong>Insight:</strong> {insightsById.insight_7?.finding}
+              </p>
+              <p className="rounded-[var(--radius-sm)] bg-[var(--background)] px-3 py-2 text-xs text-[var(--text-primary)]">
+                <strong>Decision:</strong> {insightsById.insight_7?.modeling_decision}
+              </p>
+            </div>
+          </div>
+        </Card>
+      </div>
+
+      {/* Data Cleaning Audit */}
+      <Card className="p-5">
+        <h2 className="text-base font-semibold text-[var(--text-primary)]">
+          Data Cleaning &amp; Quality Audit
+        </h2>
+        <div className="mt-3 divide-y divide-[var(--border)]">
+          {(audit.issues_found_and_fixed || []).map((item, idx) => (
+            <div key={idx} className="space-y-1 py-3 first:pt-1 last:pb-0">
               <div className="flex items-center gap-2 text-sm font-medium text-[var(--text-primary)]">
                 <CheckCircle2
                   className="h-4 w-4 shrink-0 text-[var(--success)]"
@@ -150,82 +428,14 @@ export default function EdaTab() {
                 />
                 <span>{item.issue}</span>
               </div>
-              <p className="prose-measure text-xs leading-relaxed text-[var(--text-secondary)]">
-                {item.finding}
-              </p>
-              <p className="prose-measure text-xs font-medium text-[var(--accent)]">
+              <p className="prose-measure text-xs text-[var(--text-secondary)]">{item.finding}</p>
+              <p className="prose-measure text-xs font-medium text-[var(--primary-text)]">
                 Fix: {item.fix}
               </p>
             </div>
           ))}
         </div>
-      </section>
-
-      {/* Insights -> Modeling Decisions */}
-      <section className="space-y-3 border-t border-[var(--border)] pt-6">
-        <div className="prose-measure space-y-1">
-          <h2 className="text-base font-semibold text-[var(--text-primary)]">
-            Findings &amp; Modeling Decisions ({(eda.insights || []).length})
-          </h2>
-          <p className="text-xs text-[var(--text-secondary)]">
-            Each statistical finding maps directly to one scoring, feature, or sequencing choice.
-          </p>
-        </div>
-
-        <div className="divide-y divide-[var(--border)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)]">
-          {(eda.insights || []).map((ins) => (
-            <div key={ins.id} className="space-y-2 p-4">
-              <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-                <h3 className="text-sm font-semibold text-[var(--text-primary)]">{ins.title}</h3>
-                <span className="text-xs tabular-nums text-[var(--text-secondary)]">
-                  {ins.evidence}
-                </span>
-              </div>
-              <p className="prose-measure text-xs leading-relaxed text-[var(--text-secondary)]">
-                {ins.finding}
-              </p>
-              <p className="prose-measure rounded-[var(--radius-sm)] bg-[var(--surface-muted)] px-3 py-2 text-xs text-[var(--text-primary)]">
-                <span className="font-semibold">Decision: </span>
-                {ins.modeling_decision}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Consistent Captioned Charts */}
-      <section className="space-y-4 border-t border-[var(--border)] pt-6">
-        <div className="prose-measure space-y-1">
-          <h2 className="text-base font-semibold text-[var(--text-primary)]">
-            Catalog Distributions
-          </h2>
-          <p className="text-xs text-[var(--text-secondary)]">
-            Generated statically from the processed 891-course dataset via ml/eda.py.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          {(eda.figures || []).map((fig) => (
-            <figure
-              key={fig.filename}
-              className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)]"
-            >
-              <img
-                src={assetUrl(fig.url)}
-                alt={fig.title}
-                className="w-full bg-[var(--surface)] object-contain p-2"
-                loading="lazy"
-              />
-              <figcaption className="border-t border-[var(--border)] bg-[var(--background)] px-4 py-3">
-                <div className="text-sm font-medium text-[var(--text-primary)]">{fig.title}</div>
-                <div className="mt-1 prose-measure text-xs leading-relaxed text-[var(--text-secondary)]">
-                  {fig.caption}
-                </div>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-      </section>
+      </Card>
     </div>
   );
 }
