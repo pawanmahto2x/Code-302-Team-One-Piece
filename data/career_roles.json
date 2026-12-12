@@ -1,0 +1,652 @@
+{
+  "ML Engineer": {
+    "role_name": "ML Engineer",
+    "domain": "Data & AI",
+    "description": "Designs, trains, evaluates, and deploys production machine learning and deep learning systems.",
+    "core_skills": [
+      "Python",
+      "Machine Learning",
+      "Deep Learning",
+      "TensorFlow",
+      "Statistics",
+      "Mathematics"
+    ],
+    "advanced_skills": [
+      "Neural Networks",
+      "NLP",
+      "Computer Vision",
+      "Recommender Systems",
+      "Reinforcement Learning",
+      "PyTorch",
+      "Docker"
+    ],
+    "skill_course_counts": {
+      "Python": 28,
+      "Machine Learning": 33,
+      "Deep Learning": 20,
+      "TensorFlow": 0,
+      "Statistics": 19,
+      "Mathematics": 14,
+      "Neural Networks": 0,
+      "NLP": 2,
+      "Computer Vision": 2,
+      "Recommender Systems": 0,
+      "Reinforcement Learning": 3,
+      "PyTorch": 0,
+      "Docker": 0
+    },
+    "catalog_gaps": [
+      "TensorFlow",
+      "Neural Networks",
+      "Recommender Systems",
+      "PyTorch",
+      "Docker"
+    ],
+    "thin_coverage": [
+      "NLP",
+      "Computer Vision"
+    ]
+  },
+  "Data Scientist": {
+    "role_name": "Data Scientist",
+    "domain": "Data & AI",
+    "description": "Extracts actionable insights using statistical modeling, machine learning, and data storytelling.",
+    "core_skills": [
+      "Python",
+      "Data Science",
+      "Data Analysis",
+      "Statistics",
+      "Machine Learning",
+      "SQL"
+    ],
+    "advanced_skills": [
+      "Deep Learning",
+      "Data Visualization",
+      "Big Data",
+      "R Programming",
+      "Bayesian Statistics",
+      "NLP"
+    ],
+    "skill_course_counts": {
+      "Python": 28,
+      "Data Science": 36,
+      "Data Analysis": 51,
+      "Statistics": 19,
+      "Machine Learning": 33,
+      "SQL": 6,
+      "Deep Learning": 20,
+      "Data Visualization": 6,
+      "Big Data": 5,
+      "R Programming": 2,
+      "Bayesian Statistics": 0,
+      "NLP": 2
+    },
+    "catalog_gaps": [
+      "Bayesian Statistics"
+    ],
+    "thin_coverage": [
+      "R Programming",
+      "NLP"
+    ]
+  },
+  "Data Analyst": {
+    "role_name": "Data Analyst",
+    "domain": "Data & AI",
+    "description": "Transforms raw business data into dashboards, KPIs, and decision-ready reports.",
+    "core_skills": [
+      "Data Analysis",
+      "SQL",
+      "Excel",
+      "Data Visualization",
+      "Statistics",
+      "Business Analysis"
+    ],
+    "advanced_skills": [
+      "Python",
+      "Tableau",
+      "Business Intelligence",
+      "R Programming",
+      "Power BI",
+      "Data Warehousing"
+    ],
+    "skill_course_counts": {
+      "Data Analysis": 51,
+      "SQL": 6,
+      "Excel": 13,
+      "Data Visualization": 6,
+      "Statistics": 19,
+      "Business Analysis": 8,
+      "Python": 28,
+      "Tableau": 0,
+      "Business Intelligence": 0,
+      "R Programming": 2,
+      "Power BI": 0,
+      "Data Warehousing": 0
+    },
+    "catalog_gaps": [
+      "Tableau",
+      "Business Intelligence",
+      "Power BI",
+      "Data Warehousing"
+    ],
+    "thin_coverage": [
+      "R Programming"
+    ]
+  },
+  "Data Engineer": {
+    "role_name": "Data Engineer",
+    "domain": "Data & AI",
+    "description": "Builds reliable batch and streaming data pipelines, data lakes, and analytics warehouses.",
+    "core_skills": [
+      "Python",
+      "SQL",
+      "Data Engineering",
+      "Big Data",
+      "Cloud Computing",
+      "Data Warehousing"
+    ],
+    "advanced_skills": [
+      "Google Cloud",
+      "AWS",
+      "Systems Architecture",
+      "Linux",
+      "Docker",
+      "Data Mining"
+    ],
+    "skill_course_counts": {
+      "Python": 28,
+      "SQL": 6,
+      "Data Engineering": 5,
+      "Big Data": 5,
+      "Cloud Computing": 45,
+      "Data Warehousing": 0,
+      "Google Cloud": 31,
+      "AWS": 7,
+      "Systems Architecture": 7,
+      "Linux": 1,
+      "Docker": 0,
+      "Data Mining": 4
+    },
+    "catalog_gaps": [
+      "Data Warehousing",
+      "Docker"
+    ],
+    "thin_coverage": [
+      "Linux"
+    ]
+  },
+  "AI Engineer": {
+    "role_name": "AI Engineer",
+    "domain": "Data & AI",
+    "description": "Applies neural architectures, computer vision, and language models to intelligent applications.",
+    "core_skills": [
+      "Artificial Intelligence",
+      "Python",
+      "Machine Learning",
+      "Deep Learning",
+      "TensorFlow",
+      "Neural Networks"
+    ],
+    "advanced_skills": [
+      "NLP",
+      "Computer Vision",
+      "Medical AI",
+      "Reinforcement Learning",
+      "APIs",
+      "PyTorch"
+    ],
+    "skill_course_counts": {
+      "Artificial Intelligence": 12,
+      "Python": 28,
+      "Machine Learning": 33,
+      "Deep Learning": 20,
+      "TensorFlow": 0,
+      "Neural Networks": 0,
+      "NLP": 2,
+      "Computer Vision": 2,
+      "Medical AI": 7,
+      "Reinforcement Learning": 3,
+      "APIs": 2,
+      "PyTorch": 0
+    },
+    "catalog_gaps": [
+      "TensorFlow",
+      "Neural Networks",
+      "PyTorch"
+    ],
+    "thin_coverage": [
+      "NLP",
+      "Computer Vision",
+      "APIs"
+    ]
+  },
+  "Software Engineer": {
+    "role_name": "Software Engineer",
+    "domain": "Software Engineering",
+    "description": "Architects, tests, and maintains scalable software systems across algorithms, OOP, and version control.",
+    "core_skills": [
+      "Programming Fundamentals",
+      "Algorithms & Data Structures",
+      "Software Engineering",
+      "Python",
+      "Java",
+      "Version Control"
+    ],
+    "advanced_skills": [
+      "C/C++",
+      "Systems Architecture",
+      "Agile & Scrum",
+      "Secure Coding",
+      "Microservices",
+      "Linux"
+    ],
+    "skill_course_counts": {
+      "Programming Fundamentals": 100,
+      "Algorithms & Data Structures": 7,
+      "Software Engineering": 10,
+      "Python": 28,
+      "Java": 7,
+      "Version Control": 2,
+      "C/C++": 4,
+      "Systems Architecture": 7,
+      "Agile & Scrum": 4,
+      "Secure Coding": 0,
+      "Microservices": 0,
+      "Linux": 1
+    },
+    "catalog_gaps": [
+      "Secure Coding",
+      "Microservices"
+    ],
+    "thin_coverage": [
+      "Version Control",
+      "Linux"
+    ]
+  },
+  "Full Stack Web Developer": {
+    "role_name": "Full Stack Web Developer",
+    "domain": "Software Engineering",
+    "description": "Builds responsive frontend interfaces, backend APIs, and database-backed web applications.",
+    "core_skills": [
+      "Web Development",
+      "HTML & CSS",
+      "JavaScript",
+      "React",
+      "Programming Fundamentals",
+      "APIs"
+    ],
+    "advanced_skills": [
+      "Software Engineering",
+      "Version Control",
+      "SQL",
+      "Mobile Development",
+      "Cloud Computing",
+      "Docker"
+    ],
+    "skill_course_counts": {
+      "Web Development": 13,
+      "HTML & CSS": 0,
+      "JavaScript": 2,
+      "React": 0,
+      "Programming Fundamentals": 100,
+      "APIs": 2,
+      "Software Engineering": 10,
+      "Version Control": 2,
+      "SQL": 6,
+      "Mobile Development": 4,
+      "Cloud Computing": 45,
+      "Docker": 0
+    },
+    "catalog_gaps": [
+      "HTML & CSS",
+      "React",
+      "Docker"
+    ],
+    "thin_coverage": [
+      "JavaScript",
+      "APIs",
+      "Version Control"
+    ]
+  },
+  "Cloud Engineer": {
+    "role_name": "Cloud Engineer",
+    "domain": "Cloud & DevOps",
+    "description": "Designs and operates scalable cloud infrastructure, networking, and managed platform services.",
+    "core_skills": [
+      "Cloud Computing",
+      "AWS",
+      "Google Cloud",
+      "Networking",
+      "Linux",
+      "DevOps"
+    ],
+    "advanced_skills": [
+      "Kubernetes",
+      "Systems Architecture",
+      "Serverless",
+      "Cloud Security",
+      "Docker",
+      "Terraform"
+    ],
+    "skill_course_counts": {
+      "Cloud Computing": 45,
+      "AWS": 7,
+      "Google Cloud": 31,
+      "Networking": 12,
+      "Linux": 1,
+      "DevOps": 11,
+      "Kubernetes": 1,
+      "Systems Architecture": 7,
+      "Serverless": 0,
+      "Cloud Security": 0,
+      "Docker": 0,
+      "Terraform": 0
+    },
+    "catalog_gaps": [
+      "Serverless",
+      "Cloud Security",
+      "Docker",
+      "Terraform"
+    ],
+    "thin_coverage": [
+      "Linux",
+      "Kubernetes"
+    ]
+  },
+  "DevOps & SRE Engineer": {
+    "role_name": "DevOps & SRE Engineer",
+    "domain": "Cloud & DevOps",
+    "description": "Automates CI/CD delivery, container orchestration, reliability monitoring, and infrastructure operations.",
+    "core_skills": [
+      "DevOps",
+      "Cloud Computing",
+      "Linux",
+      "Version Control",
+      "Systems Architecture",
+      "Networking"
+    ],
+    "advanced_skills": [
+      "Kubernetes",
+      "Docker",
+      "Microservices",
+      "Cloud Security",
+      "Python",
+      "CI/CD"
+    ],
+    "skill_course_counts": {
+      "DevOps": 11,
+      "Cloud Computing": 45,
+      "Linux": 1,
+      "Version Control": 2,
+      "Systems Architecture": 7,
+      "Networking": 12,
+      "Kubernetes": 1,
+      "Docker": 0,
+      "Microservices": 0,
+      "Cloud Security": 0,
+      "Python": 28,
+      "CI/CD": 0
+    },
+    "catalog_gaps": [
+      "Docker",
+      "Microservices",
+      "Cloud Security",
+      "CI/CD"
+    ],
+    "thin_coverage": [
+      "Linux",
+      "Version Control",
+      "Kubernetes"
+    ]
+  },
+  "Cybersecurity Analyst": {
+    "role_name": "Cybersecurity Analyst",
+    "domain": "Cybersecurity",
+    "description": "Protects enterprise networks, cloud workloads, and applications through risk analysis and defense.",
+    "core_skills": [
+      "Cybersecurity",
+      "Risk & Compliance",
+      "Networking",
+      "Cloud Security",
+      "Incident Response",
+      "Secure Coding"
+    ],
+    "advanced_skills": [
+      "Cryptography",
+      "Privacy",
+      "Linux",
+      "Systems Architecture",
+      "AWS",
+      "Google Cloud"
+    ],
+    "skill_course_counts": {
+      "Cybersecurity": 26,
+      "Risk & Compliance": 20,
+      "Networking": 12,
+      "Cloud Security": 0,
+      "Incident Response": 0,
+      "Secure Coding": 0,
+      "Cryptography": 0,
+      "Privacy": 0,
+      "Linux": 1,
+      "Systems Architecture": 7,
+      "AWS": 7,
+      "Google Cloud": 31
+    },
+    "catalog_gaps": [
+      "Cloud Security",
+      "Incident Response",
+      "Secure Coding",
+      "Cryptography",
+      "Privacy"
+    ],
+    "thin_coverage": [
+      "Linux"
+    ]
+  },
+  "Product Manager": {
+    "role_name": "Product Manager",
+    "domain": "Leadership & Management",
+    "description": "Aligns user needs, business strategy, and engineering execution to ship high-impact products.",
+    "core_skills": [
+      "Product Management",
+      "Business Strategy",
+      "Agile & Scrum",
+      "UX/UI Design",
+      "Data Analysis",
+      "Communication"
+    ],
+    "advanced_skills": [
+      "Design Thinking",
+      "Business Analysis",
+      "Project Management",
+      "Digital Marketing",
+      "Leadership",
+      "SQL"
+    ],
+    "skill_course_counts": {
+      "Product Management": 3,
+      "Business Strategy": 122,
+      "Agile & Scrum": 4,
+      "UX/UI Design": 8,
+      "Data Analysis": 51,
+      "Communication": 48,
+      "Design Thinking": 15,
+      "Business Analysis": 8,
+      "Project Management": 15,
+      "Digital Marketing": 5,
+      "Leadership": 93,
+      "SQL": 6
+    },
+    "catalog_gaps": [],
+    "thin_coverage": []
+  },
+  "UX/UI Designer": {
+    "role_name": "UX/UI Designer",
+    "domain": "Design & Creative",
+    "description": "Crafts intuitive digital experiences through user research, interaction design, and visual craft.",
+    "core_skills": [
+      "UX/UI Design",
+      "Design Thinking",
+      "Graphic Design",
+      "UX Research",
+      "Communication",
+      "Creativity"
+    ],
+    "advanced_skills": [
+      "Web Development",
+      "HTML & CSS",
+      "Product Management",
+      "Data Visualization",
+      "Branding"
+    ],
+    "skill_course_counts": {
+      "UX/UI Design": 8,
+      "Design Thinking": 15,
+      "Graphic Design": 6,
+      "UX Research": 0,
+      "Communication": 48,
+      "Creativity": 33,
+      "Web Development": 13,
+      "HTML & CSS": 0,
+      "Product Management": 3,
+      "Data Visualization": 6,
+      "Branding": 0
+    },
+    "catalog_gaps": [
+      "UX Research",
+      "HTML & CSS",
+      "Branding"
+    ],
+    "thin_coverage": []
+  },
+  "Business & Financial Analyst": {
+    "role_name": "Business & Financial Analyst",
+    "domain": "Business & Finance",
+    "description": "Evaluates corporate performance, financial models, valuation, and strategic growth opportunities.",
+    "core_skills": [
+      "Finance",
+      "Accounting",
+      "Excel",
+      "Business Analysis",
+      "Corporate Finance",
+      "Economics"
+    ],
+    "advanced_skills": [
+      "Valuation & M&A",
+      "Portfolio Management",
+      "FinTech",
+      "Business Intelligence",
+      "SQL",
+      "Risk & Compliance"
+    ],
+    "skill_course_counts": {
+      "Finance": 48,
+      "Accounting": 9,
+      "Excel": 13,
+      "Business Analysis": 8,
+      "Corporate Finance": 0,
+      "Economics": 16,
+      "Valuation & M&A": 0,
+      "Portfolio Management": 0,
+      "FinTech": 0,
+      "Business Intelligence": 0,
+      "SQL": 6,
+      "Risk & Compliance": 20
+    },
+    "catalog_gaps": [
+      "Corporate Finance",
+      "Valuation & M&A",
+      "Portfolio Management",
+      "FinTech",
+      "Business Intelligence"
+    ],
+    "thin_coverage": []
+  },
+  "Digital Marketing Specialist": {
+    "role_name": "Digital Marketing Specialist",
+    "domain": "Business & Finance",
+    "description": "Drives customer acquisition and brand growth through SEO, content, social media, and analytics.",
+    "core_skills": [
+      "Marketing",
+      "Digital Marketing",
+      "Content Marketing",
+      "Social Media Marketing",
+      "SEO",
+      "Branding"
+    ],
+    "advanced_skills": [
+      "Data Analysis",
+      "Business Strategy",
+      "E-commerce",
+      "Communication",
+      "Data Visualization"
+    ],
+    "skill_course_counts": {
+      "Marketing": 25,
+      "Digital Marketing": 5,
+      "Content Marketing": 0,
+      "Social Media Marketing": 0,
+      "SEO": 0,
+      "Branding": 0,
+      "Data Analysis": 51,
+      "Business Strategy": 122,
+      "E-commerce": 1,
+      "Communication": 48,
+      "Data Visualization": 6
+    },
+    "catalog_gaps": [
+      "Content Marketing",
+      "Social Media Marketing",
+      "SEO",
+      "Branding"
+    ],
+    "thin_coverage": [
+      "E-commerce"
+    ]
+  },
+  "Healthcare Data & Informatics Specialist": {
+    "role_name": "Healthcare Data & Informatics Specialist",
+    "domain": "Healthcare & Life Sciences",
+    "description": "Applies biostatistics, health informatics, and clinical data analytics to improve patient outcomes.",
+    "core_skills": [
+      "Healthcare Fundamentals",
+      "Public Health",
+      "Statistics",
+      "Epidemiology",
+      "Data Analysis",
+      "Medical AI"
+    ],
+    "advanced_skills": [
+      "Bioinformatics",
+      "Genomics",
+      "Clinical Research",
+      "R Programming",
+      "Python",
+      "Privacy"
+    ],
+    "skill_course_counts": {
+      "Healthcare Fundamentals": 104,
+      "Public Health": 20,
+      "Statistics": 19,
+      "Epidemiology": 0,
+      "Data Analysis": 51,
+      "Medical AI": 7,
+      "Bioinformatics": 4,
+      "Genomics": 0,
+      "Clinical Research": 0,
+      "R Programming": 2,
+      "Python": 28,
+      "Privacy": 0
+    },
+    "catalog_gaps": [
+      "Epidemiology",
+      "Genomics",
+      "Clinical Research",
+      "Privacy"
+    ],
+    "thin_coverage": [
+      "R Programming"
+    ]
+  }
+}
