@@ -81,6 +81,7 @@ Evaluated across **24 role/skill queries** split deterministically (`random_stat
 - At 891 courses, **TruncatedSVD adds no measurable accuracy gain over raw TF-IDF**; its practical benefits are **compact 100-D representations**, **K-Means clustering**, and **~5 ms speed**.
 - Because ratings are compressed, **Bayesian quality acts primarily as a tie-breaker** (~0.02 spread across top-5 results).
 - The Hybrid + MMR model delivers **substantially better difficulty-level alignment** (`75.0%` vs `58.3%` for TF-IDF-Only) and **higher SVD diversity** (`0.1881` vs `0.1666` without MMR).
+- **Why Popularity Is Only a Discovery Shelf:** The popularity-only baseline scored **NDCG@5 0.05** (`0.0546`) vs **0.87** (`0.8749`) for the hybrid recommender, which is why raw enrollment popularity (`GET /api/popular`) is kept strictly as a browse-only discovery shelf (`"Popular with learners"`, `"Top rated for beginners"`, `"Popular in <role domain>"`) and never feeds into the hybrid score.
 
 ---
 
@@ -112,22 +113,22 @@ The React + Vite + Tailwind v4 frontend uses `shadcn/ui` primitives, Zustand + T
 
 | View | Before (`ui-v1-stable`) | After ("The Trail") |
 | :--- | :---: | :---: |
-| **Landing** | ![Before Landing](docs/screenshots/before_landing_1280.png) | ![After Landing](docs/screenshots/landing_1280.png) |
-| **Career Roadmap** | ![Before Roadmap](docs/screenshots/before_roadmap_1280.png) | ![After Roadmap](docs/screenshots/roadmap_1280.png) |
+| **Landing** | ![Before Landing](docs/screenshots/before_landing_1280.png) | ![After Landing](docs/screenshots/landing_light_1280.png) |
+| **Career Roadmap** | ![Before Roadmap](docs/screenshots/before_roadmap_1280.png) | ![After Roadmap](docs/screenshots/results_light_1280.png) |
 
 ### Key Screens (Desktop & Mobile)
 
-| Dark Mode Roadmap (1280px) | Explore Courses + Command Search (1280px) |
+| Dark Mode Roadmap (1280px) | Explore — Discovery Shelves & Search (1280px) |
 | :---: | :---: |
-| ![Dark Mode Roadmap](docs/screenshots/roadmap_dark_1280.png) | ![Explore Courses](docs/screenshots/explore_1280.png) |
+| ![Dark Mode Roadmap](docs/screenshots/results_dark_1280.png) | ![Explore Shelves](docs/screenshots/explore_shelves_light_1280.png) |
 
 | For Judges — Data Insights (Recharts) | For Judges — Model Results (95% CIs) |
 | :---: | :---: |
-| ![Data Insights](docs/screenshots/eda_1280.png) | ![Model Results](docs/screenshots/transparency_1280.png) |
+| ![Data Insights](docs/screenshots/eda_light_1280.png) | ![Model Results](docs/screenshots/transparency_light_1280.png) |
 
 | Mobile Landing (375px) | Mobile Roadmap (375px) |
 | :---: | :---: |
-| ![Landing Mobile](docs/screenshots/landing_375.png) | ![Roadmap Mobile](docs/screenshots/roadmap_375.png) |
+| ![Landing Mobile](docs/screenshots/landing_light_375.png) | ![Roadmap Mobile](docs/screenshots/results_light_375.png) |
 
 ---
 
