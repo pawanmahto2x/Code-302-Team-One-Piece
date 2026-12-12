@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  deleteSavedRoadmapPersisted,
   fetchEda,
   fetchMetrics,
+  fetchPopularShelves,
   fetchRoles,
   generateRoadmap,
   listSavedRoadmaps,
@@ -91,5 +93,24 @@ export function useSaveRoadmapMutation() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["saved-roadmaps"] });
     },
+  });
+}
+
+export function useDeleteRoadmapMutation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id) => deleteSavedRoadmapPersisted(id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["saved-roadmaps"] });
+    },
+  });
+}
+
+export function usePopularShelvesQuery({ domain = "", level = "", limit = 8 } = {}) {
+  return useQuery({
+    queryKey: ["popular", domain || "", level || "", limit],
+    queryFn: () => fetchPopularShelves({ domain, level, limit }),
+    staleTime: 1000 * 60 * 10,
+    retry: 1,
   });
 }

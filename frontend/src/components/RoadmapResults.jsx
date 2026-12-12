@@ -1,7 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
-  AlertTriangle,
   Bookmark,
   Check,
   ChevronDown,
@@ -16,12 +15,6 @@ import {
   Users,
   X,
 } from "lucide-react";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -36,6 +29,7 @@ import { Progress } from "@/components/ui/progress";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { LottieMoment } from "@/components/LottieMoment";
 import { triggerTrailConfetti } from "@/components/magic/confetti";
+import PopularShelf from "@/components/PopularShelf";
 import {
   ErrorBanner,
   InfoTooltip,
@@ -43,6 +37,7 @@ import {
   useSlowRequestNotice,
 } from "@/components/UiPrimitives";
 import { downloadTextFile, roadmapToMarkdown } from "@/api";
+import { usePopularShelvesQuery } from "@/hooks/useApiQueries";
 
 const ReadinessRing = lazy(() => import("@/components/ReadinessRing"));
 
@@ -94,6 +89,8 @@ const listItemVariants = {
 
 export default function RoadmapResults({
   roadmap,
+  roleDomain = "",
+  isExamplePersona = false,
   changedCourseIds = [],
   loading,
   error,
@@ -106,15 +103,19 @@ export default function RoadmapResults({
   onSave,
   saving,
   saveNotice,
-  savedList,
-  savedLoading,
-  onLoadSaved,
-  onRefreshSaved,
   onAskWhyCourse,
+  onSelectShelfCourse,
 }) {
   const [toastMsg, setToastMsg] = useState("");
+  const [expandedCourses, setExpandedCourses] = useState({});
+  const reducedMotion = useReducedMotion();
   const isSlowGenerate = useSlowRequestNotice(loading, 5000);
   const changedSet = new Set(changedCourseIds);
+  const popularRoleQuery = usePopularShelvesQuery({ domain: roleDomain, limit: 8 });
+
+  function toggleCourseExpanded(courseId) {
+    setExpandedCourses((prev) => ({ ...prev, [courseId]: !prev[courseId] }));
+  }
 
   useEffect(() => {
     if (!saveNotice) return;
@@ -176,22 +177,53 @@ export default function RoadmapResults({
   }
 
   const readiness = Math.round(roadmap.skill_gap.readiness_score);
+  const matchedCount = (roadmap.skill_gap.matched_skills || []).length;
+  const totalRoleSkillsCount =
+    matchedCount +
+    (roadmap.skill_gap.missing_skills || []).length +
+    (roadmap.skill_gap.catalog_gaps || []).length;
+  const hasGoalChip = Boolean(roadmap.goal_text);
 
   return (
     <div className="mx-auto max-w-3xl space-y-8 pb-20">
+      {/* Example Persona Banner */}
+      {isExamplePersona && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-xs text-[var(--text-secondary)]">
+          <span>Based on an example profile. Edit goals to use yours.</span>
+          <button
+            type="button"
+            onClick={onEditGoals}
+            className="font-semibold text-[var(--primary-text)] hover:underline"
+          >
+            Edit goals
+          </button>
+        </div>
+      )}
+
       {/* 1. Summary Strip with Recharts Radial Ring + NumberTicker */}
       <Card className="rounded-[var(--radius-lg)] p-5 sm:p-6">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4">
-            <Suspense
-              fallback={
-                <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full border-4 border-[var(--surface-muted)] text-base font-bold tabular-nums">
-                  {readiness}%
-                </div>
-              }
-            >
-              <ReadinessRing readiness={readiness} />
-            </Suspense>
+            <div className="flex flex-col items-center gap-1">
+              <Suspense
+                fallback={
+                  <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full border-4 border-[var(--surface-muted)] text-base font-bold tabular-nums">
+                    {readiness}%
+                  </div>
+                }
+              >
+                <ReadinessRing readiness={readiness} />
+              </Suspense>
+              <span className="inline-flex items-center gap-1 text-[11px] text-[var(--text-secondary)]">
+                <span className="tabular-nums">
+                  {matchedCount}/{totalRoleSkillsCount} skills
+                </span>
+                <InfoTooltip
+                  label="How readiness is computed"
+                  text={`${matchedCount} of ${totalRoleSkillsCount} skills this role needs, based on the skills you selected.`}
+                />
+              </span>
+            </div>
 
             <div className="prose-measure space-y-1">
               <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
@@ -341,10 +373,47 @@ export default function RoadmapResults({
           </div>
         </div>
 
-        {roadmap.skill_gap.catalog_gap_notice && (
-          <div className="mt-4 flex items-start gap-2.5 rounded-[var(--radius-sm)] border border-[var(--warning-border)] bg-[var(--warning-bg)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--warning)]">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} />
-            <span className="prose-measure">{roadmap.skill_gap.catalog_gap_notice}</span>
+        {/* Goal Focus Chip + Small Collapsed Coverage Notes */}
+        {hasGoalChip && (
+          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[var(--border)] pt-3 text-xs">
+            <span className="text-[var(--text-secondary)]">Focus:</span>
+            <button
+              type="button"
+              onClick={() => onRemoveFilter("goal_text")}
+              className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--primary-soft)] px-2.5 py-1 font-medium text-[var(--primary-text)]"
+            >
+              <span>{roadmap.goal_text}</span>
+              <X className="h-3.5 w-3.5" strokeWidth={1.75} />
+            </button>
+          </div>
+        )}
+
+        {((roadmap.skill_gap.catalog_gaps || []).length > 0 ||
+          (roadmap.skill_gap.thin_coverage || []).length > 0) && (
+          <div className="mt-4 space-y-1.5 border-t border-[var(--border)] pt-3 text-xs text-[var(--text-secondary)]">
+            {(roadmap.skill_gap.catalog_gaps || []).length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="prose-measure">
+                  Not covered by this course list: {roadmap.skill_gap.catalog_gaps.join(", ")}.
+                  You&apos;ll need another source for these.
+                </span>
+                <InfoTooltip
+                  label="Why are these missing?"
+                  text="This offline 891-course Coursera snapshot has 0 English courses for those skills, so the recommender omits them instead of returning unrelated topics."
+                />
+              </div>
+            )}
+            {(roadmap.skill_gap.thin_coverage || []).length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="prose-measure">
+                  Thin coverage (1–2 courses): {roadmap.skill_gap.thin_coverage.join(", ")}.
+                </span>
+                <InfoTooltip
+                  label="What is thin coverage?"
+                  text="Only 1–2 English courses in this catalog snapshot cover these skills, limiting provider variety."
+                />
+              </div>
+            )}
           </div>
         )}
       </Card>
@@ -499,9 +568,6 @@ export default function RoadmapResults({
                                 {c.course_organization} · {c.course_difficulty} ·{" "}
                                 {c.course_Certificate_type.toLowerCase()}
                               </div>
-                              <p className="prose-measure pt-0.5 text-sm text-[var(--text-secondary)]">
-                                {plainFitLine(c)}
-                              </p>
                             </div>
 
                             {/* Thin Match Meter + Quiet Readout + Optional Weak Match Tooltip */}
@@ -536,77 +602,110 @@ export default function RoadmapResults({
                             </div>
                           </div>
 
-                          <div className="mt-3 flex flex-wrap items-center gap-3 text-xs tabular-nums text-[var(--text-secondary)]">
-                            <span className="inline-flex items-center gap-1">
-                              <Star className="h-3.5 w-3.5 text-[var(--warning)]" strokeWidth={1.75} />
-                              {c.course_rating}
-                            </span>
-                            <span className="inline-flex items-center gap-1">
-                              <Users className="h-3.5 w-3.5" strokeWidth={1.75} />
-                              {c.enrolled_count.toLocaleString()}
-                            </span>
-                            <span>~{c.estimated_hours}h estimate</span>
+                          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs tabular-nums text-[var(--text-secondary)]">
+                            <div className="flex flex-wrap items-center gap-3">
+                              <span className="inline-flex items-center gap-1">
+                                <Star className="h-3.5 w-3.5 text-[var(--warning)]" strokeWidth={1.75} />
+                                {c.course_rating}
+                              </span>
+                              <span className="inline-flex items-center gap-1">
+                                <Users className="h-3.5 w-3.5" strokeWidth={1.75} />
+                                {c.enrolled_count.toLocaleString()}
+                              </span>
+                              <span>~{c.estimated_hours}h estimate</span>
+                            </div>
+
+                            <button
+                              type="button"
+                              aria-expanded={Boolean(expandedCourses[c.course_id])}
+                              aria-controls={`course-details-${c.course_id}`}
+                              onClick={() => toggleCourseExpanded(c.course_id)}
+                              className="inline-flex items-center gap-1 font-medium text-[var(--primary-text)] hover:underline"
+                            >
+                              <span>Details</span>
+                              <ChevronDown
+                                className={`h-4 w-4 transition-transform duration-200 ${
+                                  expandedCourses[c.course_id] ? "rotate-180" : ""
+                                }`}
+                                strokeWidth={1.75}
+                              />
+                            </button>
                           </div>
 
-                          {/* Details Expand in shadcn Accordion */}
-                          <Accordion type="single" collapsible className="mt-2 border-t border-[var(--border)]">
-                            <AccordionItem value="details" className="border-b-0">
-                              <AccordionTrigger className="py-2 text-xs font-medium text-[var(--primary-text)]">
-                                Details
-                              </AccordionTrigger>
-                              <AccordionContent className="space-y-3 text-xs">
-                                <div className="flex flex-wrap gap-1.5">
-                                  {(c.why_recommended || []).map((w, idx) => (
-                                    <Badge key={idx} variant="neutral">
-                                      {w}
-                                    </Badge>
-                                  ))}
-                                </div>
+                          {/* Expandable Reason, Skill Tags & Score Breakdown */}
+                          <AnimatePresence initial={false}>
+                            {expandedCourses[c.course_id] && (
+                              <motion.div
+                                id={`course-details-${c.course_id}`}
+                                initial={reducedMotion ? false : { height: 0, opacity: 0 }}
+                                animate={{ height: "auto", opacity: 1 }}
+                                exit={reducedMotion ? undefined : { height: 0, opacity: 0 }}
+                                transition={{ duration: 0.2, ease: "easeOut" }}
+                                className="overflow-hidden"
+                              >
+                                <div className="mt-3 space-y-3 border-t border-[var(--border)] pt-3 text-xs">
+                                  <p className="prose-measure text-sm text-[var(--text-secondary)]">
+                                    {plainFitLine(c)}
+                                  </p>
 
-                                <dl className="grid grid-cols-2 gap-3 rounded-[var(--radius-sm)] bg-[var(--background)] p-3 tabular-nums sm:grid-cols-4">
-                                  <div>
-                                    <dt className="text-[var(--text-secondary)]">Topic fit</dt>
-                                    <dd className="font-semibold text-[var(--text-primary)]">
-                                      {Math.round((c.content_sim || 0) * 100)}%
-                                    </dd>
+                                  <div className="flex flex-wrap gap-1.5">
+                                    {(c.why_recommended || []).map((w, idx) => (
+                                      <Badge key={`why-${idx}`} variant="neutral">
+                                        {w}
+                                      </Badge>
+                                    ))}
+                                    {(c.skill_tags || []).map((tag) => (
+                                      <Badge key={`tag-${tag}`} variant="neutral">
+                                        {tag}
+                                      </Badge>
+                                    ))}
                                   </div>
-                                  <div>
-                                    <dt className="text-[var(--text-secondary)]">Skill overlap</dt>
-                                    <dd className="font-semibold text-[var(--text-primary)]">
-                                      {Math.round((c.skill_overlap || 0) * 100)}%
-                                    </dd>
-                                  </div>
-                                  <div>
-                                    <dt className="text-[var(--text-secondary)]">Bayes rating</dt>
-                                    <dd className="font-semibold text-[var(--text-primary)]">
-                                      {c.bayesian_rating}
-                                    </dd>
-                                  </div>
-                                  <div>
-                                    <dt className="text-[var(--text-secondary)]">Level fit</dt>
-                                    <dd className="font-semibold text-[var(--text-primary)]">
-                                      {Math.round((c.difficulty_fit || 0) * 100)}%
-                                    </dd>
-                                  </div>
-                                </dl>
 
-                                <div className="flex items-center justify-between">
-                                  <span className="text-[var(--text-secondary)] tabular-nums">
-                                    Topic cluster #{c.cluster_id}
-                                  </span>
-                                  <Button
-                                    variant="link"
-                                    size="sm"
-                                    className="h-auto p-0 text-xs"
-                                    onClick={() => onAskWhyCourse(c.course_title)}
-                                  >
-                                    <HelpCircle className="h-3.5 w-3.5" strokeWidth={1.75} />
-                                    Ask advisor why
-                                  </Button>
+                                  <dl className="grid grid-cols-2 gap-3 rounded-[var(--radius-sm)] bg-[var(--background)] p-3 tabular-nums sm:grid-cols-4">
+                                    <div>
+                                      <dt className="text-[var(--text-secondary)]">Topic fit</dt>
+                                      <dd className="font-semibold text-[var(--text-primary)]">
+                                        {Math.round((c.content_sim || 0) * 100)}%
+                                      </dd>
+                                    </div>
+                                    <div>
+                                      <dt className="text-[var(--text-secondary)]">Skill overlap</dt>
+                                      <dd className="font-semibold text-[var(--text-primary)]">
+                                        {Math.round((c.skill_overlap || 0) * 100)}%
+                                      </dd>
+                                    </div>
+                                    <div>
+                                      <dt className="text-[var(--text-secondary)]">Bayes rating</dt>
+                                      <dd className="font-semibold text-[var(--text-primary)]">
+                                        {c.bayesian_rating}
+                                      </dd>
+                                    </div>
+                                    <div>
+                                      <dt className="text-[var(--text-secondary)]">Level fit</dt>
+                                      <dd className="font-semibold text-[var(--text-primary)]">
+                                        {Math.round((c.difficulty_fit || 0) * 100)}%
+                                      </dd>
+                                    </div>
+                                  </dl>
+
+                                  <div className="flex items-center justify-between">
+                                    <span className="text-[var(--text-secondary)] tabular-nums">
+                                      Topic cluster #{c.cluster_id}
+                                    </span>
+                                    <Button
+                                      variant="link"
+                                      size="sm"
+                                      className="h-auto p-0 text-xs"
+                                      onClick={() => onAskWhyCourse(c.course_title)}
+                                    >
+                                      <HelpCircle className="h-3.5 w-3.5" strokeWidth={1.75} />
+                                      Ask advisor why
+                                    </Button>
+                                  </div>
                                 </div>
-                              </AccordionContent>
-                            </AccordionItem>
-                          </Accordion>
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
                         </Card>
                       </motion.div>
                     );
@@ -618,48 +717,18 @@ export default function RoadmapResults({
         </div>
       )}
 
-      {/* 3. Saved Roadmaps */}
-      <section className="space-y-3 border-t border-[var(--border)] pt-6">
-        <div className="flex items-center justify-between">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-            Saved roadmaps ({savedList.length})
-          </h2>
-          <Button variant="link" size="sm" onClick={onRefreshSaved} className="h-auto p-0 text-xs">
-            Refresh
-          </Button>
-        </div>
-
-        {savedLoading ? (
-          <SkeletonStack count={2} />
-        ) : savedList.length === 0 ? (
-          <p className="text-sm text-[var(--text-secondary)]">
-            No saved roadmaps yet. Name your roadmap above and press Save.
-          </p>
-        ) : (
-          <div className="divide-y divide-[var(--border)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)]">
-            {savedList.slice(0, 6).map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onLoadSaved(item)}
-                className="flex w-full items-center justify-between gap-4 px-4 py-3 text-left transition-colors hover:bg-[var(--surface-muted)]"
-              >
-                <div className="min-w-0">
-                  <div className="truncate text-sm font-medium text-[var(--text-primary)]">
-                    {item.name}
-                  </div>
-                  <div className="mt-0.5 text-xs tabular-nums text-[var(--text-secondary)]">
-                    {item.target_role} · {item.experience_level} · {item.weekly_hours} h/week
-                  </div>
-                </div>
-                <span className="shrink-0 text-xs text-[var(--text-secondary)]">
-                  {item.source === "sqlite" ? "SQLite" : "Local"}
-                </span>
-              </button>
-            ))}
-          </div>
-        )}
-      </section>
+      {/* 3. Popular in Role Domain Shelf (strictly non-ML discovery shelf) */}
+      <div className="border-t border-[var(--border)] pt-6">
+        <PopularShelf
+          title={roleDomain ? `Popular in ${roleDomain}` : "Popular in this field"}
+          subtitle="Sorted by learner enrollments (not factored into match %)"
+          courses={popularRoleQuery.data?.popular_with_learners || []}
+          loading={popularRoleQuery.isPending}
+          error={popularRoleQuery.error?.message}
+          onRetry={() => popularRoleQuery.refetch()}
+          onSelectCourse={onSelectShelfCourse}
+        />
+      </div>
 
       {/* Floating Save Toast with Lottie Success */}
       {toastMsg && (

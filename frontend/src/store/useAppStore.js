@@ -44,6 +44,14 @@ export const useAppStore = create(
       setExperienceLevel: (experienceLevel) => set({ experienceLevel }),
       weeklyHours: 10,
       setWeeklyHours: (weeklyHours) => set({ weeklyHours }),
+      goalText: "",
+      setGoalText: (goalText) => set({ goalText }),
+      isExamplePersona: false,
+      setIsExamplePersona: (isExamplePersona) => set({ isExamplePersona }),
+      savedDrawerOpen: false,
+      setSavedDrawerOpen: (savedDrawerOpen) => set({ savedDrawerOpen }),
+      explorePrefillQuery: null,
+      setExplorePrefillQuery: (explorePrefillQuery) => set({ explorePrefillQuery }),
 
       // Active Constraints & Roadmap
       constraints: EMPTY_CONSTRAINTS,
@@ -64,6 +72,8 @@ export const useAppStore = create(
           userSkills: [],
           experienceLevel: "Beginner",
           weeklyHours: 10,
+          goalText: "",
+          isExamplePersona: false,
           constraints: EMPTY_CONSTRAINTS,
           wizardStep: 1,
         }),

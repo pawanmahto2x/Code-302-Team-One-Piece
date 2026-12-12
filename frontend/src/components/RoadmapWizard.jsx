@@ -75,6 +75,8 @@ export default function RoadmapWizard({
   setExperienceLevel,
   weeklyHours,
   setWeeklyHours,
+  goalText,
+  setGoalText,
   loading,
   onCancel,
   onSubmit,
@@ -527,6 +529,22 @@ export default function RoadmapWizard({
                       <span>20 h/week</span>
                       <span>40 h/week</span>
                     </div>
+                  </div>
+
+                  {/* Optional Specific Goal Text */}
+                  <div className="space-y-2">
+                    <label
+                      htmlFor="wizard-goal-text"
+                      className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]"
+                    >
+                      Anything specific you want to learn? (optional)
+                    </label>
+                    <Input
+                      id="wizard-goal-text"
+                      value={goalText}
+                      onChange={(e) => setGoalText(e.target.value)}
+                      placeholder="(e.g. computer vision, SQL for finance)"
+                    />
                   </div>
 
                   <div className="flex items-center justify-between border-t border-[var(--border)] pt-5">

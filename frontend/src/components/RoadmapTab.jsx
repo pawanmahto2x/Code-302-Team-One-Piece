@@ -58,6 +58,12 @@ export default function RoadmapTab() {
   const setExperienceLevel = useAppStore((s) => s.setExperienceLevel);
   const weeklyHours = useAppStore((s) => s.weeklyHours);
   const setWeeklyHours = useAppStore((s) => s.setWeeklyHours);
+  const goalText = useAppStore((s) => s.goalText);
+  const setGoalText = useAppStore((s) => s.setGoalText);
+  const isExamplePersona = useAppStore((s) => s.isExamplePersona);
+  const setIsExamplePersona = useAppStore((s) => s.setIsExamplePersona);
+  const setActiveTab = useAppStore((s) => s.setActiveTab);
+  const setExplorePrefillQuery = useAppStore((s) => s.setExplorePrefillQuery);
   const constraints = useAppStore((s) => s.constraints);
   const setConstraints = useAppStore((s) => s.setConstraints);
   const roadmap = useAppStore((s) => s.currentRoadmap);
@@ -88,7 +94,11 @@ export default function RoadmapTab() {
   const roles = rolesQuery.data?.roles || {};
   const savedList = savedQuery.data?.items || [];
 
-  async function runGenerate(overridePayload = null) {
+  async function runGenerate(overridePayload = null, fromPersona = false) {
+    const rawGoal =
+      overridePayload && "goal_text" in overridePayload
+        ? overridePayload.goal_text
+        : goalText;
     const payload = overridePayload || {
       target_role: targetRole,
       user_skills: userSkills,
@@ -98,7 +108,9 @@ export default function RoadmapTab() {
       organization: constraints.organization,
       difficulty: constraints.difficulty,
       include_non_english: constraints.include_non_english,
+      goal_text: rawGoal?.trim() || null,
     };
+    setIsExamplePersona(fromPersona);
     setLastPayload(payload);
     setScreen("results");
     setSaveNotice("");
@@ -115,18 +127,38 @@ export default function RoadmapTab() {
     setUserSkills(p.user_skills);
     setExperienceLevel(p.experience_level);
     setWeeklyHours(p.weekly_hours);
+    setGoalText("");
     setConstraints(EMPTY_CONSTRAINTS);
     setSaveName(p.label);
-    runGenerate({
-      target_role: p.target_role,
-      user_skills: p.user_skills,
-      experience_level: p.experience_level,
-      weekly_hours: p.weekly_hours,
-      ...EMPTY_CONSTRAINTS,
-    });
+    runGenerate(
+      {
+        target_role: p.target_role,
+        user_skills: p.user_skills,
+        experience_level: p.experience_level,
+        weekly_hours: p.weekly_hours,
+        goal_text: null,
+        ...EMPTY_CONSTRAINTS,
+      },
+      true
+    );
   }
 
   function removeFilterChip(key, value = null) {
+    if (key === "goal_text") {
+      setGoalText("");
+      runGenerate(
+        {
+          target_role: targetRole,
+          user_skills: userSkills,
+          experience_level: experienceLevel,
+          weekly_hours: Number(weeklyHours) || 10,
+          goal_text: null,
+          ...constraints,
+        },
+        isExamplePersona
+      );
+      return;
+    }
     const next = {
       ...constraints,
       exclude_skills: [...constraints.exclude_skills],
@@ -141,13 +173,17 @@ export default function RoadmapTab() {
       Object.assign(next, EMPTY_CONSTRAINTS);
     }
     setConstraints(next);
-    runGenerate({
-      target_role: targetRole,
-      user_skills: userSkills,
-      experience_level: experienceLevel,
-      weekly_hours: Number(weeklyHours) || 10,
-      ...next,
-    });
+    runGenerate(
+      {
+        target_role: targetRole,
+        user_skills: userSkills,
+        experience_level: experienceLevel,
+        weekly_hours: Number(weeklyHours) || 10,
+        goal_text: goalText?.trim() || null,
+        ...next,
+      },
+      isExamplePersona
+    );
   }
 
   async function handleChatSend(textOverride = null, openDrawer = false) {
@@ -172,12 +208,14 @@ export default function RoadmapTab() {
           organization: constraints.organization,
           difficulty: constraints.difficulty,
           include_non_english: constraints.include_non_english,
+          goal_text: goalText?.trim() || null,
         },
       });
       setTargetRole(res.constraints.target_role);
       setUserSkills(res.constraints.user_skills);
       setExperienceLevel(res.constraints.experience_level);
       setWeeklyHours(res.constraints.weekly_hours);
+      setGoalText(res.constraints.goal_text || "");
       setConstraints({
         exclude_skills: res.constraints.exclude_skills || [],
         organization: res.constraints.organization || null,
@@ -225,17 +263,26 @@ export default function RoadmapTab() {
     setScreen("results");
   }
 
+  function handleSelectShelfCourse(course) {
+    setExplorePrefillQuery({
+      query: course.course_title,
+      skills: (course.skill_tags || []).slice(0, 2),
+    });
+    setActiveTab("explore");
+  }
+
+  const activeRoleDomain = roles?.[roadmap?.target_role || targetRole]?.domain || "";
+
   return (
     <div>
       {screen === "landing" && (
         <RoadmapLanding
           personas={DEMO_PERSONAS}
-          onStartWizard={() => setScreen("wizard")}
+          onStartWizard={() => {
+            setIsExamplePersona(false);
+            setScreen("wizard");
+          }}
           onSelectPersona={applyPersona}
-          savedList={savedList}
-          savedLoading={savedQuery.isPending}
-          onLoadSaved={loadSavedPlan}
-          onRefreshSaved={() => savedQuery.refetch()}
         />
       )}
 
@@ -253,20 +300,27 @@ export default function RoadmapTab() {
           setExperienceLevel={setExperienceLevel}
           weeklyHours={weeklyHours}
           setWeeklyHours={setWeeklyHours}
+          goalText={goalText}
+          setGoalText={setGoalText}
           loading={roadmapMut.isPending}
           onCancel={() => setScreen("landing")}
-          onSubmit={() => runGenerate()}
+          onSubmit={() => runGenerate(null, false)}
         />
       )}
 
       {screen === "results" && (
         <RoadmapResults
           roadmap={roadmap}
+          roleDomain={activeRoleDomain}
+          isExamplePersona={isExamplePersona}
           changedCourseIds={changedCourseIds}
           loading={roadmapMut.isPending}
           error={roadmapMut.error?.message || ""}
-          onRetry={() => runGenerate(lastPayload)}
-          onEditGoals={() => setScreen("wizard")}
+          onRetry={() => runGenerate(lastPayload, isExamplePersona)}
+          onEditGoals={() => {
+            setIsExamplePersona(false);
+            setScreen("wizard");
+          }}
           constraints={constraints}
           onRemoveFilter={removeFilterChip}
           saveName={saveName}
@@ -274,11 +328,8 @@ export default function RoadmapTab() {
           onSave={handleSaveRoadmap}
           saving={saveMut.isPending}
           saveNotice={saveNotice}
-          savedList={savedList}
-          savedLoading={savedQuery.isPending}
-          onLoadSaved={loadSavedPlan}
-          onRefreshSaved={() => savedQuery.refetch()}
           onAskWhyCourse={(title) => handleChatSend(`Why ${title}?`, true)}
+          onSelectShelfCourse={handleSelectShelfCourse}
         />
       )}
 

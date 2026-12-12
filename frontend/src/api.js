@@ -75,6 +75,15 @@ export function fetchEda() {
   return apiRequest("/api/eda");
 }
 
+export function fetchPopularShelves({ domain = "", level = "", limit = 8 } = {}) {
+  const params = new URLSearchParams();
+  if (domain) params.set("domain", domain);
+  if (level) params.set("level", level);
+  if (limit) params.set("limit", String(limit));
+  const qs = params.toString();
+  return apiRequest(`/api/popular${qs ? `?${qs}` : ""}`);
+}
+
 export function getLocalSavedRoadmaps() {
   try {
     const raw = localStorage.getItem(LS_SAVED_KEY);
@@ -117,13 +126,26 @@ export async function saveRoadmapPersisted(payload) {
 export async function listSavedRoadmaps() {
   try {
     const data = await apiRequest("/api/roadmaps");
-    const dbItems = (data.items || []).map((x) => ({ ...x, source: "sqlite" }));
+    const dbItems = (data.items || []).map((x) => ({ ...x, source: "saved" }));
     const localItems = getLocalSavedRoadmaps().map((x) => ({ ...x, source: "localStorage" }));
     return { items: [...dbItems, ...localItems], dbOnline: true };
   } catch {
     const localItems = getLocalSavedRoadmaps().map((x) => ({ ...x, source: "localStorage" }));
     return { items: localItems, dbOnline: false };
   }
+}
+
+export async function deleteSavedRoadmapPersisted(id) {
+  if (String(id).startsWith("local-")) {
+    const remaining = getLocalSavedRoadmaps().filter((item) => item.id !== id);
+    try {
+      localStorage.setItem(LS_SAVED_KEY, JSON.stringify(remaining));
+    } catch {
+      // ignore storage errors
+    }
+    return { deleted: true, id };
+  }
+  return apiRequest(`/api/roadmaps/${id}`, { method: "DELETE" });
 }
 
 export function assetUrl(path) {

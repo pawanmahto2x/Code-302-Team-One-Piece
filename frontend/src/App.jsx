@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useState } from "react";
 import { MotionConfig, motion, useReducedMotion } from "framer-motion";
 import Lenis from "lenis";
-import { BarChart3, ChevronDown, Compass, LineChart, Map, Moon, Sun } from "lucide-react";
+import { BarChart3, Bookmark, ChevronDown, Compass, LineChart, Map, Moon, Sun } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,6 +13,8 @@ import { SkeletonStack } from "@/components/UiPrimitives";
 import { useAppStore } from "@/store/useAppStore";
 import ExploreTab from "@/components/ExploreTab";
 import RoadmapTab from "@/components/RoadmapTab";
+import SavedPathsSheet from "@/components/SavedPathsSheet";
+import { useDeleteRoadmapMutation, useSavedRoadmapsQuery } from "@/hooks/useApiQueries";
 
 const ForJudgesTab = lazy(() => import("@/components/ForJudgesTab"));
 
@@ -23,6 +25,42 @@ export default function App() {
   const setActiveTab = useAppStore((s) => s.setActiveTab);
   const screen = useAppStore((s) => s.screen);
   const setScreen = useAppStore((s) => s.setScreen);
+  const savedDrawerOpen = useAppStore((s) => s.savedDrawerOpen);
+  const setSavedDrawerOpen = useAppStore((s) => s.setSavedDrawerOpen);
+  const setTargetRole = useAppStore((s) => s.setTargetRole);
+  const setExperienceLevel = useAppStore((s) => s.setExperienceLevel);
+  const setWeeklyHours = useAppStore((s) => s.setWeeklyHours);
+  const setUserSkills = useAppStore((s) => s.setUserSkills);
+  const setGoalText = useAppStore((s) => s.setGoalText);
+  const setIsExamplePersona = useAppStore((s) => s.setIsExamplePersona);
+  const setCurrentRoadmap = useAppStore((s) => s.setCurrentRoadmap);
+
+  const savedQuery = useSavedRoadmapsQuery();
+  const deleteMut = useDeleteRoadmapMutation();
+  const [deletingId, setDeletingId] = useState(null);
+  const savedList = savedQuery.data?.items || [];
+
+  function handleOpenSaved(item) {
+    if (!item?.roadmap) return;
+    setTargetRole(item.target_role || item.roadmap.target_role);
+    setExperienceLevel(item.experience_level || "Beginner");
+    setWeeklyHours(item.weekly_hours || 10);
+    setUserSkills(item.user_skills || []);
+    setGoalText(item.roadmap?.goal_text || "");
+    setIsExamplePersona(false);
+    setCurrentRoadmap(item.roadmap, []);
+    setActiveTab("roadmap");
+    setScreen("results");
+  }
+
+  async function handleDeleteSaved(id) {
+    setDeletingId(id);
+    try {
+      await deleteMut.mutateAsync(id);
+    } finally {
+      setDeletingId(null);
+    }
+  }
 
   const [judgeSubTab, setJudgeSubTab] = useState("eda");
   const [commandDialogTrigger, setCommandDialogTrigger] = useState(0);
@@ -204,6 +242,25 @@ export default function App() {
                 </DropdownMenuContent>
               </DropdownMenu>
 
+              {/* My saved paths Sheet Trigger */}
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  savedQuery.refetch();
+                  setSavedDrawerOpen(true);
+                }}
+                className="h-8 gap-1.5 px-2.5 text-xs"
+              >
+                <Bookmark className="h-3.5 w-3.5" strokeWidth={1.75} />
+                <span>My saved paths</span>
+                {savedList.length > 0 && (
+                  <span className="rounded-full bg-[var(--surface-muted)] px-1.5 py-0.2 text-[11px] font-semibold tabular-nums text-[var(--text-primary)]">
+                    {Math.min(5, savedList.length)}
+                  </span>
+                )}
+              </Button>
+
               {/* Light / Dark Theme Toggle */}
               <Button
                 variant="ghost"
@@ -233,6 +290,15 @@ export default function App() {
             </Suspense>
           )}
         </main>
+        <SavedPathsSheet
+          open={savedDrawerOpen}
+          onClose={() => setSavedDrawerOpen(false)}
+          savedList={savedList}
+          loading={savedQuery.isPending}
+          deletingId={deletingId}
+          onOpenSaved={handleOpenSaved}
+          onDeleteSaved={handleDeleteSaved}
+        />
       </div>
     </MotionConfig>
   );

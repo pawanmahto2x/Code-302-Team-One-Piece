@@ -6,8 +6,10 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { ShimmerButton } from "@/components/magic/ShimmerButton";
-import { SkeletonStack } from "@/components/UiPrimitives";
+import PopularShelf from "@/components/PopularShelf";
 import TrailHeroSvg from "@/components/TrailHeroSvg";
+import { usePopularShelvesQuery } from "@/hooks/useApiQueries";
+import { useAppStore } from "@/store/useAppStore";
 
 const HOW_IT_WORKS = [
   {
@@ -36,11 +38,19 @@ export default function RoadmapLanding({
   personas,
   onStartWizard,
   onSelectPersona,
-  savedList,
-  savedLoading,
-  onLoadSaved,
-  onRefreshSaved,
 }) {
+  const setActiveTab = useAppStore((s) => s.setActiveTab);
+  const setExplorePrefillQuery = useAppStore((s) => s.setExplorePrefillQuery);
+  const popularAllQuery = usePopularShelvesQuery({ limit: 8 });
+  const popularBegQuery = usePopularShelvesQuery({ level: "Beginner", limit: 8 });
+
+  function handleSelectShelfCourse(course) {
+    setExplorePrefillQuery({
+      query: course.course_title,
+      skills: (course.skill_tags || []).slice(0, 2),
+    });
+    setActiveTab("explore");
+  }
   return (
     <div className="space-y-12">
       {/* Hero Split: Left Copy + Primary Shimmer CTA | Right Animated Trail SVG */}
@@ -138,50 +148,28 @@ export default function RoadmapLanding({
         </Accordion>
       </section>
 
-      {/* Saved Paths if present */}
-      {(savedLoading || savedList.length > 0) && (
-        <section className="mx-auto max-w-3xl space-y-3 border-t border-[var(--border)] pt-6">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-              Saved paths ({savedList.length})
-            </h2>
-            <button
-              type="button"
-              onClick={onRefreshSaved}
-              className="text-xs font-medium text-[var(--primary-text)] hover:underline"
-            >
-              Refresh
-            </button>
-          </div>
+      {/* Popular Discovery Shelves (strictly separate from ML hybrid scoring) */}
+      <div className="mx-auto max-w-3xl space-y-8 border-t border-[var(--border)] pt-6">
+        <PopularShelf
+          title="Popular with learners"
+          subtitle="English courses sorted by enrollment"
+          courses={popularAllQuery.data?.popular_with_learners || []}
+          loading={popularAllQuery.isPending}
+          error={popularAllQuery.error?.message}
+          onRetry={() => popularAllQuery.refetch()}
+          onSelectCourse={handleSelectShelfCourse}
+        />
 
-          {savedLoading ? (
-            <SkeletonStack count={2} />
-          ) : (
-            <div className="divide-y divide-[var(--border)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)]">
-              {savedList.slice(0, 4).map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => onLoadSaved(item)}
-                  className="flex w-full items-center justify-between gap-4 px-4 py-3 text-left transition-colors hover:bg-[var(--surface-muted)]"
-                >
-                  <div className="min-w-0">
-                    <div className="truncate text-sm font-medium text-[var(--text-primary)]">
-                      {item.name}
-                    </div>
-                    <div className="mt-0.5 text-xs tabular-nums text-[var(--text-secondary)]">
-                      {item.target_role} · {item.experience_level} · {item.weekly_hours} h/week
-                    </div>
-                  </div>
-                  <span className="shrink-0 text-xs text-[var(--text-secondary)]">
-                    {item.source === "sqlite" ? "SQLite" : "Local"}
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
-        </section>
-      )}
+        <PopularShelf
+          title="Top rated for beginners"
+          subtitle="Sorted by Bayesian-smoothed rating"
+          courses={popularBegQuery.data?.top_rated || []}
+          loading={popularBegQuery.isPending}
+          error={popularBegQuery.error?.message}
+          onRetry={() => popularBegQuery.refetch()}
+          onSelectCourse={handleSelectShelfCourse}
+        />
+      </div>
     </div>
   );
 }
