@@ -104,15 +104,30 @@ Evaluated across **24 role/skill queries** split deterministically (`random_stat
 
 ---
 
-## 8. Screenshots
+## 8. Screenshots & UI Evolution ("The Trail")
 
-| Landing View (Desktop 1280px) | Guided Career Roadmap (Desktop 1280px) |
-| :---: | :---: |
-| ![Landing Desktop](docs/screenshots/landing_1280.png) | ![Roadmap Desktop](docs/screenshots/roadmap_1280.png) |
+The React + Vite + Tailwind v4 frontend uses `shadcn/ui` primitives, Zustand + TanStack Query, Framer Motion, Recharts, Lenis smooth scroll, and three original Bodymovin Lottie animations authored for this repository (`frontend/src/assets/lottie/{empty,building,success}.json`, **CC0 / Public Domain**).
 
-| Mobile Roadmap (375px) | For Judges — Model Evaluation |
+### Before vs. After Redesign
+
+| View | Before (`ui-v1-stable`) | After ("The Trail") |
+| :--- | :---: | :---: |
+| **Landing** | ![Before Landing](docs/screenshots/before_landing_1280.png) | ![After Landing](docs/screenshots/landing_1280.png) |
+| **Career Roadmap** | ![Before Roadmap](docs/screenshots/before_roadmap_1280.png) | ![After Roadmap](docs/screenshots/roadmap_1280.png) |
+
+### Key Screens (Desktop & Mobile)
+
+| Dark Mode Roadmap (1280px) | Explore Courses + Command Search (1280px) |
 | :---: | :---: |
-| ![Roadmap Mobile](docs/screenshots/roadmap_375.png) | ![Transparency Tab](docs/screenshots/transparency_1280.png) |
+| ![Dark Mode Roadmap](docs/screenshots/roadmap_dark_1280.png) | ![Explore Courses](docs/screenshots/explore_1280.png) |
+
+| For Judges — Data Insights (Recharts) | For Judges — Model Results (95% CIs) |
+| :---: | :---: |
+| ![Data Insights](docs/screenshots/eda_1280.png) | ![Model Results](docs/screenshots/transparency_1280.png) |
+
+| Mobile Landing (375px) | Mobile Roadmap (375px) |
+| :---: | :---: |
+| ![Landing Mobile](docs/screenshots/landing_375.png) | ![Roadmap Mobile](docs/screenshots/roadmap_375.png) |
 
 ---
 
