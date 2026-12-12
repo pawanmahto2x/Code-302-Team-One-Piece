@@ -162,9 +162,11 @@ def _select_non_redundant_courses(
     organization: str | None,
     difficulty: str | None,
     include_non_english: bool,
-    target_count: int = 6,
+    min_courses: int = 4,
+    max_courses: int = 6,
+    min_match_threshold: float = 0.64,
 ) -> tuple[list[dict], float]:
-    """Select 4-6 diverse, non-redundant courses using MMR + SVD similarity/cluster dedupe."""
+    """Select 4-6 diverse, role-aligned courses using full-role scoring, MMR, and SVD dedupe."""
     pipe = get_pipeline()
     svd_norm: np.ndarray = pipe["svd_norm"]
     id_to_idx = {int(cid): idx for idx, cid in enumerate(pipe["courses"]["course_id"])}
@@ -179,9 +181,8 @@ def _select_non_redundant_courses(
 
     query_text = f"{role_name} {role_info['description']} {' '.join(query_skills)}"
 
-    # Primary MMR pool across missing/role skills
-    pool_map: dict[int, dict] = {}
-    primary_recs = recommend_courses(
+    # Score the entire eligible catalog uniformly against the full role query
+    candidates = recommend_courses(
         query=query_text,
         user_skills=query_skills,
         target_difficulty=experience_level,
@@ -189,37 +190,11 @@ def _select_non_redundant_courses(
         organization=organization,
         exclude_skills=exclude_skills,
         exclude_domains=["General", "Humanities & Social Sciences"],
-        top_k=35,
+        top_k=80,
         include_non_english=include_non_english,
-        use_mmr=True,
-        mmr_lambda=0.7,
+        use_mmr=False,
     )
-    for r in primary_recs:
-        pool_map[r["course_id"]] = r
-
-    # Ensure every missing available core skill has a top candidate in the pool
-    missing_core = [s for s in core_skills if s in missing_skills and s.lower() not in ex_lower]
-    for sk in missing_core:
-        sk_recs = recommend_courses(
-            query=f"{role_name} {sk}",
-            user_skills=[sk],
-            target_difficulty=experience_level,
-            difficulty=difficulty,
-            organization=organization,
-            exclude_skills=exclude_skills,
-            exclude_domains=["General", "Humanities & Social Sciences"],
-            top_k=5,
-            include_non_english=include_non_english,
-            use_mmr=True,
-            mmr_lambda=0.7,
-        )
-        for r in sk_recs:
-            if r["course_id"] not in pool_map:
-                pool_map[r["course_id"]] = r
-
-    candidates = list(pool_map.values())
     if not candidates and (organization or difficulty):
-        # Relax strict domain exclusion only if org/diff filter narrowed pool too tightly
         candidates = recommend_courses(
             query=query_text,
             user_skills=query_skills,
@@ -227,25 +202,40 @@ def _select_non_redundant_courses(
             difficulty=difficulty,
             organization=organization,
             exclude_skills=exclude_skills,
-            top_k=15,
+            top_k=30,
             include_non_english=include_non_english,
-            use_mmr=True,
-            mmr_lambda=0.7,
+            use_mmr=False,
         )
 
     if not candidates:
         return [], 0.0
+
+    # Keep only role-relevant candidates (domain match or >=2 role skill overlap or strong semantic sim)
+    role_domain = role_info.get("domain", "")
+    role_skill_set = set(core_skills + adv_skills)
+    filtered_cands = [
+        c
+        for c in candidates
+        if (
+            c["domain_category"] == role_domain
+            or len(set(c["skill_tags"]) & role_skill_set) >= 2
+            or float(c["content_sim"]) >= 0.70
+        )
+    ]
+    if len(filtered_cands) >= min(min_courses, len(candidates)):
+        candidates = filtered_cands
 
     selected: list[dict] = []
     selected_vecs: list[np.ndarray] = []
     used_clusters: set[int] = set()
     used_titles: set[str] = set()
     covered_targets: set[str] = set()
+    missing_core = [s for s in core_skills if s in missing_skills and s.lower() not in ex_lower]
     target_set = set(missing_core) if missing_core else set(query_skills)
     all_target_set = set(query_skills)
 
     remaining = list(candidates)
-    while remaining and len(selected) < target_count:
+    while remaining and len(selected) < max_courses:
         best_item = None
         best_utility = -1e9
 
@@ -255,11 +245,14 @@ def _select_non_redundant_courses(
             if btitle in used_titles:
                 continue
 
+            # Once we have min_courses, only add slots 5-6 if match quality is genuinely strong
+            if len(selected) >= min_courses and float(cand["match_score"]) < min_match_threshold:
+                continue
+
             vec = svd_norm[id_to_idx[cid]]
             if selected_vecs:
                 max_sim = float(max(vec @ sv for sv in selected_vecs))
-                # Hard near-duplicate guard once minimum 4 courses are reachable
-                if max_sim > 0.85 and len(remaining) > (4 - len(selected)):
+                if max_sim > 0.85 and len(remaining) > (min_courses - len(selected)):
                     continue
             else:
                 max_sim = 0.0
@@ -267,13 +260,15 @@ def _select_non_redundant_courses(
             c_tags = {t for t in cand["skill_tags"] if t not in GENERIC_TAGS}
             new_core = len((c_tags & target_set) - covered_targets)
             new_any = len((c_tags & all_target_set) - covered_targets)
-            cluster_bonus = 0.12 if cand["cluster_id"] not in used_clusters else -0.08
-            diversity_penalty = 0.30 * max_sim
+            domain_bonus = 0.12 if cand["domain_category"] == role_domain else 0.0
+            cluster_bonus = 0.22 if cand["cluster_id"] not in used_clusters else -0.10
+            diversity_penalty = 0.25 * max_sim
 
             utility = (
-                0.55 * float(cand["match_score"])
-                + 0.25 * min(new_core, 3)
-                + 0.08 * min(new_any, 3)
+                0.70 * float(cand["match_score"])
+                + 0.14 * min(new_core, 3)
+                + 0.04 * min(new_any, 3)
+                + domain_bonus
                 + cluster_bonus
                 - diversity_penalty
             )
@@ -291,15 +286,14 @@ def _select_non_redundant_courses(
         covered_targets.update(t for t in best_item["skill_tags"] if t not in GENERIC_TAGS)
         remaining = [c for c in remaining if c["course_id"] != best_item["course_id"]]
 
-    # Fallback if strict sim guard left < 4 courses
-    if len(selected) < min(4, len(candidates)):
+    if len(selected) < min(min_courses, len(candidates)):
         selected_ids = {c["course_id"] for c in selected}
         for cand in candidates:
             if cand["course_id"] not in selected_ids and _base_title_key(cand["course_title"]) not in used_titles:
                 selected.append(cand)
                 selected_vecs.append(svd_norm[id_to_idx[cand["course_id"]]])
                 used_titles.add(_base_title_key(cand["course_title"]))
-                if len(selected) >= min(4, len(candidates)):
+                if len(selected) >= min(min_courses, len(candidates)):
                     break
 
     max_pair_sim = 0.0
@@ -350,7 +344,6 @@ def _sequence_into_three_stages(selected: list[dict], weekly_hours: int) -> list
         buckets[1] = [sorted_courses[1]]
         notes[2] = "Only 2 courses matched active filters; Stage 3 has no additional courses."
     else:
-        # Ideal lean assignment first
         ideal_buckets: list[list[dict]] = [[], [], []]
         for c in sorted_courses:
             diff_score = float(c["difficulty_score"])
@@ -364,11 +357,9 @@ def _sequence_into_three_stages(selected: list[dict], weekly_hours: int) -> list
             else:
                 ideal_buckets[1].append(c)
 
-        # If every stage already has >= 1 course, use the natural lean split
         if all(len(b) >= 1 for b in ideal_buckets):
             buckets = ideal_buckets
         else:
-            # Relative split over sorted courses, preserving order and preventing empty stages
             s1_end = max(1, round(n / 3))
             s2_end = max(s1_end + 1, min(n - 1, round(2 * n / 3)))
             buckets[0] = sorted_courses[:s1_end]
@@ -429,7 +420,6 @@ def generate_roadmap(
         organization=organization,
         difficulty=difficulty,
         include_non_english=include_non_english,
-        target_count=6,
     )
 
     stages = _sequence_into_three_stages(selected, weekly_hours=weekly_hours)
@@ -442,7 +432,6 @@ def generate_roadmap(
         is_estimate_note="Coursera raw data has no duration column; timelines use fixed estimates (COURSE=15h, SPECIALIZATION=60h, PROFESSIONAL CERTIFICATE=100h).",
     )
 
-    # Core skills covered by the selected roadmap courses
     avail_core = [s for s in role_info["core_skills"] if role_info["skill_course_counts"].get(s, 0) > 0]
     roadmap_tags = {
         t
@@ -467,8 +456,28 @@ def generate_roadmap(
     )
 
 
+# Hand-written title keywords per role for non-circular role-relevance evaluation (never touches skill_tags).
+ROLE_TITLE_KEYWORDS: dict[str, list[str]] = {
+    "ML Engineer": ["machine learning", "deep learning", "neural", "tensorflow", "python", "statistics", "mathematics", "reinforcement", "recommender"],
+    "Data Scientist": ["data science", "data analysis", "statistics", "machine learning", "python", "sql", "bayesian", "big data", "r programming", "using r"],
+    "Data Analyst": ["data analysis", "analytics", "excel", "sql", "tableau", "visualization", "statistics", "business analysis"],
+    "Data Engineer": ["data engineering", "data pipeline", "data warehouse", "data lake", "big data", "sql", "python", "gcp", "cloud"],
+    "AI Engineer": ["artificial intelligence", "ai ", "ai:", "deep learning", "machine learning", "neural", "tensorflow", "natural language", "computer vision"],
+    "Software Engineer": ["programming", "software", "algorithm", "data structure", "java", "python", "c++", "object-oriented", "object oriented", "git", "agile"],
+    "Full Stack Web Developer": ["web", "html", "css", "javascript", "react", "front-end", "full-stack", "full stack", "responsive", "api"],
+    "Cloud Engineer": ["cloud", "aws", "gcp", "google cloud", "kubernetes", "networking", "devops", "serverless", "linux", "infrastructure"],
+    "DevOps & SRE Engineer": ["devops", "continuous delivery", "site reliability", "kubernetes", "cloud", "linux", "automation", "system administration", "git"],
+    "Cybersecurity Analyst": ["cyber", "security", "risk", "compliance", "incident", "access control", "networking", "secure coding"],
+    "Product Manager": ["product management", "agile", "design thinking", "business strategy", "analytics", "leadership", "management"],
+    "UX/UI Designer": ["ux", "ui", "user experience", "user interface", "interaction design", "design thinking", "graphic design", "typography", "web design"],
+    "Business & Financial Analyst": ["finance", "financial", "accounting", "valuation", "economics", "business analysis", "excel", "corporate", "fintech"],
+    "Digital Marketing Specialist": ["marketing", "advertising", "branding", "social media", "search engine optimization", "seo", "content strategy"],
+    "Healthcare Data & Informatics Specialist": ["health", "medical", "clinical", "epidemiolog", "biostatistics", "bioinformatic", "genomic", "public health", "statistics"],
+}
+
+
 def compute_agent_role_coverage() -> dict:
-    """Evaluate end-to-end roadmap core-skill coverage across all 15 roles (no-skills persona)."""
+    """Evaluate all 15 roles with non-circular title relevance and circular tag completeness check."""
     roles = load_roles()
     per_role: list[dict] = []
     for role_name, info in roles.items():
@@ -485,35 +494,61 @@ def compute_agent_role_coverage() -> dict:
             for t in c.skill_tags
             if t not in GENERIC_TAGS
         }
-        core = info["core_skills"]
-        core_gaps = [s for s in core if info["skill_course_counts"].get(s, 0) == 0]
-        avail_core = [s for s in core if s not in core_gaps]
-        covered_core = [s for s in avail_core if s in roadmap_tags]
 
-        avail_pct = round((len(covered_core) / len(avail_core)) * 100.0, 1) if avail_core else 0.0
-        total_pct = round((len(covered_core) / len(core)) * 100.0, 1) if core else 0.0
+        # Non-circular title-keyword relevance share
+        kws = ROLE_TITLE_KEYWORDS.get(role_name, [role_name.lower()])
+        title_hits = [
+            c.course_title
+            for c in selected_courses
+            if any(kw in c.course_title.lower() for kw in kws)
+        ]
+        title_rel_pct = round((len(title_hits) / len(selected_courses)) * 100.0, 1) if selected_courses else 0.0
+
+        # Circular completeness check: core skills and all required skills (core + advanced)
+        core = info["core_skills"]
+        all_req = core + info["advanced_skills"]
+        counts = info["skill_course_counts"]
+
+        avail_core = [s for s in core if counts.get(s, 0) > 0]
+        covered_core = [s for s in avail_core if s in roadmap_tags]
+        avail_core_pct = round((len(covered_core) / len(avail_core)) * 100.0, 1) if avail_core else 0.0
+        total_core_pct = round((len(covered_core) / len(core)) * 100.0, 1) if core else 0.0
+
+        avail_all = [s for s in all_req if counts.get(s, 0) > 0]
+        covered_all = [s for s in avail_all if s in roadmap_tags]
+        avail_all_pct = round((len(covered_all) / len(avail_all)) * 100.0, 1) if avail_all else 0.0
+        total_all_pct = round((len(covered_all) / len(all_req)) * 100.0, 1) if all_req else 0.0
 
         per_role.append(
             {
                 "role": role_name,
                 "n_courses": len(selected_courses),
                 "unique_clusters": rm.unique_clusters,
+                "non_circular_title_relevance_pct": title_rel_pct,
                 "core_skills_total": len(core),
                 "available_core_skills": len(avail_core),
                 "covered_core_skills": covered_core,
-                "available_core_coverage_pct": avail_pct,
-                "total_core_coverage_pct": total_pct,
+                "available_core_coverage_pct": avail_core_pct,
+                "total_core_coverage_pct": total_core_pct,
+                "all_skills_total": len(all_req),
+                "available_all_skills": len(avail_all),
+                "available_all_coverage_pct": avail_all_pct,
+                "total_all_coverage_pct": total_all_pct,
                 "catalog_gaps": info.get("catalog_gaps", []),
             }
         )
 
-    mean_avail_cov = round(float(np.mean([r["available_core_coverage_pct"] for r in per_role])), 1)
-    mean_total_cov = round(float(np.mean([r["total_core_coverage_pct"] for r in per_role])), 1)
     return {
         "persona": "No-skills Beginner (10 hrs/week)",
         "n_roles": len(per_role),
-        "mean_available_core_coverage_pct": mean_avail_cov,
-        "mean_total_core_coverage_pct": mean_total_cov,
+        "title_relevance_label": "Non-circular role-relevance (% of roadmap courses whose title matches hand-written role keywords)",
+        "skill_coverage_label": "completeness check (tag-based, circular)",
+        "gap_explanation": "Zero-course catalog gaps (PyTorch, Docker, Power BI, Terraform, CI/CD, Cryptography, Privacy) sit in advanced_skills rather than core_skills, so core_skills available==total (100% each) while all_required_skills shows the gap between available and total.",
+        "mean_non_circular_title_relevance_pct": round(float(np.mean([r["non_circular_title_relevance_pct"] for r in per_role])), 1),
+        "mean_available_core_coverage_pct": round(float(np.mean([r["available_core_coverage_pct"] for r in per_role])), 1),
+        "mean_total_core_coverage_pct": round(float(np.mean([r["total_core_coverage_pct"] for r in per_role])), 1),
+        "mean_available_all_coverage_pct": round(float(np.mean([r["available_all_coverage_pct"] for r in per_role])), 1),
+        "mean_total_all_coverage_pct": round(float(np.mean([r["total_all_coverage_pct"] for r in per_role])), 1),
         "roles": per_role,
     }
 

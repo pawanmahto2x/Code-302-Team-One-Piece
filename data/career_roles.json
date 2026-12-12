@@ -450,14 +450,14 @@
       "Graphic Design",
       "UX Research",
       "Communication",
-      "Creativity"
+      "HTML & CSS"
     ],
     "advanced_skills": [
       "Web Development",
-      "HTML & CSS",
       "Product Management",
       "Data Visualization",
-      "Branding"
+      "Branding",
+      "Photography & Film"
     ],
     "skill_course_counts": {
       "UX/UI Design": 22,
@@ -465,12 +465,12 @@
       "Graphic Design": 7,
       "UX Research": 7,
       "Communication": 96,
-      "Creativity": 30,
-      "Web Development": 14,
       "HTML & CSS": 13,
+      "Web Development": 14,
       "Product Management": 15,
       "Data Visualization": 20,
-      "Branding": 9
+      "Branding": 9,
+      "Photography & Film": 3
     },
     "catalog_gaps": [],
     "thin_coverage": []

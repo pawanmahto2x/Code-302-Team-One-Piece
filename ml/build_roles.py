@@ -243,14 +243,14 @@ ROLE_DEFINITIONS: dict[str, dict] = {
             "Graphic Design",
             "UX Research",
             "Communication",
-            "Creativity",
+            "HTML & CSS",
         ],
         "advanced_skills": [
             "Web Development",
-            "HTML & CSS",
             "Product Management",
             "Data Visualization",
             "Branding",
+            "Photography & Film",
         ],
     },
     "Business & Financial Analyst": {

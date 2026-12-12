@@ -123,8 +123,11 @@ def test_all_endpoints_and_sqlite_persistence():
         met = client.get("/api/metrics")
         assert met.status_code == 200
         metd = met.json()
-        assert metd["agent_role_coverage"]["n_roles"] == 15
-        assert metd["agent_role_coverage"]["mean_available_core_coverage_pct"] >= 60.0
+        arc = metd["agent_role_coverage"]
+        assert arc["n_roles"] == 15
+        assert arc["skill_coverage_label"] == "completeness check (tag-based, circular)"
+        assert arc["mean_non_circular_title_relevance_pct"] >= 60.0
+        assert arc["mean_available_core_coverage_pct"] >= 80.0
 
         # 8. EDA endpoint & static figure
         eda = client.get("/api/eda")
