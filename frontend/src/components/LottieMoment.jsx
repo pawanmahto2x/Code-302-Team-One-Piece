@@ -5,7 +5,9 @@ import buildingAnim from "@/assets/lottie/building.json";
 import emptyAnim from "@/assets/lottie/empty.json";
 import successAnim from "@/assets/lottie/success.json";
 
-const LazyLottie = lazy(() => import("lottie-react"));
+const LazyLottie = lazy(() =>
+  import("lottie-react").then((m) => ({ default: m.Lottie || m.default }))
+);
 
 const ANIMATIONS = {
   empty: { data: emptyAnim, icon: SearchX, loop: true },
@@ -35,7 +37,8 @@ export function LottieMoment({ name = "building", className = "h-16 w-16", label
       }
     >
       <LazyLottie
-        animationData={cfg.data}
+        src={cfg.data}
+        autoplay
         loop={cfg.loop}
         className={className}
         aria-label={label}
