@@ -136,4 +136,4 @@ Among selected courses, sort by `(difficulty_score, certificate rank)` and split
 - [ ] Interactive agent layer demonstrated in the UI
 
 ## 9. Out of Scope
-Authentication/databases (use `localStorage`), live scraping of Coursera, GPU/deep-network training, claims of job-placement outcomes.
+User authentication/multi-tenant accounts (saved roadmaps and chat sessions persist in local SQLite `data/app.db`), live scraping of Coursera, GPU/deep-network training, claims of job-placement outcomes.
