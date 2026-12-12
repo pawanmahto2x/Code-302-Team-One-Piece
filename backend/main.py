@@ -8,7 +8,7 @@ import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -18,17 +18,26 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from backend.agent import (
+    DURATION_HOURS,
     compute_agent_role_coverage,
     generate_roadmap,
     handle_chat,
     load_roles,
 )
-from backend.db import get_db_stats, init_db, list_saved_roadmaps, save_roadmap
+from backend.db import (
+    delete_saved_roadmap,
+    get_db_stats,
+    init_db,
+    list_saved_roadmaps,
+    save_roadmap,
+)
 from backend.schemas import (
     AgentChatRequest,
     AgentChatResponse,
     CourseRecommendation,
     HealthResponse,
+    PopularCourseItem,
+    PopularShelvesResponse,
     RecommendRequest,
     RecommendResponse,
     RoadmapRequest,
@@ -133,6 +142,7 @@ def api_roadmap(req: RoadmapRequest) -> RoadmapResponse:
             organization=req.organization,
             difficulty=req.difficulty,
             include_non_english=req.include_non_english,
+            goal_text=req.goal_text,
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -205,6 +215,74 @@ def api_list_roadmaps() -> SavedRoadmapsListResponse:
     return SavedRoadmapsListResponse(
         count=len(items),
         items=[SavedRoadmapItem(**item) for item in items],
+    )
+
+
+@app.delete("/api/roadmaps/{roadmap_id}", tags=["Persistence"])
+def api_delete_roadmap(roadmap_id: int) -> dict:
+    deleted = delete_saved_roadmap(roadmap_id)
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Saved roadmap not found")
+    return {"deleted": True, "id": roadmap_id}
+
+
+def _rows_to_popular_items(sub_df) -> list[PopularCourseItem]:
+    items: list[PopularCourseItem] = []
+    for _, row in sub_df.iterrows():
+        cert = str(row["course_Certificate_type"]).upper()
+        tags = [t.strip() for t in str(row.get("skill_tags", "")).split("|") if t.strip()]
+        items.append(
+            PopularCourseItem(
+                course_id=int(row["course_id"]),
+                course_title=str(row["course_title"]),
+                course_organization=str(row["course_organization"]),
+                course_Certificate_type=str(row["course_Certificate_type"]),
+                course_difficulty=str(row["course_difficulty"]),
+                difficulty_score=float(row["difficulty_score"]),
+                course_rating=float(row["course_rating"]),
+                enrolled_count=int(row["enrolled_count"]),
+                bayesian_rating=round(float(row["bayesian_rating"]), 3),
+                language=str(row["language"]),
+                domain_category=str(row["domain_category"]),
+                skill_tags=tags,
+                estimated_hours=int(DURATION_HOURS.get(cert, 15)),
+            )
+        )
+    return items
+
+
+@app.get("/api/popular", response_model=PopularShelvesResponse, tags=["Catalog Discovery"])
+def api_popular(
+    domain: str | None = Query(default=None, description="Optional exact domain_category filter"),
+    level: str | None = Query(default=None, description="Optional difficulty filter (e.g., Beginner)"),
+    limit: int = Query(default=10, ge=1, le=30, description="Max courses per shelf"),
+) -> PopularShelvesResponse:
+    """Read-only discovery shelves sorted strictly by enrollment or Bayesian rating (never feeds into ML hybrid score)."""
+    pipe = get_pipeline()
+    df = pipe["courses"]
+    clean_domain = domain.strip() if domain and domain.strip() else None
+    clean_level = level.strip() if level and level.strip() else None
+
+    mask = (df["language"] == "English") & (df["domain_category"] != "General")
+    if clean_domain:
+        mask &= df["domain_category"].str.lower() == clean_domain.lower()
+    if clean_level:
+        mask &= df["course_difficulty"].str.lower() == clean_level.lower()
+
+    filtered = df[mask]
+    popular_df = filtered.sort_values(
+        by=["enrolled_count", "bayesian_rating"], ascending=[False, False]
+    ).head(limit)
+    top_rated_df = filtered.sort_values(
+        by=["bayesian_rating", "enrolled_count"], ascending=[False, False]
+    ).head(limit)
+
+    return PopularShelvesResponse(
+        domain=clean_domain,
+        level=clean_level,
+        limit=limit,
+        popular_with_learners=_rows_to_popular_items(popular_df),
+        top_rated=_rows_to_popular_items(top_rated_df),
     )
 
 

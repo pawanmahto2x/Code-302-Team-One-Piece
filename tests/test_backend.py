@@ -83,6 +83,12 @@ def test_all_endpoints_and_sqlite_persistence():
         assert lst.status_code == 200
         assert any(item["id"] == saved_id for item in lst.json()["items"])
 
+        del_res = client.delete(f"/api/roadmaps/{saved_id}")
+        assert del_res.status_code == 200
+        assert del_res.json()["deleted"] is True
+        del_missing = client.delete(f"/api/roadmaps/{saved_id}")
+        assert del_missing.status_code == 404
+
         # 6. Deterministic agent chat without API key
         base_constraints = {
             "target_role": "ML Engineer",
@@ -279,5 +285,43 @@ def test_non_it_security_courses_excluded_from_cybersecurity():
     titles = {c.course_title.lower() for st in rm.stages for c in st.courses}
     assert "security & safety challenges in a globalized world" not in titles
     assert "international security management" not in titles
+
+
+def test_goal_text_and_popular_endpoint():
+    with TestClient(app) as client:
+        rm = client.post(
+            "/api/roadmap",
+            json={
+                "target_role": "ML Engineer",
+                "user_skills": ["Python"],
+                "experience_level": "Beginner",
+                "weekly_hours": 10,
+                "goal_text": "computer vision",
+            },
+        )
+        assert rm.status_code == 200
+        rmd = rm.json()
+        assert rmd["goal_text"] == "computer vision"
+
+        pop = client.get("/api/popular?domain=Data%20%26%20AI&level=Beginner&limit=6")
+        assert pop.status_code == 200
+        pd_data = pop.json()
+        assert len(pd_data["popular_with_learners"]) == 6
+        assert len(pd_data["top_rated"]) == 6
+        for item in pd_data["popular_with_learners"] + pd_data["top_rated"]:
+            assert item["language"] == "English"
+            assert item["domain_category"] == "Data & AI"
+            assert item["course_difficulty"] == "Beginner"
+        enrolled = [c["enrolled_count"] for c in pd_data["popular_with_learners"]]
+        assert enrolled == sorted(enrolled, reverse=True)
+        bayes = [c["bayesian_rating"] for c in pd_data["top_rated"]]
+        assert bayes == sorted(bayes, reverse=True)
+
+        pop_all = client.get("/api/popular?limit=10")
+        assert pop_all.status_code == 200
+        for item in pop_all.json()["popular_with_learners"] + pop_all.json()["top_rated"]:
+            assert item["language"] == "English"
+            assert item["domain_category"] != "General"
+
 
 

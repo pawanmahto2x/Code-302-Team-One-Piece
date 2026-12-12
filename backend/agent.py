@@ -451,6 +451,7 @@ def _select_non_redundant_courses(
     organization: str | None,
     difficulty: str | None,
     include_non_english: bool,
+    goal_text: str | None = None,
     min_courses: int = 4,
     max_courses: int = 6,
     min_match_threshold: float = 0.64,
@@ -468,7 +469,8 @@ def _select_non_redundant_courses(
     if not query_skills:
         query_skills = [s for s in (core_skills + adv_skills) if s.lower() not in ex_lower]
 
-    query_text = f"{role_name} {role_info['description']} {' '.join(query_skills)}"
+    clean_goal = (goal_text or "").strip()
+    query_text = f"{role_name} {role_info['description']} {' '.join(query_skills)} {clean_goal}".strip()
 
     candidates = recommend_courses(
         query=query_text,
@@ -812,10 +814,12 @@ def generate_roadmap(
     organization: str | None = None,
     difficulty: str | None = None,
     include_non_english: bool = False,
+    goal_text: str | None = None,
 ) -> RoadmapResponse:
     t0 = time.perf_counter()
     u_skills = list(user_skills or [])
     ex_skills = list(exclude_skills or [])
+    clean_goal = (goal_text or "").strip() or None
 
     gap, role_info = analyze_skill_gap(target_role, u_skills)
     selected, _, _ = _select_non_redundant_courses(
@@ -827,6 +831,7 @@ def generate_roadmap(
         organization=organization,
         difficulty=difficulty,
         include_non_english=include_non_english,
+        goal_text=clean_goal,
     )
 
     stages = _sequence_into_three_stages(selected, weekly_hours=weekly_hours)
@@ -853,6 +858,7 @@ def generate_roadmap(
     return RoadmapResponse(
         target_role=gap.target_role,
         experience_level=experience_level,
+        goal_text=clean_goal,
         skill_gap=gap,
         stages=stages,
         timeline=timeline,
@@ -1045,6 +1051,7 @@ def handle_chat(
             organization=c.organization,
             difficulty=c.difficulty,
             include_non_english=c.include_non_english,
+            goal_text=c.goal_text,
         )
         all_courses = [course for st in roadmap.stages for course in st.courses]
         query_words = {
@@ -1160,6 +1167,7 @@ def handle_chat(
         organization=c.organization,
         difficulty=c.difficulty,
         include_non_english=c.include_non_english,
+        goal_text=c.goal_text,
     )
 
     if actions:

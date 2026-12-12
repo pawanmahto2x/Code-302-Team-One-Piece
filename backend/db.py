@@ -207,6 +207,17 @@ def list_saved_roadmaps(db_path: Path = DB_PATH) -> list[dict]:
         conn.close()
 
 
+def delete_saved_roadmap(roadmap_id: int, db_path: Path = DB_PATH) -> bool:
+    conn = get_connection(db_path)
+    try:
+        cur = conn.cursor()
+        cur.execute("DELETE FROM saved_roadmaps WHERE id = ?", (int(roadmap_id),))
+        conn.commit()
+        return cur.rowcount > 0
+    finally:
+        conn.close()
+
+
 def log_chat_turn(
     session_id: str,
     user_message: str,

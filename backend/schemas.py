@@ -98,6 +98,7 @@ class RoadmapRequest(BaseModel):
     organization: str | None = Field(default=None, description="Optional organization filter")
     difficulty: str | None = Field(default=None, description="Optional strict difficulty filter (e.g., Beginner)")
     include_non_english: bool = Field(default=False, description="Include non-English courses")
+    goal_text: str | None = Field(default=None, description="Optional specific topic or learning focus appended to query text")
 
 
 class SkillGapResult(BaseModel):
@@ -131,6 +132,7 @@ class TimelineEstimate(BaseModel):
 class RoadmapResponse(BaseModel):
     target_role: str
     experience_level: str
+    goal_text: str | None = None
     skill_gap: SkillGapResult
     stages: list[RoadmapStage]
     timeline: TimelineEstimate
@@ -149,6 +151,7 @@ class AgentConstraints(BaseModel):
     organization: str | None = None
     difficulty: str | None = None
     include_non_english: bool = False
+    goal_text: str | None = None
 
 
 class AgentChatRequest(BaseModel):
@@ -229,3 +232,27 @@ class HealthResponse(BaseModel):
     model_metadata: dict[str, Any]
     db_tables: dict[str, int]
     roles_count: int
+
+
+class PopularCourseItem(BaseModel):
+    course_id: int
+    course_title: str
+    course_organization: str
+    course_Certificate_type: str
+    course_difficulty: str
+    difficulty_score: float
+    course_rating: float
+    enrolled_count: int
+    bayesian_rating: float
+    language: str
+    domain_category: str
+    skill_tags: list[str]
+    estimated_hours: int
+
+
+class PopularShelvesResponse(BaseModel):
+    domain: str | None = None
+    level: str | None = None
+    limit: int
+    popular_with_learners: list[PopularCourseItem]
+    top_rated: list[PopularCourseItem]
