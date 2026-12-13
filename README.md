@@ -14,7 +14,7 @@ Learners trying to upskill face severe **choice overload** across **891 online c
 ---
 
 ## 2. Deployment & Live URL
-- **Status:** Live at **https://code302-career-agent.onrender.com** (tested **2026-12-13**, commit `5dbe1f7`; Swagger UI at https://code302-career-agent.onrender.com/docs).
+- **Status:** Live at **https://code302-career-agent.onrender.com** (tested **2026-12-13**; Swagger UI at https://code302-career-agent.onrender.com/docs).
 - **Render Blueprint:** [`render.yaml`](render.yaml) (single-URL deployment where FastAPI serves `/api/*`, `/reports/eda/*`, and `frontend/dist`, with GZip compression middleware and `Cache-Control` headers on `/assets/*` and `/reports/eda/*`)
   - **Build command:** `pip install -r requirements.txt && cd frontend && npm ci && npm run build`
   - **Start command:** `uvicorn backend.main:app --host 0.0.0.0 --port $PORT`
