@@ -13,12 +13,12 @@ Learners trying to upskill face severe **choice overload** across **891 online c
 ---
 
 ## 2. Deployment & Live URL
-- **Status:** Live at **https://code302-career-agent.onrender.com** (tested **2026-12-13**, app build `d4e0774`; Swagger UI at https://code302-career-agent.onrender.com/docs).
-- **Render Blueprint:** [`render.yaml`](render.yaml) (single-URL deployment where FastAPI serves both `/api/*` + `/reports/eda/*` and `frontend/dist`)
+- **Status:** Live at **https://code302-career-agent.onrender.com** (tested **2026-12-13**, commit `5dbe1f7`; Swagger UI at https://code302-career-agent.onrender.com/docs).
+- **Render Blueprint:** [`render.yaml`](render.yaml) (single-URL deployment where FastAPI serves `/api/*`, `/reports/eda/*`, and `frontend/dist`, with GZip compression middleware and `Cache-Control` headers on `/assets/*` and `/reports/eda/*`)
   - **Build command:** `pip install -r requirements.txt && cd frontend && npm ci && npm run build`
   - **Start command:** `uvicorn backend.main:app --host 0.0.0.0 --port $PORT`
   - **Python version:** `3.12.10` (pinned in [`.python-version`](.python-version) and [`runtime.txt`](runtime.txt))
-- **Keep-Warm Note (Render Free Tier):** Render's free tier puts the container to sleep after ~15 minutes of inactivity (causing the first request after idle to take up to ~50–60 s). To keep it warm during demos/judging, set up a free **UptimeRobot** HTTP(s) monitor pinging `https://code302-career-agent.onrender.com/api/health` every **5 minutes**.
+- **Keep-Warm Note (Render Free Tier):** Render sleeps after ~15 minutes of inactivity (causing up to ~50–60 s cold wake on the first request). Ping `https://code302-career-agent.onrender.com/api/health` every **5 minutes** using an **UptimeRobot** HTTP(S) monitor to keep it warm for demos.
 
 ---
 
