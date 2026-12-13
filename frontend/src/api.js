@@ -1,5 +1,5 @@
 export const API_BASE = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
-const LS_SAVED_KEY = "code302_saved_roadmaps_v1";
+const LS_SAVED_KEY = "careerpath_saved_roadmaps_v1";
 
 function formatFriendlyError(status, rawDetail) {
   if (status === 404) return "We couldn't find that resource. Please refresh and try again.";

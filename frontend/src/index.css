@@ -10,7 +10,7 @@
   --text-secondary: #5b5b70;
   --border: #e7e0d5;
 
-  /* Brand & Trail Stages */
+  /* Brand & Path Stages */
   --primary: #ff6b2c;
   --primary-hover: #e5581d;
   --primary-foreground: #1b1b2f;
@@ -117,8 +117,8 @@
   body {
     background-color: var(--background);
     color: var(--text-primary);
-    font-size: 14px;
-    line-height: 1.5;
+    font-size: clamp(15px, 0.9rem + 0.15vw, 17px);
+    line-height: 1.55;
   }
 
   h1, h2, h3, h4 {
@@ -138,6 +138,37 @@
 
 .prose-measure {
   max-width: 65ch;
+}
+
+.page-container {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 4vw, 64px);
+}
+
+@media (min-width: 1920px) {
+  .page-container {
+    max-width: 1600px;
+  }
+}
+
+.fluid-hero-title {
+  font-size: clamp(2.25rem, 1.5rem + 2.1vw, 3.75rem);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+}
+
+.fluid-section-title {
+  font-size: clamp(1.625rem, 1.25rem + 1vw, 2.25rem);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+
+@media (min-width: 1700px) {
+  .explore-results-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 @keyframes shimmer-sweep {

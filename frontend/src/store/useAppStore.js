@@ -76,7 +76,7 @@ export const useAppStore = create(
         }),
     }),
     {
-      name: "code302-trail-store",
+      name: "careerpath-recommender-store",
       partialize: (state) => ({
         theme: state.theme,
         targetRole: state.targetRole,

@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from "react";
 import { MotionConfig, motion, useReducedMotion } from "framer-motion";
-import { BarChart3, Bookmark, ChevronDown, Compass, LineChart, Map, Moon, Sun } from "lucide-react";
+import { BarChart3, Bookmark, ChevronDown, Compass, LineChart, Map, Moon, Route, Sun } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -124,10 +124,10 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-[var(--background)] text-[var(--text-primary)]">
+      <div className="flex min-h-screen flex-col bg-[var(--background)] text-[var(--text-primary)]">
         {/* Sticky Top Bar */}
         <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur-xs">
-          <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <div className="page-container flex flex-wrap items-center justify-between gap-3 py-3">
             <button
               type="button"
               onClick={() => {
@@ -136,16 +136,16 @@ export default function App() {
               }}
               className="flex items-center gap-2.5 text-left"
             >
-              <span className="flex items-center gap-1 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--background)] px-2 py-1">
-                <span className="h-2 w-2 rounded-full bg-[var(--stage-1)]" />
-                <span className="h-2 w-2 rounded-full bg-[var(--stage-2)]" />
-                <span className="h-2 w-2 rounded-full bg-[var(--stage-3)]" />
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--primary-soft)] text-[var(--primary-text)]">
+                <Route className="h-4 w-4" strokeWidth={2} />
               </span>
-              <span className="text-base font-semibold tracking-tight text-[var(--text-primary)]">
-                Code302
-              </span>
-              <span className="hidden text-xs text-[var(--text-secondary)] sm:inline">
-                The Trail
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold tracking-tight text-[var(--text-primary)] sm:text-base">
+                  CareerPath Recommender
+                </span>
+                <span className="hidden text-xs text-[var(--text-secondary)] lg:block">
+                  Course roadmaps for your target role
+                </span>
               </span>
             </button>
 
@@ -165,7 +165,7 @@ export default function App() {
                 <span>Roadmap</span>
                 {activeTab === "roadmap" && (
                   <motion.span
-                    layoutId="trail-nav-indicator"
+                    layoutId="main-nav-indicator"
                     className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-[var(--primary)]"
                     transition={{ type: "spring", stiffness: 380, damping: 30 }}
                   />
@@ -187,7 +187,7 @@ export default function App() {
                 <span>Explore</span>
                 {activeTab === "explore" && (
                   <motion.span
-                    layoutId="trail-nav-indicator"
+                    layoutId="main-nav-indicator"
                     className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-[var(--primary)]"
                     transition={{ type: "spring", stiffness: 380, damping: 30 }}
                   />
@@ -210,7 +210,7 @@ export default function App() {
                     <ChevronDown className="h-3.5 w-3.5" strokeWidth={1.75} />
                     {isJudgeActive && (
                       <motion.span
-                        layoutId="trail-nav-indicator"
+                        layoutId="main-nav-indicator"
                         className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-[var(--primary)]"
                         transition={{ type: "spring", stiffness: 380, damping: 30 }}
                       />
@@ -286,7 +286,7 @@ export default function App() {
           </div>
         </header>
 
-        <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
+        <main className="page-container flex-1 py-[clamp(24px,3vw,48px)]">
           {activeTab === "roadmap" && <RoadmapTab />}
           {activeTab === "explore" && (
             <Suspense fallback={<SkeletonStack count={4} />}>
@@ -299,6 +299,13 @@ export default function App() {
             </Suspense>
           )}
         </main>
+
+        <footer className="border-t border-[var(--border)] bg-[var(--surface)]/70 py-4 text-xs text-[var(--text-secondary)]">
+          <div className="page-container flex flex-wrap items-center justify-between gap-2">
+            <span>CareerPath Recommender · Course roadmaps for your target role</span>
+            <span>Built for the Code302 hackathon by Team One Piece</span>
+          </div>
+        </footer>
         {savedDrawerOpen && (
           <Suspense fallback={null}>
             <SavedPathsSheet

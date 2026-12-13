@@ -4,31 +4,36 @@ export default function TrailHeroSvg() {
   const reducedMotion = useReducedMotion();
 
   const milestones = [
-    { x: 64, y: 196, color: "var(--stage-1)", label: "1 Foundations", delay: 0.3 },
-    { x: 178, y: 122, color: "var(--stage-2)", label: "2 Core Skills", delay: 0.65 },
-    { x: 294, y: 48, color: "var(--stage-3)", label: "3 Capstone", delay: 1.0 },
+    { x: 64, y: 192, color: "var(--stage-1)", label: "1 Foundations", width: 86, delay: 0.3 },
+    { x: 184, y: 120, color: "var(--stage-2)", label: "2 Core Skills", width: 84, delay: 0.65 },
+    { x: 300, y: 48, color: "var(--stage-3)", label: "3 Career Capstone", width: 108, delay: 1.0 },
   ];
 
   return (
     <div
-      className="relative flex items-center justify-center rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-5"
-      aria-label="Three-stage learning path illustration"
+      className="relative flex w-full flex-col gap-3 rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5"
+      aria-label="Your learning path three-stage milestone illustration"
     >
+      <div className="flex items-center justify-between gap-2 text-xs">
+        <span className="font-semibold text-[var(--text-primary)]">Your learning path</span>
+        <span className="text-[var(--text-secondary)]">3 milestone stages</span>
+      </div>
+
       <svg
-        viewBox="0 0 360 240"
-        className="h-auto w-full max-w-sm"
+        viewBox="0 0 380 236"
+        className="h-auto w-full"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
       >
         {/* Subtle grid contour lines */}
         <path
-          d="M18 214C92 214 118 172 190 162C258 152 292 108 342 98"
+          d="M18 210C92 210 118 168 190 158C258 148 296 104 358 94"
           stroke="var(--border)"
           strokeWidth="1"
           strokeDasharray="4 4"
         />
         <path
-          d="M24 156C88 148 122 102 184 96C242 90 282 54 338 36"
+          d="M24 152C88 144 122 98 184 92C242 86 286 50 352 34"
           stroke="var(--border)"
           strokeWidth="1"
           strokeDasharray="4 4"
@@ -36,7 +41,7 @@ export default function TrailHeroSvg() {
 
         {/* Small sun accent */}
         <motion.circle
-          cx="308"
+          cx="316"
           cy="44"
           r="20"
           fill="var(--highlight)"
@@ -48,15 +53,15 @@ export default function TrailHeroSvg() {
 
         {/* Guide track */}
         <path
-          d="M34 210 C 82 210, 102 162, 152 142 C 194 125, 224 92, 260 72 C 282 60, 304 52, 326 44"
+          d="M34 206 C 84 206, 108 158, 158 138 C 202 120, 232 88, 268 70 C 292 58, 314 50, 338 42"
           stroke="var(--border)"
           strokeWidth="4"
           strokeLinecap="round"
         />
 
-        {/* Animated drawing trail path */}
+        {/* Animated drawing path */}
         <motion.path
-          d="M34 210 C 82 210, 102 162, 152 142 C 194 125, 224 92, 260 72 C 282 60, 304 52, 326 44"
+          d="M34 206 C 84 206, 108 158, 158 138 C 202 120, 232 88, 268 70 C 292 58, 314 50, 338 42"
           stroke="var(--primary)"
           strokeWidth="4"
           strokeLinecap="round"
@@ -65,7 +70,7 @@ export default function TrailHeroSvg() {
           transition={{ duration: 1.25, ease: [0.22, 1, 0.36, 1] }}
         />
 
-        {/* Three milestone flags along the trail */}
+        {/* Three milestone flags along your learning path */}
         {milestones.map((m) => (
           <motion.g
             key={m.label}
@@ -99,9 +104,9 @@ export default function TrailHeroSvg() {
             />
             {/* Label */}
             <rect
-              x={m.x - 36}
+              x={m.x - m.width / 2}
               y={m.y + 12}
-              width="72"
+              width={m.width}
               height="18"
               rx="6"
               fill="var(--surface-muted)"

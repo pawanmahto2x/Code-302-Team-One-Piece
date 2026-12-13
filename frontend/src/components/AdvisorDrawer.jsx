@@ -59,7 +59,7 @@ export default function AdvisorDrawer({
               <SheetTitle>Career Path Advisor</SheetTitle>
             </div>
             <SheetDescription>
-              Updates your trail live behind this sheet · rule-based, no API key
+              Updates your learning path live behind this sheet · rule-based, no API key
             </SheetDescription>
           </SheetHeader>
 
@@ -123,7 +123,7 @@ export default function AdvisorDrawer({
                   role="status"
                   className="mr-6 inline-flex items-center gap-2 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--background)] px-3.5 py-2.5 text-xs text-[var(--text-secondary)]"
                 >
-                  <span>Advisor is updating your trail…</span>
+                  <span>Advisor is updating your learning path…</span>
                 </div>
               </div>
             )}
