@@ -46,7 +46,10 @@ from backend.schemas import (
     SavedRoadmapItem,
     SavedRoadmapsListResponse,
     SaveRoadmapRequest,
+    SkillCatalogItem,
+    SkillsListResponse,
 )
+from ml.clean_and_enrich import GENERIC_TAGS, SKILL_TAXONOMY
 from ml.inference import get_pipeline, recommend_courses
 
 EVAL_JSON = ROOT / "models" / "eval_metrics.json"
@@ -57,6 +60,7 @@ FRONTEND_DIST = ROOT / "frontend" / "dist"
 _AGENT_COVERAGE_CACHE: dict | None = None
 _METRICS_RESPONSE_CACHE: dict | None = None
 _EDA_CACHE: dict | None = None
+_SKILLS_CACHE: SkillsListResponse | None = None
 
 
 def _build_metrics_payload() -> dict:
@@ -91,9 +95,41 @@ def _build_eda_payload() -> dict:
     return data
 
 
+def _build_skills_payload() -> SkillsListResponse:
+    pipe = get_pipeline()
+    df = pipe["courses"]
+    en_counts: dict[str, int] = {}
+    all_counts: dict[str, int] = {}
+    for _, row in df.iterrows():
+        is_en = str(row["language"]) == "English"
+        tags = {t.strip() for t in str(row.get("skill_tags", "")).split("|") if t.strip()}
+        for t in tags:
+            all_counts[t] = all_counts.get(t, 0) + 1
+            if is_en:
+                en_counts[t] = en_counts.get(t, 0) + 1
+
+    skill_names = sorted(
+        {s for s in SKILL_TAXONOMY.keys() if s not in GENERIC_TAGS} | {k for k in all_counts if k not in GENERIC_TAGS},
+        key=lambda s: (-en_counts.get(s, 0), s.lower()),
+    )
+    items = [
+        SkillCatalogItem(
+            skill=s,
+            english_course_count=int(en_counts.get(s, 0)),
+            total_course_count=int(all_counts.get(s, 0)),
+        )
+        for s in skill_names
+    ]
+    return SkillsListResponse(
+        count=len(items),
+        generic_excluded=sorted(GENERIC_TAGS),
+        skills=items,
+    )
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    global _METRICS_RESPONSE_CACHE, _EDA_CACHE
+    global _METRICS_RESPONSE_CACHE, _EDA_CACHE, _SKILLS_CACHE
     init_db()
     get_pipeline()
     load_roles()
@@ -101,6 +137,8 @@ async def lifespan(app: FastAPI):
         _METRICS_RESPONSE_CACHE = _build_metrics_payload()
     if EDA_INSIGHTS.exists() and _EDA_CACHE is None:
         _EDA_CACHE = _build_eda_payload()
+    if _SKILLS_CACHE is None:
+        _SKILLS_CACHE = _build_skills_payload()
     yield
 
 
@@ -157,6 +195,14 @@ def api_health() -> HealthResponse:
 def api_roles() -> dict:
     roles = load_roles()
     return {"count": len(roles), "roles": roles}
+
+
+@app.get("/api/skills", response_model=SkillsListResponse, tags=["Roles"])
+def api_skills() -> SkillsListResponse:
+    global _SKILLS_CACHE
+    if _SKILLS_CACHE is None:
+        _SKILLS_CACHE = _build_skills_payload()
+    return _SKILLS_CACHE
 
 
 @app.post("/api/recommend", response_model=RecommendResponse, tags=["ML Recommender"])

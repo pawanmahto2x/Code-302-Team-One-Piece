@@ -23,10 +23,18 @@ def test_all_endpoints_and_sqlite_persistence():
         assert hd["db_tables"]["courses"] == 891
         assert hd["roles_count"] == 15
 
-        # 2. Roles
+        # 2. Roles + Skills catalog
         r = client.get("/api/roles")
         assert r.status_code == 200
         assert r.json()["count"] == 15
+
+        sk = client.get("/api/skills")
+        assert sk.status_code == 200
+        skd = sk.json()
+        assert skd["count"] >= 140
+        skill_names = {item["skill"] for item in skd["skills"]}
+        assert "Python" in skill_names
+        assert "Critical Thinking" not in skill_names
 
         # 3. Direct ML recommend
         rec = client.post(

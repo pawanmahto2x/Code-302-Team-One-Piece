@@ -256,3 +256,15 @@ class PopularShelvesResponse(BaseModel):
     limit: int
     popular_with_learners: list[PopularCourseItem]
     top_rated: list[PopularCourseItem]
+
+
+class SkillCatalogItem(BaseModel):
+    skill: str
+    english_course_count: int
+    total_course_count: int
+
+
+class SkillsListResponse(BaseModel):
+    count: int
+    generic_excluded: list[str]
+    skills: list[SkillCatalogItem]
