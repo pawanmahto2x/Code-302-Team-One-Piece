@@ -1,6 +1,5 @@
 import { Suspense, lazy, useEffect, useState } from "react";
 import { MotionConfig, motion, useReducedMotion } from "framer-motion";
-import Lenis from "lenis";
 import { BarChart3, Bookmark, ChevronDown, Compass, LineChart, Map, Moon, Sun } from "lucide-react";
 import {
   DropdownMenu,
@@ -11,12 +10,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { SkeletonStack } from "@/components/UiPrimitives";
 import { useAppStore } from "@/store/useAppStore";
-import ExploreTab from "@/components/ExploreTab";
 import RoadmapTab from "@/components/RoadmapTab";
-import SavedPathsSheet from "@/components/SavedPathsSheet";
-import { useDeleteRoadmapMutation, useSavedRoadmapsQuery } from "@/hooks/useApiQueries";
+import { useAfterPaint, useDeleteRoadmapMutation, useSavedRoadmapsQuery } from "@/hooks/useApiQueries";
 
+const ExploreTab = lazy(() => import("@/components/ExploreTab"));
 const ForJudgesTab = lazy(() => import("@/components/ForJudgesTab"));
+const SavedPathsSheet = lazy(() => import("@/components/SavedPathsSheet"));
 
 export default function App() {
   const theme = useAppStore((s) => s.theme);
@@ -35,7 +34,8 @@ export default function App() {
   const setIsExamplePersona = useAppStore((s) => s.setIsExamplePersona);
   const setCurrentRoadmap = useAppStore((s) => s.setCurrentRoadmap);
 
-  const savedQuery = useSavedRoadmapsQuery();
+  const afterPaint = useAfterPaint();
+  const savedQuery = useSavedRoadmapsQuery({ enabled: afterPaint || savedDrawerOpen });
   const deleteMut = useDeleteRoadmapMutation();
   const [deletingId, setDeletingId] = useState(null);
   const savedList = savedQuery.data?.items || [];
@@ -76,29 +76,36 @@ export default function App() {
     }
   }, [theme]);
 
-  // Lenis smooth scroll on landing and results pages (disabled under prefers-reduced-motion)
+  // Lazy-load Lenis smooth scroll after first paint on landing & results pages
   useEffect(() => {
     const allowLenis =
+      afterPaint &&
       !reducedMotion &&
       activeTab === "roadmap" &&
       (screen === "landing" || screen === "results");
     if (!allowLenis) return;
 
-    const lenis = new Lenis({
-      duration: 1.0,
-      smoothWheel: true,
-    });
+    let cancelled = false;
+    let lenis = null;
     let rafId = null;
-    function raf(time) {
-      lenis.raf(time);
+
+    import("lenis").then(({ default: Lenis }) => {
+      if (cancelled) return;
+      lenis = new Lenis({ duration: 1.0, smoothWheel: true });
+      function raf(time) {
+        if (cancelled) return;
+        lenis.raf(time);
+        rafId = requestAnimationFrame(raf);
+      }
       rafId = requestAnimationFrame(raf);
-    }
-    rafId = requestAnimationFrame(raf);
+    });
+
     return () => {
+      cancelled = true;
       if (rafId) cancelAnimationFrame(rafId);
-      lenis.destroy();
+      if (lenis) lenis.destroy();
     };
-  }, [activeTab, screen, reducedMotion]);
+  }, [afterPaint, activeTab, screen, reducedMotion]);
 
   // Global Cmd/Ctrl+K -> open Explore command search
   useEffect(() => {
@@ -282,7 +289,9 @@ export default function App() {
         <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
           {activeTab === "roadmap" && <RoadmapTab />}
           {activeTab === "explore" && (
-            <ExploreTab commandDialogTrigger={commandDialogTrigger} />
+            <Suspense fallback={<SkeletonStack count={4} />}>
+              <ExploreTab commandDialogTrigger={commandDialogTrigger} />
+            </Suspense>
           )}
           {activeTab === "judges" && (
             <Suspense fallback={<SkeletonStack count={4} />}>
@@ -290,15 +299,19 @@ export default function App() {
             </Suspense>
           )}
         </main>
-        <SavedPathsSheet
-          open={savedDrawerOpen}
-          onClose={() => setSavedDrawerOpen(false)}
-          savedList={savedList}
-          loading={savedQuery.isPending}
-          deletingId={deletingId}
-          onOpenSaved={handleOpenSaved}
-          onDeleteSaved={handleDeleteSaved}
-        />
+        {savedDrawerOpen && (
+          <Suspense fallback={null}>
+            <SavedPathsSheet
+              open={savedDrawerOpen}
+              onClose={() => setSavedDrawerOpen(false)}
+              savedList={savedList}
+              loading={savedQuery.isPending}
+              deletingId={deletingId}
+              onOpenSaved={handleOpenSaved}
+              onDeleteSaved={handleDeleteSaved}
+            />
+          </Suspense>
+        )}
       </div>
     </MotionConfig>
   );

@@ -1,16 +1,18 @@
-import { useState } from "react";
+import { Suspense, lazy, useState } from "react";
 import {
+  useAfterPaint,
   useAgentChatMutation,
   useRoadmapMutation,
   useRolesQuery,
   useSaveRoadmapMutation,
-  useSavedRoadmapsQuery,
 } from "@/hooks/useApiQueries";
+import { SkeletonStack } from "@/components/UiPrimitives";
 import { EMPTY_CONSTRAINTS, useAppStore } from "@/store/useAppStore";
-import AdvisorDrawer from "./AdvisorDrawer";
 import RoadmapLanding from "./RoadmapLanding";
-import RoadmapResults from "./RoadmapResults";
-import RoadmapWizard from "./RoadmapWizard";
+
+const AdvisorDrawer = lazy(() => import("./AdvisorDrawer"));
+const RoadmapResults = lazy(() => import("./RoadmapResults"));
+const RoadmapWizard = lazy(() => import("./RoadmapWizard"));
 
 const DEMO_PERSONAS = [
   {
@@ -70,8 +72,8 @@ export default function RoadmapTab() {
   const setCurrentRoadmap = useAppStore((s) => s.setCurrentRoadmap);
   const changedCourseIds = useAppStore((s) => s.changedCourseIds);
 
-  const rolesQuery = useRolesQuery();
-  const savedQuery = useSavedRoadmapsQuery();
+  const afterPaint = useAfterPaint();
+  const rolesQuery = useRolesQuery({ enabled: afterPaint || screen !== "landing" });
   const roadmapMut = useRoadmapMutation();
   const chatMut = useAgentChatMutation();
   const saveMut = useSaveRoadmapMutation();
@@ -92,7 +94,6 @@ export default function RoadmapTab() {
   const [saveName, setSaveName] = useState("");
 
   const roles = rolesQuery.data?.roles || {};
-  const savedList = savedQuery.data?.items || [];
 
   async function runGenerate(overridePayload = null, fromPersona = false) {
     const rawGoal =
@@ -287,67 +288,75 @@ export default function RoadmapTab() {
       )}
 
       {screen === "wizard" && (
-        <RoadmapWizard
-          roles={roles}
-          rolesLoading={rolesQuery.isPending}
-          rolesError={rolesQuery.error?.message || ""}
-          onRetryRoles={() => rolesQuery.refetch()}
-          targetRole={targetRole}
-          setTargetRole={setTargetRole}
-          userSkills={userSkills}
-          setUserSkills={setUserSkills}
-          experienceLevel={experienceLevel}
-          setExperienceLevel={setExperienceLevel}
-          weeklyHours={weeklyHours}
-          setWeeklyHours={setWeeklyHours}
-          goalText={goalText}
-          setGoalText={setGoalText}
-          loading={roadmapMut.isPending}
-          onCancel={() => setScreen("landing")}
-          onSubmit={() => runGenerate(null, false)}
-        />
+        <Suspense fallback={<SkeletonStack count={3} />}>
+          <RoadmapWizard
+            roles={roles}
+            rolesLoading={rolesQuery.isPending}
+            rolesError={rolesQuery.error?.message || ""}
+            onRetryRoles={() => rolesQuery.refetch()}
+            targetRole={targetRole}
+            setTargetRole={setTargetRole}
+            userSkills={userSkills}
+            setUserSkills={setUserSkills}
+            experienceLevel={experienceLevel}
+            setExperienceLevel={setExperienceLevel}
+            weeklyHours={weeklyHours}
+            setWeeklyHours={setWeeklyHours}
+            goalText={goalText}
+            setGoalText={setGoalText}
+            loading={roadmapMut.isPending}
+            onCancel={() => setScreen("landing")}
+            onSubmit={() => runGenerate(null, false)}
+          />
+        </Suspense>
       )}
 
       {screen === "results" && (
-        <RoadmapResults
-          roadmap={roadmap}
-          roleDomain={activeRoleDomain}
-          isExamplePersona={isExamplePersona}
-          changedCourseIds={changedCourseIds}
-          loading={roadmapMut.isPending}
-          error={roadmapMut.error?.message || ""}
-          onRetry={() => runGenerate(lastPayload, isExamplePersona)}
-          onEditGoals={() => {
-            setIsExamplePersona(false);
-            setScreen("wizard");
-          }}
-          constraints={constraints}
-          onRemoveFilter={removeFilterChip}
-          saveName={saveName}
-          setSaveName={setSaveName}
-          onSave={handleSaveRoadmap}
-          saving={saveMut.isPending}
-          saveNotice={saveNotice}
-          onAskWhyCourse={(title) => handleChatSend(`Why ${title}?`, true)}
-          onSelectShelfCourse={handleSelectShelfCourse}
-        />
+        <Suspense fallback={<SkeletonStack count={4} />}>
+          <RoadmapResults
+            roadmap={roadmap}
+            roleDomain={activeRoleDomain}
+            isExamplePersona={isExamplePersona}
+            changedCourseIds={changedCourseIds}
+            loading={roadmapMut.isPending}
+            error={roadmapMut.error?.message || ""}
+            onRetry={() => runGenerate(lastPayload, isExamplePersona)}
+            onEditGoals={() => {
+              setIsExamplePersona(false);
+              setScreen("wizard");
+            }}
+            constraints={constraints}
+            onRemoveFilter={removeFilterChip}
+            saveName={saveName}
+            setSaveName={setSaveName}
+            onSave={handleSaveRoadmap}
+            saving={saveMut.isPending}
+            saveNotice={saveNotice}
+            onAskWhyCourse={(title) => handleChatSend(`Why ${title}?`, true)}
+            onSelectShelfCourse={handleSelectShelfCourse}
+          />
+        </Suspense>
       )}
 
-      <AdvisorDrawer
-        visibleButton={screen === "results"}
-        open={chatOpen}
-        onOpen={() => setChatOpen(true)}
-        onClose={() => setChatOpen(false)}
-        messages={messages}
-        chatInput={chatInput}
-        setChatInput={setChatInput}
-        chatLoading={chatMut.isPending}
-        chatError={chatMut.error?.message || ""}
-        onSend={handleChatSend}
-        onRetry={() => handleChatSend(lastChatMessage)}
-        constraints={constraints}
-        onRemoveFilter={removeFilterChip}
-      />
+      {screen === "results" && (
+        <Suspense fallback={null}>
+          <AdvisorDrawer
+            visibleButton={screen === "results"}
+            open={chatOpen}
+            onOpen={() => setChatOpen(true)}
+            onClose={() => setChatOpen(false)}
+            messages={messages}
+            chatInput={chatInput}
+            setChatInput={setChatInput}
+            chatLoading={chatMut.isPending}
+            chatError={chatMut.error?.message || ""}
+            onSend={handleChatSend}
+            onRetry={() => handleChatSend(lastChatMessage)}
+            constraints={constraints}
+            onRemoveFilter={removeFilterChip}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

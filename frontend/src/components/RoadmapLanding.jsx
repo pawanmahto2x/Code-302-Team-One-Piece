@@ -8,7 +8,7 @@ import {
 import { ShimmerButton } from "@/components/magic/ShimmerButton";
 import PopularShelf from "@/components/PopularShelf";
 import TrailHeroSvg from "@/components/TrailHeroSvg";
-import { usePopularShelvesQuery } from "@/hooks/useApiQueries";
+import { useAfterPaint, usePopularShelvesQuery } from "@/hooks/useApiQueries";
 import { useAppStore } from "@/store/useAppStore";
 
 const HOW_IT_WORKS = [
@@ -39,10 +39,11 @@ export default function RoadmapLanding({
   onStartWizard,
   onSelectPersona,
 }) {
+  const afterPaint = useAfterPaint();
   const setActiveTab = useAppStore((s) => s.setActiveTab);
   const setExplorePrefillQuery = useAppStore((s) => s.setExplorePrefillQuery);
-  const popularAllQuery = usePopularShelvesQuery({ limit: 8 });
-  const popularBegQuery = usePopularShelvesQuery({ level: "Beginner", limit: 8 });
+  const popularAllQuery = usePopularShelvesQuery({ limit: 8, enabled: afterPaint });
+  const popularBegQuery = usePopularShelvesQuery({ level: "Beginner", limit: 8, enabled: afterPaint });
 
   function handleSelectShelfCourse(course) {
     setExplorePrefillQuery({

@@ -13,6 +13,23 @@ import {
   sendAgentChat,
 } from "@/api";
 
+export function useAfterPaint() {
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    let timer = null;
+    const frame = requestAnimationFrame(() => {
+      timer = setTimeout(() => setReady(true), 0);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      if (timer) clearTimeout(timer);
+    };
+  }, []);
+
+  return ready;
+}
+
 export function useSlowRequestNotice(isLoading, delayMs = 5000) {
   const [isSlow, setIsSlow] = useState(false);
 
@@ -28,10 +45,11 @@ export function useSlowRequestNotice(isLoading, delayMs = 5000) {
   return isSlow;
 }
 
-export function useRolesQuery() {
+export function useRolesQuery({ enabled = true } = {}) {
   return useQuery({
     queryKey: ["roles"],
     queryFn: fetchRoles,
+    enabled,
     staleTime: 1000 * 60 * 10,
     retry: 1,
   });
@@ -55,10 +73,11 @@ export function useEdaQuery() {
   });
 }
 
-export function useSavedRoadmapsQuery() {
+export function useSavedRoadmapsQuery({ enabled = true } = {}) {
   return useQuery({
     queryKey: ["saved-roadmaps"],
     queryFn: listSavedRoadmaps,
+    enabled,
     staleTime: 1000 * 30,
     retry: 1,
   });
@@ -106,10 +125,11 @@ export function useDeleteRoadmapMutation() {
   });
 }
 
-export function usePopularShelvesQuery({ domain = "", level = "", limit = 8 } = {}) {
+export function usePopularShelvesQuery({ domain = "", level = "", limit = 8, enabled = true } = {}) {
   return useQuery({
     queryKey: ["popular", domain || "", level || "", limit],
     queryFn: () => fetchPopularShelves({ domain, level, limit }),
+    enabled,
     staleTime: 1000 * 60 * 10,
     retry: 1,
   });
