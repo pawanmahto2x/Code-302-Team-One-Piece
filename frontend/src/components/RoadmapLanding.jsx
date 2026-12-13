@@ -176,48 +176,51 @@ export default function RoadmapLanding({
       : `${userSkills.length} skills selected`;
 
   return (
-    <div className="space-y-10">
-      {/* Hero Split: Left Copy + Quiet Example Links | Right Animated Trail SVG */}
-      <section className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-10">
-        <div className="space-y-4 lg:col-span-6">
-          <div className="space-y-3">
-            <h1 className="text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-[44px] sm:leading-[1.08]">
-              Pick a career. Get your learning path.
-            </h1>
-            <p className="prose-measure text-base leading-relaxed text-[var(--text-secondary)]">
-              891 real courses, ranked by a trained recommender and ordered from basics to
-              job-ready.
-            </p>
+    <div className="w-full min-w-0 space-y-[clamp(28px,3.5vw,56px)]">
+      {/* Two-Column Split at >=1024px: Left Hero + Path Illustration | Right Inline Path Builder Form */}
+      <div className="grid grid-cols-1 items-start gap-[clamp(24px,3vw,48px)] lg:grid-cols-12">
+        <section className="min-w-0 space-y-6 lg:col-span-5" aria-label="Introduction and learning path overview">
+          <div className="space-y-4">
+            <div className="space-y-3">
+              <h1 className="fluid-hero-title font-bold text-[var(--text-primary)]">
+                Pick a career. Get your learning path.
+              </h1>
+              <p className="prose-measure text-[clamp(15px,0.95rem+0.2vw,18px)] leading-relaxed text-[var(--text-secondary)]">
+                891 real courses, ranked by a trained recommender and ordered from basics to
+                job-ready.
+              </p>
+            </div>
+
+            {/* Demoted Example Presets as Quiet Text Links */}
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-xs text-[var(--text-secondary)]">
+              <span>Or try an example:</span>
+              {personas.map((p, idx) => (
+                <span key={p.id} className="inline-flex items-center gap-2">
+                  {idx > 0 && <span aria-hidden="true">·</span>}
+                  <button
+                    type="button"
+                    onClick={() => onSelectPersona(p)}
+                    className="font-medium text-[var(--primary-text)] underline-offset-4 hover:underline"
+                  >
+                    {p.label}
+                  </button>
+                </span>
+              ))}
+            </div>
           </div>
 
-          {/* Demoted Example Presets as Quiet Text Links */}
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-xs text-[var(--text-secondary)]">
-            <span>Or try an example:</span>
-            {personas.map((p, idx) => (
-              <span key={p.id} className="inline-flex items-center gap-2">
-                {idx > 0 && <span aria-hidden="true">·</span>}
-                <button
-                  type="button"
-                  onClick={() => onSelectPersona(p)}
-                  className="font-medium text-[var(--primary-text)] underline-offset-4 hover:underline"
-                >
-                  {p.label}
-                </button>
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <div className="lg:col-span-6">
           <TrailHeroSvg />
-        </div>
-      </section>
+        </section>
 
-      {/* Inline Landing Path Builder Form (No multi-step wizard) */}
-      <section id="path-builder-form" aria-label="Build your learning path" className="mx-auto max-w-3xl">
-        <Card className="relative overflow-hidden rounded-[var(--radius-lg)]">
-          <BorderBeam duration={10} />
-          <CardContent className="p-5 sm:p-7">
+        {/* Inline Landing Path Builder Form */}
+        <section
+          id="path-builder-form"
+          aria-label="Build your learning path"
+          className="min-w-0 w-full lg:col-span-7"
+        >
+          <Card className="relative w-full overflow-hidden rounded-[var(--radius-lg)]">
+            <BorderBeam duration={10} />
+            <CardContent className="p-5 sm:p-7">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -356,7 +359,7 @@ export default function RoadmapLanding({
                           <span>Add skill</span>
                         </Button>
                       </PopoverTrigger>
-                      <PopoverContent align="end" className="w-72 p-0">
+                      <PopoverContent align="end" className="w-[clamp(260px,24vw,340px)] p-0">
                         <Command className="border-0">
                           <CommandInput
                             value={skillQuery}
@@ -613,27 +616,28 @@ export default function RoadmapLanding({
           </CardContent>
         </Card>
       </section>
+      </div>
 
       {/* About this project in shadcn Accordion (collapsed by default) */}
-      <section className="mx-auto max-w-3xl border-t border-[var(--border)] pt-4">
+      <section className="w-full border-t border-[var(--border)] pt-4">
         <Accordion type="single" collapsible>
           <AccordionItem value="about" className="border-b-0">
             <AccordionTrigger className="text-sm font-medium text-[var(--text-primary)]">
               About this project
             </AccordionTrigger>
-            <AccordionContent className="space-y-6 pt-2">
-              <div className="prose-measure space-y-1.5">
+            <AccordionContent className="grid grid-cols-1 gap-6 pt-2 lg:grid-cols-12">
+              <div className="prose-measure space-y-1.5 lg:col-span-5">
                 <h3 className="text-sm font-semibold text-[var(--text-primary)]">The Problem</h3>
                 <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
                   Students face choice overload across 891 online courses with compressed star
-                  ratings and overlapping titles. Code302 compares your skills against 15 career
-                  profiles, surfaces 0-course catalog gaps honestly, and builds a 3-stage course
-                  trail using TF-IDF + SVD matching and diversity re-ranking (Team One Piece ·
-                  TEAM15).
+                  ratings and overlapping titles. CareerPath Recommender compares your skills
+                  against 15 career profiles, surfaces 0-course catalog gaps honestly, and builds
+                  a 3-stage learning path using TF-IDF + SVD matching and diversity re-ranking
+                  (Code302 - Team One Piece (TEAM15)).
                 </p>
               </div>
 
-              <div className="space-y-2">
+              <div className="space-y-2 lg:col-span-7">
                 <h3 className="text-sm font-semibold text-[var(--text-primary)]">How it works</h3>
                 <ol className="divide-y divide-[var(--border)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)]">
                   {HOW_IT_WORKS.map((item) => (
@@ -657,7 +661,7 @@ export default function RoadmapLanding({
       </section>
 
       {/* Popular Discovery Shelves (deferred after paint; non-ML browse shelves) */}
-      <div className="mx-auto max-w-3xl space-y-8 border-t border-[var(--border)] pt-6">
+      <div className="w-full space-y-8 border-t border-[var(--border)] pt-6">
         <PopularShelf
           title="Popular with learners"
           subtitle="English courses sorted by enrollment"

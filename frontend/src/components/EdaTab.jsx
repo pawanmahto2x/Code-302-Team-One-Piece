@@ -142,8 +142,8 @@ export default function EdaTab() {
   return (
     <div className="space-y-8">
       {/* KPI Strip */}
-      <dl className="grid grid-cols-2 divide-y divide-[var(--border)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] tabular-nums sm:grid-cols-4 sm:divide-x sm:divide-y-0">
-        <div className="p-4">
+      <dl className="grid grid-cols-1 gap-px overflow-hidden rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--border)] tabular-nums sm:grid-cols-2 lg:grid-cols-4">
+        <div className="bg-[var(--surface)] p-4">
           <dt className="text-xs text-[var(--text-secondary)]">Catalog courses</dt>
           <dd className="mt-1 text-2xl font-bold text-[var(--text-primary)]">{ds.total_courses}</dd>
           <dd className="mt-0.5 text-xs text-[var(--text-secondary)]">
@@ -151,7 +151,7 @@ export default function EdaTab() {
           </dd>
         </div>
 
-        <div className="p-4">
+        <div className="bg-[var(--surface)] p-4">
           <dt className="text-xs text-[var(--text-secondary)]">Organizations</dt>
           <dd className="mt-1 text-2xl font-bold text-[var(--text-primary)]">
             {ds.unique_organizations}
@@ -161,7 +161,7 @@ export default function EdaTab() {
           </dd>
         </div>
 
-        <div className="p-4">
+        <div className="bg-[var(--surface)] p-4">
           <dt className="flex items-center gap-1 text-xs text-[var(--text-secondary)]">
             <span>Null cells</span>
             <InfoTooltip
@@ -175,7 +175,7 @@ export default function EdaTab() {
           <dd className="mt-0.5 text-xs text-[var(--text-secondary)]">Raw / processed</dd>
         </div>
 
-        <div className="p-4">
+        <div className="bg-[var(--surface)] p-4">
           <dt className="text-xs text-[var(--text-secondary)]">Skill taxonomy</dt>
           <dd className="mt-1 text-2xl font-bold text-[var(--stage-1-text)]">
             {eda.skills_summary?.taxonomy_size}
@@ -196,7 +196,7 @@ export default function EdaTab() {
               {eda.rating_stats?.pct_ge_4_5}% &ge; 4.5★
             </span>
           </div>
-          <div className="h-52 w-full">
+          <div className="min-h-[208px] h-[clamp(208px,24dvh,260px)] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={charts.ratingQuartiles}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
@@ -223,7 +223,7 @@ export default function EdaTab() {
               Skew {eda.enrollment_stats?.raw_skewness} → {eda.enrollment_stats?.log_skewness}
             </span>
           </div>
-          <div className="h-52 w-full">
+          <div className="min-h-[208px] h-[clamp(208px,24dvh,260px)] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={charts.enrollmentComparison}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
@@ -246,7 +246,7 @@ export default function EdaTab() {
         <Card className="space-y-3 p-5">
           <h2 className="text-base font-semibold">Difficulty &amp; Certificate Counts</h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="h-44">
+            <div className="min-h-[176px] h-[clamp(176px,20dvh,230px)]">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={charts.difficultyData}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
@@ -257,7 +257,7 @@ export default function EdaTab() {
                 </BarChart>
               </ResponsiveContainer>
             </div>
-            <div className="h-44">
+            <div className="min-h-[176px] h-[clamp(176px,20dvh,230px)]">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={charts.certificateData}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
@@ -280,7 +280,7 @@ export default function EdaTab() {
         {/* 4. Top Organizations */}
         <Card className="space-y-3 p-5">
           <h2 className="text-base font-semibold">Top Course Organizations</h2>
-          <div className="h-52 w-full">
+          <div className="min-h-[208px] h-[clamp(208px,24dvh,260px)] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={charts.orgData} layout="vertical" margin={{ left: 20 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
@@ -302,7 +302,7 @@ export default function EdaTab() {
           </p>
           <p className="rounded-[var(--radius-sm)] bg-[var(--background)] px-3 py-2 text-xs text-[var(--text-primary)]">
             <strong>Decision:</strong> Keep provider filterable via Advisor chat without inflating
-            same-org specialization duplicates in one trail.
+            same-org specialization duplicates in one learning path.
           </p>
         </Card>
 
@@ -314,7 +314,7 @@ export default function EdaTab() {
               English {eda.language_counts?.English} / 891
             </span>
           </div>
-          <div className="h-56 w-full">
+          <div className="min-h-[224px] h-[clamp(224px,26dvh,280px)] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={charts.domainData} layout="vertical" margin={{ left: 10 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
@@ -341,7 +341,7 @@ export default function EdaTab() {
         {/* 6. Skill-Tag Frequency */}
         <Card className="space-y-3 p-5">
           <h2 className="text-base font-semibold">Top Skill-Tag Frequency</h2>
-          <div className="h-56 w-full">
+          <div className="min-h-[224px] h-[clamp(224px,26dvh,280px)] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={charts.skillData} layout="vertical" margin={{ left: 10 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
@@ -374,7 +374,7 @@ export default function EdaTab() {
             </span>
           </div>
           <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
-            <div className="h-44 md:col-span-5">
+            <div className="min-h-[176px] h-[clamp(176px,22dvh,240px)] md:col-span-5">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={charts.gapBuckets}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />

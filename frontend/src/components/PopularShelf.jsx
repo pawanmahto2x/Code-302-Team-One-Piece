@@ -26,7 +26,10 @@ export default function PopularShelf({
       {loading ? (
         <div className="flex gap-3 overflow-x-auto pb-2" data-lenis-prevent="">
           {Array.from({ length: 4 }).map((_, idx) => (
-            <Skeleton key={idx} className="h-32 w-60 shrink-0 rounded-[var(--radius-md)]" />
+            <Skeleton
+              key={idx}
+              className="min-h-32 w-[clamp(230px,24vw,296px)] shrink-0 rounded-[var(--radius-md)]"
+            />
           ))}
         </div>
       ) : courses.length === 0 ? null : (
@@ -38,7 +41,7 @@ export default function PopularShelf({
         >
           {courses.map((c) => {
             const inner = (
-              <Card className="flex h-full w-60 shrink-0 flex-col justify-between p-3.5 text-left transition-colors hover:border-[var(--primary)]/50 hover:bg-[var(--surface-muted)]/40">
+              <Card className="flex h-full w-[clamp(230px,24vw,296px)] shrink-0 flex-col justify-between p-3.5 text-left transition-colors hover:border-[var(--primary)]/50 hover:bg-[var(--surface-muted)]/40">
                 <div className="space-y-1">
                   <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-[var(--text-primary)]">
                     {c.course_title}

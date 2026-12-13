@@ -96,8 +96,8 @@ export default function TransparencyTab() {
   return (
     <div className="space-y-8">
       {/* Latency, Silhouette & Relevance Tiles */}
-      <dl className="grid grid-cols-2 divide-y divide-[var(--border)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] tabular-nums sm:grid-cols-4 sm:divide-x sm:divide-y-0">
-        <div className="p-4">
+      <dl className="grid grid-cols-1 gap-px overflow-hidden rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--border)] tabular-nums sm:grid-cols-2 lg:grid-cols-4">
+        <div className="bg-[var(--surface)] p-4">
           <dt className="flex items-center gap-1 text-xs text-[var(--text-secondary)]">
             <span>Latency (p50 / p95)</span>
             <InfoTooltip
@@ -111,7 +111,7 @@ export default function TransparencyTab() {
           <dd className="mt-0.5 text-xs text-[var(--text-secondary)]">Target &lt; 150 ms</dd>
         </div>
 
-        <div className="p-4">
+        <div className="bg-[var(--surface)] p-4">
           <dt className="flex items-center gap-1 text-xs text-[var(--text-secondary)]">
             <span>Cosine silhouette</span>
             <InfoTooltip
@@ -127,7 +127,7 @@ export default function TransparencyTab() {
           </dd>
         </div>
 
-        <div className="p-4">
+        <div className="bg-[var(--surface)] p-4">
           <dt className="flex items-center gap-1 text-xs text-[var(--text-secondary)]">
             <span>Benchmark split</span>
             <InfoTooltip
@@ -143,7 +143,7 @@ export default function TransparencyTab() {
           </dd>
         </div>
 
-        <div className="p-4">
+        <div className="bg-[var(--surface)] p-4">
           <dt className="flex items-center gap-1 text-xs text-[var(--text-secondary)]">
             <span>Role title relevance</span>
             <InfoTooltip
@@ -159,63 +159,70 @@ export default function TransparencyTab() {
       </dl>
 
       {/* NDCG@5 Recharts Bar Chart with 95% Error Bars + Honest Interpretation */}
-      <Card className="space-y-4 p-5">
-        <div className="space-y-1">
-          <h2 className="text-base font-semibold text-[var(--text-primary)]">
-            Unseen Test NDCG@5 with 95% Bootstrap CIs
-          </h2>
-          <p className="text-xs text-[var(--text-secondary)]">
-            Headline relevance uses hand-written title keywords (never generated skill tags).
-          </p>
-        </div>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <Card className="min-w-0 space-y-4 p-5 lg:col-span-7">
+          <div className="space-y-1">
+            <h2 className="text-base font-semibold text-[var(--text-primary)]">
+              Unseen Test NDCG@5 with 95% Bootstrap CIs
+            </h2>
+            <p className="text-xs text-[var(--text-secondary)]">
+              Headline relevance uses hand-written title keywords (never generated skill tags).
+            </p>
+          </div>
 
-        <div className="h-64 w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={ndcgBarData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-              <XAxis dataKey="name" tick={{ fontSize: 11, fill: "var(--text-secondary)" }} />
-              <YAxis domain={[0, 1]} tick={{ fontSize: 11, fill: "var(--text-secondary)" }} />
-              <RechartsTooltip contentStyle={CHART_TOOLTIP_STYLE} />
-              <Bar dataKey="ndcg" radius={[4, 4, 0, 0]} isAnimationActive={false}>
-                {ndcgBarData.map((entry) => (
-                  <Cell
-                    key={entry.key}
-                    fill={
-                      entry.key === "full_hybrid_prd_mmr"
-                        ? "var(--primary)"
-                        : entry.key === "tfidf_only"
-                        ? "var(--stage-2)"
-                        : "var(--stage-1)"
-                    }
-                  />
-                ))}
-                <ErrorBar dataKey="ciError" width={4} strokeWidth={1.5} stroke="var(--text-primary)" />
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
+          <div className="min-h-[240px] h-[clamp(240px,28dvh,320px)] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={ndcgBarData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                <XAxis dataKey="name" tick={{ fontSize: 11, fill: "var(--text-secondary)" }} />
+                <YAxis domain={[0, 1]} tick={{ fontSize: 11, fill: "var(--text-secondary)" }} />
+                <RechartsTooltip contentStyle={CHART_TOOLTIP_STYLE} />
+                <Bar dataKey="ndcg" radius={[4, 4, 0, 0]} isAnimationActive={false}>
+                  {ndcgBarData.map((entry) => (
+                    <Cell
+                      key={entry.key}
+                      fill={
+                        entry.key === "full_hybrid_prd_mmr"
+                          ? "var(--primary)"
+                          : entry.key === "tfidf_only"
+                          ? "var(--stage-2)"
+                          : "var(--stage-1)"
+                      }
+                    />
+                  ))}
+                  <ErrorBar dataKey="ciError" width={4} strokeWidth={1.5} stroke="var(--text-primary)" />
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </Card>
 
-        <div className="overflow-x-auto rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--background)] px-3.5 py-2.5 font-mono text-xs text-[var(--text-primary)]">
-          Score = 0.55 · ContentSim(SVD) + 0.20 · SkillOverlap(non-generic) + 0.15 · BayesianNorm + 0.10 · DifficultyFit
-        </div>
+        <Card className="flex min-w-0 flex-col justify-between space-y-4 p-5 lg:col-span-5">
+          <div className="space-y-3">
+            <h2 className="text-base font-semibold text-[var(--text-primary)]">
+              Scoring Formula &amp; Honest Interpretation
+            </h2>
+            <div className="overflow-x-auto rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--background)] px-3.5 py-2.5 font-mono text-xs text-[var(--text-primary)]">
+              Score = 0.55 · ContentSim(SVD) + 0.20 · SkillOverlap(non-generic) + 0.15 · BayesianNorm + 0.10 · DifficultyFit
+            </div>
+            <p className="prose-measure text-sm leading-relaxed text-[var(--text-secondary)]">
+              {ev.interpretation}
+            </p>
+          </div>
 
-        <p className="prose-measure text-sm leading-relaxed text-[var(--text-secondary)]">
-          {ev.interpretation}
-        </p>
+          <div className="flex items-start gap-2.5 rounded-[var(--radius-sm)] border border-[var(--warning-border)] bg-[var(--warning-bg)] px-3.5 py-2.5 text-xs text-[var(--warning)]">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} />
+            <span className="prose-measure">
+              <strong>Snapshot Disclosure:</strong> 7 skills (<code>Docker</code>,{" "}
+              <code>Cryptography</code>, <code>Privacy</code>, <code>PyTorch</code>,{" "}
+              <code>Power BI</code>, <code>Terraform</code>, <code>CI/CD</code>) have 0 English
+              courses and are surfaced as catalog gaps honestly.
+            </span>
+          </div>
+        </Card>
+      </div>
 
-        <div className="flex items-start gap-2.5 rounded-[var(--radius-sm)] border border-[var(--warning-border)] bg-[var(--warning-bg)] px-3.5 py-2.5 text-xs text-[var(--warning)]">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} />
-          <span className="prose-measure">
-            <strong>Snapshot Disclosure:</strong> 7 skills (<code>Docker</code>,{" "}
-            <code>Cryptography</code>, <code>Privacy</code>, <code>PyTorch</code>,{" "}
-            <code>Power BI</code>, <code>Terraform</code>, <code>CI/CD</code>) have 0 English
-            courses and are surfaced as catalog gaps honestly.
-          </span>
-        </div>
-      </Card>
-
-      {/* Unseen Test Ablation shadcn Table */}
-      <section className="space-y-3">
+      <section className="min-w-0 space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-base font-semibold text-[var(--text-primary)]">
             Ablation Table (Unseen Test Queries, n={ev.split?.test_count})
@@ -337,8 +344,7 @@ export default function TransparencyTab() {
         </Table>
       </section>
 
-      {/* 15-Role End-to-End Coverage */}
-      <section className="space-y-3">
+      <section className="min-w-0 space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-base font-semibold text-[var(--text-primary)]">
             15-Role Roadmap Coverage ({arc.persona})

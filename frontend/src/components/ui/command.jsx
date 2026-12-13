@@ -37,7 +37,7 @@ export const CommandList = React.forwardRef(function CommandList({ className, ..
     <CommandPrimitive.List
       ref={ref}
       data-lenis-prevent=""
-      className={cn("max-h-72 overflow-y-auto overflow-x-hidden p-1", className)}
+      className={cn("max-h-[min(45dvh,360px)] overflow-y-auto overflow-x-hidden p-1", className)}
       {...props}
     />
   );

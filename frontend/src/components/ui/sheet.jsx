@@ -29,7 +29,7 @@ export const SheetContent = React.forwardRef(function SheetContent(
         ref={ref}
         data-lenis-prevent=""
         className={cn(
-          "fixed inset-y-0 right-0 z-50 flex h-full w-full max-w-md flex-col border-l border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] shadow-2xl",
+          "fixed inset-y-0 right-0 z-50 flex h-full w-full flex-col border-l border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] shadow-2xl sm:w-[clamp(340px,32vw,480px)] sm:max-w-none",
           className
         )}
         {...props}
