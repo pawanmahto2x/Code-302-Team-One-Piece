@@ -13,11 +13,13 @@ Learners trying to upskill face severe **choice overload** across **891 online c
 ---
 
 ## 2. Deployment & Live URL
+- **Live URL:** https://code302-career-agent.onrender.com *(tested **2026-12-13**; commit `0556fb5` — all `GET`/`POST` endpoints returning `200 OK`, Playwright `1280px` & `375px` passing with `0` console errors and `0` horizontal overflow)*
+- **API Docs (Swagger UI):** https://code302-career-agent.onrender.com/docs
 - **Render Blueprint:** [`render.yaml`](render.yaml) (single-URL deployment where FastAPI serves both `/api/*` + `/reports/eda/*` and `frontend/dist`)
   - **Build command:** `pip install -r requirements.txt && cd frontend && npm ci && npm run build`
   - **Start command:** `uvicorn backend.main:app --host 0.0.0.0 --port $PORT`
   - **Python version:** `3.12.10` (pinned in [`.python-version`](.python-version) and [`runtime.txt`](runtime.txt))
-- **Status:** Verified locally end-to-end on single-URL Uvicorn (`http://127.0.0.1:8000`) with headless Chromium Playwright QA (`0` console errors, `0` horizontal overflow at `1280px` and `375px`). Connect this GitHub repo to Render using [`render.yaml`](render.yaml) to activate the public URL (e.g., `https://code302-career-agent.onrender.com`).
+- *Note:* Render's free tier sleeps after ~15 minutes of inactivity, so the first wake request after idle can take up to ~50–60 seconds.
 
 ---
 
