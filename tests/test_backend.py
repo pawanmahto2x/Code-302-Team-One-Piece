@@ -323,5 +323,13 @@ def test_goal_text_and_popular_endpoint():
             assert item["language"] == "English"
             assert item["domain_category"] != "General"
 
+        # Cache-Control headers + gzip compression
+        eda_fig = client.get("/reports/eda/insights.json", headers={"Accept-Encoding": "gzip"})
+        assert eda_fig.status_code == 200
+        assert "max-age=3600" in eda_fig.headers.get("cache-control", "")
+        root_res = client.get("/")
+        if root_res.status_code == 200:
+            assert root_res.headers.get("cache-control") == "no-cache"
+
 
 

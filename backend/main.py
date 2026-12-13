@@ -8,8 +8,9 @@ import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -54,13 +55,52 @@ EDA_INSIGHTS = EDA_DIR / "insights.json"
 FRONTEND_DIST = ROOT / "frontend" / "dist"
 
 _AGENT_COVERAGE_CACHE: dict | None = None
+_METRICS_RESPONSE_CACHE: dict | None = None
+_EDA_CACHE: dict | None = None
+
+
+def _build_metrics_payload() -> dict:
+    global _AGENT_COVERAGE_CACHE
+    if not EVAL_JSON.exists():
+        raise HTTPException(status_code=404, detail="eval_metrics.json not found. Run ml/evaluate.py first.")
+    eval_data = json.loads(EVAL_JSON.read_text(encoding="utf-8"))
+    pipe = get_pipeline()
+    df = pipe["courses"]
+    if _AGENT_COVERAGE_CACHE is None:
+        _AGENT_COVERAGE_CACHE = compute_agent_role_coverage()
+    return {
+        "evaluation": eval_data,
+        "dataset_stats": {
+            "total_courses": int(len(df)),
+            "english_courses": int((df["language"] == "English").sum()),
+            "non_english_courses": int((df["language"] != "English").sum()),
+            "unique_organizations": int(df["course_organization"].nunique()),
+            "avg_skills_per_course": round(float(df["n_skills"].mean()), 3),
+        },
+        "model_metadata": pipe["metadata"],
+        "agent_role_coverage": _AGENT_COVERAGE_CACHE,
+    }
+
+
+def _build_eda_payload() -> dict:
+    if not EDA_INSIGHTS.exists():
+        raise HTTPException(status_code=404, detail="EDA insights.json not found. Run ml/eda.py first.")
+    data = json.loads(EDA_INSIGHTS.read_text(encoding="utf-8"))
+    for fig in data.get("figures", []):
+        fig["url"] = f"/reports/eda/{fig['filename']}"
+    return data
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    global _METRICS_RESPONSE_CACHE, _EDA_CACHE
     init_db()
     get_pipeline()
     load_roles()
+    if EVAL_JSON.exists() and _METRICS_RESPONSE_CACHE is None:
+        _METRICS_RESPONSE_CACHE = _build_metrics_payload()
+    if EDA_INSIGHTS.exists() and _EDA_CACHE is None:
+        _EDA_CACHE = _build_eda_payload()
     yield
 
 
@@ -71,6 +111,22 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+
+@app.middleware("http")
+async def add_cache_control_headers(request: Request, call_next):
+    response = await call_next(request)
+    if response.status_code == 200 and request.method in ("GET", "HEAD"):
+        path = request.url.path
+        if path.startswith("/assets/"):
+            response.headers.setdefault("Cache-Control", "public, max-age=31536000, immutable")
+        elif path.startswith("/reports/eda/"):
+            response.headers.setdefault("Cache-Control", "public, max-age=3600")
+        elif path == "/":
+            response.headers.setdefault("Cache-Control", "no-cache")
+    return response
+
+
+app.add_middleware(GZipMiddleware, minimum_size=500)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -162,38 +218,18 @@ def api_agent_chat(req: AgentChatRequest) -> AgentChatResponse:
 
 @app.get("/api/metrics", tags=["ML Transparency"])
 def api_metrics() -> dict:
-    global _AGENT_COVERAGE_CACHE
-    if not EVAL_JSON.exists():
-        raise HTTPException(status_code=404, detail="eval_metrics.json not found. Run ml/evaluate.py first.")
-    eval_data = json.loads(EVAL_JSON.read_text(encoding="utf-8"))
-    pipe = get_pipeline()
-    df = pipe["courses"]
-
-    if _AGENT_COVERAGE_CACHE is None:
-        _AGENT_COVERAGE_CACHE = compute_agent_role_coverage()
-
-    return {
-        "evaluation": eval_data,
-        "dataset_stats": {
-            "total_courses": int(len(df)),
-            "english_courses": int((df["language"] == "English").sum()),
-            "non_english_courses": int((df["language"] != "English").sum()),
-            "unique_organizations": int(df["course_organization"].nunique()),
-            "avg_skills_per_course": round(float(df["n_skills"].mean()), 3),
-        },
-        "model_metadata": pipe["metadata"],
-        "agent_role_coverage": _AGENT_COVERAGE_CACHE,
-    }
+    global _METRICS_RESPONSE_CACHE
+    if _METRICS_RESPONSE_CACHE is None:
+        _METRICS_RESPONSE_CACHE = _build_metrics_payload()
+    return _METRICS_RESPONSE_CACHE
 
 
 @app.get("/api/eda", tags=["EDA"])
 def api_eda() -> dict:
-    if not EDA_INSIGHTS.exists():
-        raise HTTPException(status_code=404, detail="EDA insights.json not found. Run ml/eda.py first.")
-    data = json.loads(EDA_INSIGHTS.read_text(encoding="utf-8"))
-    for fig in data.get("figures", []):
-        fig["url"] = f"/reports/eda/{fig['filename']}"
-    return data
+    global _EDA_CACHE
+    if _EDA_CACHE is None:
+        _EDA_CACHE = _build_eda_payload()
+    return _EDA_CACHE
 
 
 @app.post("/api/roadmaps", response_model=SavedRoadmapItem, tags=["Persistence"])
