@@ -46,6 +46,10 @@ export function fetchRoles() {
   return apiRequest("/api/roles");
 }
 
+export function fetchSkills() {
+  return apiRequest("/api/skills");
+}
+
 export function generateRoadmap(payload) {
   return apiRequest("/api/roadmap", {
     method: "POST",

@@ -6,6 +6,7 @@ import {
   fetchMetrics,
   fetchPopularShelves,
   fetchRoles,
+  fetchSkills,
   generateRoadmap,
   listSavedRoadmaps,
   recommendCourses,
@@ -49,6 +50,16 @@ export function useRolesQuery({ enabled = true } = {}) {
   return useQuery({
     queryKey: ["roles"],
     queryFn: fetchRoles,
+    enabled,
+    staleTime: 1000 * 60 * 10,
+    retry: 1,
+  });
+}
+
+export function useSkillsQuery({ enabled = true } = {}) {
+  return useQuery({
+    queryKey: ["skills"],
+    queryFn: fetchSkills,
     enabled,
     staleTime: 1000 * 60 * 10,
     retry: 1,

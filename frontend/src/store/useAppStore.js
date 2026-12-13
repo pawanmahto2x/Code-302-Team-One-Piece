@@ -28,10 +28,8 @@ export const useAppStore = create(
       setActiveTab: (activeTab) => set({ activeTab }),
       screen: "landing",
       setScreen: (screen) => set({ screen }),
-      wizardStep: 1,
-      setWizardStep: (wizardStep) => set({ wizardStep }),
 
-      // Wizard Learner Profile
+      // Draft Learner Profile (persisted in localStorage)
       targetRole: "ML Engineer",
       setTargetRole: (targetRole) => set({ targetRole }),
       userSkills: [],
@@ -75,13 +73,17 @@ export const useAppStore = create(
           goalText: "",
           isExamplePersona: false,
           constraints: EMPTY_CONSTRAINTS,
-          wizardStep: 1,
         }),
     }),
     {
       name: "code302-trail-store",
       partialize: (state) => ({
         theme: state.theme,
+        targetRole: state.targetRole,
+        userSkills: state.userSkills,
+        experienceLevel: state.experienceLevel,
+        weeklyHours: state.weeklyHours,
+        goalText: state.goalText,
       }),
     }
   )

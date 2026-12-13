@@ -12,7 +12,6 @@ import RoadmapLanding from "./RoadmapLanding";
 
 const AdvisorDrawer = lazy(() => import("./AdvisorDrawer"));
 const RoadmapResults = lazy(() => import("./RoadmapResults"));
-const RoadmapWizard = lazy(() => import("./RoadmapWizard"));
 
 const DEMO_PERSONAS = [
   {
@@ -274,41 +273,37 @@ export default function RoadmapTab() {
 
   const activeRoleDomain = roles?.[roadmap?.target_role || targetRole]?.domain || "";
 
+  function handleEditGoals() {
+    setIsExamplePersona(false);
+    setScreen("landing");
+    setTimeout(() => {
+      document.getElementById("path-builder-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 60);
+  }
+
   return (
     <div>
       {screen === "landing" && (
         <RoadmapLanding
           personas={DEMO_PERSONAS}
-          onStartWizard={() => {
-            setIsExamplePersona(false);
-            setScreen("wizard");
-          }}
+          roles={roles}
+          rolesLoading={rolesQuery.isPending}
+          rolesError={rolesQuery.error?.message || ""}
+          onRetryRoles={() => rolesQuery.refetch()}
+          targetRole={targetRole}
+          setTargetRole={setTargetRole}
+          userSkills={userSkills}
+          setUserSkills={setUserSkills}
+          experienceLevel={experienceLevel}
+          setExperienceLevel={setExperienceLevel}
+          weeklyHours={weeklyHours}
+          setWeeklyHours={setWeeklyHours}
+          goalText={goalText}
+          setGoalText={setGoalText}
+          submitting={roadmapMut.isPending}
           onSelectPersona={applyPersona}
+          onSubmit={() => runGenerate(null, false)}
         />
-      )}
-
-      {screen === "wizard" && (
-        <Suspense fallback={<SkeletonStack count={3} />}>
-          <RoadmapWizard
-            roles={roles}
-            rolesLoading={rolesQuery.isPending}
-            rolesError={rolesQuery.error?.message || ""}
-            onRetryRoles={() => rolesQuery.refetch()}
-            targetRole={targetRole}
-            setTargetRole={setTargetRole}
-            userSkills={userSkills}
-            setUserSkills={setUserSkills}
-            experienceLevel={experienceLevel}
-            setExperienceLevel={setExperienceLevel}
-            weeklyHours={weeklyHours}
-            setWeeklyHours={setWeeklyHours}
-            goalText={goalText}
-            setGoalText={setGoalText}
-            loading={roadmapMut.isPending}
-            onCancel={() => setScreen("landing")}
-            onSubmit={() => runGenerate(null, false)}
-          />
-        </Suspense>
       )}
 
       {screen === "results" && (
@@ -321,10 +316,7 @@ export default function RoadmapTab() {
             loading={roadmapMut.isPending}
             error={roadmapMut.error?.message || ""}
             onRetry={() => runGenerate(lastPayload, isExamplePersona)}
-            onEditGoals={() => {
-              setIsExamplePersona(false);
-              setScreen("wizard");
-            }}
+            onEditGoals={handleEditGoals}
             constraints={constraints}
             onRemoveFilter={removeFilterChip}
             saveName={saveName}
