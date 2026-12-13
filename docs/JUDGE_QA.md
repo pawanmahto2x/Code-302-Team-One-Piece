@@ -1,6 +1,6 @@
-# Judge Q&A — Code302 (Team One Piece / TEAM15)
+# Judge Q&A — CareerPath Recommender
 
-15 concise, evidence-backed answers to likely technical questions.
+*Course roadmaps for your target role* — 15 concise, evidence-backed answers to likely technical questions.
 
 ---
 

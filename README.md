@@ -1,6 +1,7 @@
-# Code302 — MOOC Course Recommender & Career Path Agent
+# CareerPath Recommender
 
-**Team:** One Piece (`TEAM15`) · **Sector:** Education, Knowledge & Intelligence  
+**Course roadmaps for your target role**  
+**Code302 - Team One Piece (TEAM15)** · **Sector:** Education, Knowledge & Intelligence  
 **Repository:** https://github.com/pawanmahto2x/Code-302-Team-One-Piece
 
 ---
@@ -8,7 +9,7 @@
 ## 1. The Real-World Problem
 Learners trying to upskill face severe **choice overload** across **891 online courses** with compressed ratings (`92.59% >= 4.5★`), zero raw syllabus descriptions, mixed difficulty distributions (`only 19 Advanced courses`), and non-career content (`16.4%` General/Humanities). Without structured skill-gap mapping, learners either repeat introductory courses or pick mismatched advanced tracks without covering prerequisites.
 
-**Code302** solves this by pairing an **in-house trained hybrid ML recommender** with a **deterministic Career Counselor Agent** that maps a learner's existing skills against **15 career roles**, surfaces **0-course catalog gaps honestly**, sequences **4–6 non-redundant courses** across **3 stages** (*Foundations*, *Core Skills*, *Career Capstone*), and lets learners refine their roadmap via live chat and persist plans in SQLite.
+**CareerPath Recommender** solves this by pairing an **in-house trained hybrid ML recommender** with a **deterministic Career Counselor Agent** that maps a learner's existing skills against **15 career roles**, surfaces **0-course catalog gaps honestly**, sequences **4–6 non-redundant courses** across **3 stages** (*Foundations*, *Core Skills*, *Career Capstone*), and lets learners refine their roadmap via live chat and persist plans in SQLite.
 
 ---
 
@@ -106,28 +107,27 @@ Evaluated across **24 role/skill queries** split deterministically (`random_stat
 
 ---
 
-## 8. Screenshots & UI Evolution ("The Trail")
+## 8. Screenshots & Responsive UI
 
-The React + Vite + Tailwind v4 frontend uses `shadcn/ui` primitives, Zustand + TanStack Query, Framer Motion, Recharts, Lenis smooth scroll, and three original Bodymovin Lottie animations authored for this repository (`frontend/src/assets/lottie/{empty,building,success}.json`, **CC0 / Public Domain**).
+The React + Vite + Tailwind v4 frontend uses `shadcn/ui` primitives, Zustand + TanStack Query, Framer Motion, Recharts, Lenis smooth scroll, and three original Bodymovin Lottie animations authored for this repository (`frontend/src/assets/lottie/{empty,building,success}.json`, **CC0 / Public Domain**), verified across viewports `375px` through `2560px` (`light` & `dark`).
 
-### Before vs. After Redesign
+### Desktop Views (`1280px` – `1920px`)
 
-| View | Before (`ui-v1-stable`) | After ("The Trail") |
-| :--- | :---: | :---: |
-| **Landing** | ![Before Landing](docs/screenshots/before_landing_1280.png) | ![After Landing](docs/screenshots/landing_light_1280.png) |
-| **Career Roadmap** | ![Before Roadmap](docs/screenshots/before_roadmap_1280.png) | ![After Roadmap](docs/screenshots/results_light_1280.png) |
-
-### Key Screens (Desktop & Mobile)
-
-| Dark Mode Roadmap (1280px) | Explore — Discovery Shelves & Search (1280px) |
+| Landing — Two-Column Path Builder (`1280px`) | Career Roadmap — Sticky Sidebar & Timeline (`1280px`) |
 | :---: | :---: |
-| ![Dark Mode Roadmap](docs/screenshots/results_dark_1280.png) | ![Explore Shelves](docs/screenshots/explore_shelves_light_1280.png) |
+| ![Landing](docs/screenshots/landing_light_1280.png) | ![Career Roadmap](docs/screenshots/results_light_1280.png) |
 
-| For Judges — Data Insights (Recharts) | For Judges — Model Results (95% CIs) |
+| Explore — Filters & 3-Column Grid (`1920px`) | Dark Mode Roadmap (`1280px`) |
 | :---: | :---: |
-| ![Data Insights](docs/screenshots/eda_light_1280.png) | ![Model Results](docs/screenshots/transparency_light_1280.png) |
+| ![Explore](docs/screenshots/explore_light_1920.png) | ![Dark Mode Roadmap](docs/screenshots/results_dark_1280.png) |
 
-| Mobile Landing (375px) | Mobile Roadmap (375px) |
+| For Judges — Data Insights (`1280px`) | For Judges — Model Results (`1366px`, Dark) |
+| :---: | :---: |
+| ![Data Insights](docs/screenshots/eda_light_1280.png) | ![Model Results](docs/screenshots/transparency_dark_1366.png) |
+
+### Mobile Views (`375px`)
+
+| Mobile Landing (`375px`) | Mobile Roadmap (`375px`) |
 | :---: | :---: |
 | ![Landing Mobile](docs/screenshots/landing_light_375.png) | ![Roadmap Mobile](docs/screenshots/results_light_375.png) |
 
